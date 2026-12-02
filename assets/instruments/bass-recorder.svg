@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 210" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Bocal / crook: curved neck leading to mouthpiece -->
+  <path d="M64 18 Q 70 18 74 24 Q 78 32 78 40" fill="none" stroke="#5A3C1C" stroke-width="13" />
+  <path d="M64 18 Q 70 18 74 24 Q 78 32 78 40" fill="none" stroke="#4A3222" stroke-width="1" opacity="0.3" />
+  <!-- Recorder body: straight cylindrical shaft below bocal -->
+  <path d="M64 44 L64 180" stroke-width="17" stroke="#5A3C1C" fill="none" />
+  <path d="M64 44 L64 180" stroke="#4A3222" fill="none" stroke-width="1" opacity="0.35" />
+  <!-- Bell flare at bottom -->
+  <path d="M64 180 Q 64 188 58 192 Q 52 195 52 202" fill="none" />
+  <path d="M64 180 Q 64 188 70 192 Q 76 195 76 202" fill="none" />
+  <!-- Thumb hole (back) -->
+  <circle cx="55" cy="76" r="5.5" fill="#4A3222" />
+  <!-- Front finger holes 1-7 -->
+  <circle cx="64" cy="102" r="5.5" fill="#4A3222" />
+  <circle cx="64" cy="120" r="5.5" fill="#4A3222" />
+  <circle cx="64" cy="138" r="5.5" fill="#4A3222" />
+  <circle cx="64" cy="154" r="5.5" fill="#4A3222" />
+  <circle cx="64" cy="166" r="5.5" fill="#4A3222" />
+  <circle cx="66" cy="176" r="5" fill="#4A3222" />
+  <circle cx="62" cy="176" r="5" fill="#4A3222" />
+  <!-- Mouthpiece / beak at top of bocal -->
+  <path d="M60 18 L68 18 L68 12 Q 66 10 60 12 Z" fill="#5A3C1C" />
+  <path d="M62 15 L66 15" stroke="#4A3222" stroke-width="1.2" />
+  <!-- Window / labium -->
+  <rect x="60.5" y="16" width="4.5" height="1.5" fill="#7A5E3E" rx="0.5" />
+  <line x1="60.5" y1="17.5" x2="65" y2="17.5" stroke="#4A3222" stroke-width="1" />
+</svg>

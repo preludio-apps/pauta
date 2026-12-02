@@ -3056,12 +3056,26 @@ function pillBtn(label, {active = false, action = '', className = '', dataAttrs 
 }
 
 // Instrument grid item (used in New Score)
+// ── Instrument Icon Map ──────────────────────────────────────────────
+// Maps instrument name → SVG asset path (relative to app root). Missing
+// entries fall back to text-only buttons (graceful degradation).
+const INSTRUMENT_ICONS = {
+  'Soprano Recorder': 'assets/instruments/soprano-recorder.svg',
+  'Alto Recorder':    'assets/instruments/alto-recorder.svg',
+  'Tenor Recorder':   'assets/instruments/tenor-recorder.svg',
+  'Bass Recorder':    'assets/instruments/bass-recorder.svg',
+};
+function instrumentIcon(name) {
+  const path = INSTRUMENT_ICONS[name];
+  return path ? `<img src="${path}" alt="" class="nd-instr-icon" loading="lazy" width="20" height="20" />` : '';
+}
+
 function instrGridBtn(name, count = 0, {action = 'selectNDInstr'} = {}) {
   const sel = count > 0;
   const actionAttr = action ? ` data-action="${action}"` : '';
   const selClass = sel ? ' nd-sel' : '';
   const countHtml = count ? `<span class="nd-count" style="background:var(--pauta-primary);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:4px">${count}</span>` : '';
-  return `<button${actionAttr} data-name="${name}" class="nd-instr-btn${selClass}">${name}${countHtml}</button>`;
+  return `<button${actionAttr} data-name="${name}" class="nd-instr-btn${selClass}">${instrumentIcon(name)}<span class="nd-instr-label">${name}</span>${countHtml}</button>`;
 }
 
 // ── Assign UI functions to UI namespace ─────────
