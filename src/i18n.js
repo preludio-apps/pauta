@@ -24,6 +24,8 @@ const I18N = (() => {
     "Loading VexFlow…": E("Chargement de VexFlow…", "Carregando o VexFlow…"),
     "Loading JSZip…": E("Chargement de JSZip…", "Carregando o JSZip…"),
     "Starting Pauta…": E("Lancement de Pauta…", "Iniciando o Pauta…"),
+    "Free to use. Tips are voluntary and grant no extra rights.": E("Utilisation gratuite. Les dons sont volontaires et n'accordent aucun droit supplémentaire.", "Uso gratuito. Doações são voluntárias e não concedem direitos adicionais."),
+    "Support Preludio (optional)": E("Soutenir Preludio (facultatif)", "Apoie o Preludio (opcional)"),
     "Learn & Practice": E("Apprendre et pratiquer", "Aprender e praticar"),
     "Learning activities, practice and progress": E("Activités d'apprentissage, pratique et progrès", "Atividades de aprendizagem, prática e progresso"),
     "New": E("Nouveau", "Novo"),

@@ -1102,6 +1102,7 @@ body.exercise-mode #side-tabs { opacity: 0.3; pointer-events: none; }
 }
 
 /* ── BUILD VERSION FOOTER ─────────────────────────────────────────────── */
+.app-version a { pointer-events: auto; color: inherit; text-decoration: underline; }
 .app-version {
   position: fixed;
   bottom: 0;
