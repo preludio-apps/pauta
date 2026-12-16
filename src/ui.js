@@ -2309,12 +2309,13 @@ function bootApp() {
     LS.removeItem('pauta_kit_level');
   } catch(e) { console.warn('[Pauta]', e.message); }
 
-  // Restore palette collapsed state
+  // Restore palette layout and visibility.
   try {
-    if (LS.getItem('pauta_palette_collapsed')) {
-      document.getElementById('palette')?.classList.add('collapsed');
-      const lbl = document.getElementById('palette-toggle-label');
-      if (lbl) lbl.textContent = 'Show Palette';
+    const layout = LS.getItem('pauta_palette_layout');
+    if (layout === 'compact' || layout === 'full' || layout === 'hidden') {
+      setPaletteLayout(layout);
+    } else if (LS.getItem('pauta_palette_collapsed')) {
+      setPaletteLayout('hidden');
     }
   } catch(e) { console.warn('[Pauta]', e.message); }
 
@@ -2588,6 +2589,7 @@ _registerAction('toggleLineBreak', () => toggleLineBreak());
 _registerAction('toggleLyricStyle', (e) => toggleLyricStyle(e.target.closest('[data-style]')?.dataset.style));
 _registerAction('toggleMetronome', () => AUDIO.toggleMetronome());
 _registerAction('togglePalette', () => togglePalette());
+_registerAction('showPaletteMenu', (e) => showPaletteMenu(e.target));
 _registerAction('setMetronomeSubdivision', (e) => AUDIO.setMetronomeSubdivision(e.target.value));
 _registerAction('toggleNoteLabels', () => toggleNoteLabels());
 _registerAction('toggleHighContrast', () => toggleHighContrast());

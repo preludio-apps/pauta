@@ -130,7 +130,8 @@
 
 <!-- Note Palette -->
 <div id="palette">
-  <button id="palette-toggle" data-action="togglePalette"><span class="toggle-arrow">▼</span><span id="palette-toggle-label">Hide Palette</span></button>
+  <button id="palette-toggle" data-action="togglePalette" title="Hide or show note-input palette" aria-label="Hide or show note-input palette"><span class="toggle-arrow">▼</span><span id="palette-toggle-label">Palette</span></button>
+  <button id="palette-gear" data-action="showPaletteMenu" title="Palette layout" aria-label="Palette layout">•••</button>
   <div id="palette-body">
   <!-- Row 1: Noteheads, accidentals, specials -->
   <div class="palette-row">
@@ -918,18 +919,27 @@ body{
   height:58px;
 }
 #palette-toggle{
-  width:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  width:42px;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:3px;
   cursor:pointer;border:none;border-right:1px solid var(--border-subtle);background:transparent;
-  color:var(--text-status);font-size:0;font-weight:500;
+  color:var(--text-status);font-size:9px;font-weight:600;
   transition:background 150ms ease;
   -webkit-tap-highlight-color:transparent;
 }
 #palette-toggle:hover{background:rgba(0,122,255,0.06);color:var(--accent)}
 #palette-toggle:active{opacity:0.6}
 #palette-toggle .toggle-arrow{display:inline-block;font-size:9px;transform:rotate(-90deg);}
+#palette-gear{
+  width:30px;align-self:stretch;flex-shrink:0;border:0;border-right:1px solid var(--border-subtle);
+  background:transparent;color:var(--text-status);font-size:14px;letter-spacing:1px;cursor:pointer;
+}
+#palette-gear:hover{background:rgba(0,122,255,0.06);color:var(--accent)}
 #palette.collapsed #palette-toggle .toggle-arrow{transform:rotate(90deg);}
 #palette-body{padding:6px;display:flex;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;align-items:center;flex:1;}
+#palette.collapsed{height:30px;border-bottom:1px solid var(--border-subtle)}
 #palette.collapsed #palette-body{display:none;}
+#palette.compact #palette-body{gap:3px;padding:4px}
+#palette.compact .pal-btn{width:38px;min-width:38px;height:38px}
+#palette.full{height:58px}
 .palette-row{display:flex;gap:3px;align-items:center;flex-shrink:0;}
 .pal-label{color:rgba(74,85,104,0.60);font-size:10px;width:44px;flex-shrink:0;letter-spacing:0.3px;text-transform:uppercase;font-weight:600}
 .pal-btn{
@@ -3066,10 +3076,38 @@ const SCORE_STAFF_REF_KEYS = ['slurs', 'hairpins'];
 function togglePalette() {
   const pal = document.getElementById('palette');
   if (!pal) return;
-  const collapsed = pal.classList.toggle('collapsed');
+  pal.classList.toggle('collapsed');
+  const collapsed = pal.classList.contains('collapsed');
   const lbl = document.getElementById('palette-toggle-label');
-  if (lbl) lbl.textContent = collapsed ? 'Show Palette' : 'Hide Palette';
+  if (lbl) lbl.textContent = collapsed ? 'Show' : 'Palette';
   try { LS.setItem('pauta_palette_collapsed', collapsed ? '1' : ''); } catch(e) { console.warn('[Pauta]', e.message); }
+}
+
+function setPaletteLayout(layout) {
+  const pal = document.getElementById('palette');
+  if (!pal) return;
+  pal.classList.remove('compact', 'full');
+  if (layout === 'compact') pal.classList.add('compact');
+  if (layout === 'full') pal.classList.add('full');
+  if (layout === 'hidden') pal.classList.add('collapsed');
+  else pal.classList.remove('collapsed');
+  const lbl = document.getElementById('palette-toggle-label');
+  if (lbl) lbl.textContent = layout === 'hidden' ? 'Show' : 'Palette';
+  try {
+    LS.setItem('pauta_palette_layout', layout);
+    LS.setItem('pauta_palette_collapsed', layout === 'hidden' ? '1' : '');
+  } catch(e) { console.warn('[Pauta]', e.message); }
+}
+
+function showPaletteMenu(btn) {
+  const pal = document.getElementById('palette');
+  const compact = pal?.classList.contains('compact');
+  const hidden = pal?.classList.contains('collapsed');
+  showDropdown(btn, [
+    {label:`${hidden ? '' : '✓ '}Full palette`, fn:() => setPaletteLayout('full')},
+    {label:`${compact ? '✓ ' : ''}Compact palette`, fn:() => setPaletteLayout('compact')},
+    {label:`${hidden ? '✓ ' : ''}Hide palette`, fn:() => setPaletteLayout('hidden')},
+  ]);
 }
 
 
@@ -15131,12 +15169,13 @@ function bootApp() {
     LS.removeItem('pauta_kit_level');
   } catch(e) { console.warn('[Pauta]', e.message); }
 
-  // Restore palette collapsed state
+  // Restore palette layout and visibility.
   try {
-    if (LS.getItem('pauta_palette_collapsed')) {
-      document.getElementById('palette')?.classList.add('collapsed');
-      const lbl = document.getElementById('palette-toggle-label');
-      if (lbl) lbl.textContent = 'Show Palette';
+    const layout = LS.getItem('pauta_palette_layout');
+    if (layout === 'compact' || layout === 'full' || layout === 'hidden') {
+      setPaletteLayout(layout);
+    } else if (LS.getItem('pauta_palette_collapsed')) {
+      setPaletteLayout('hidden');
     }
   } catch(e) { console.warn('[Pauta]', e.message); }
 
@@ -15410,6 +15449,7 @@ _registerAction('toggleLineBreak', () => toggleLineBreak());
 _registerAction('toggleLyricStyle', (e) => toggleLyricStyle(e.target.closest('[data-style]')?.dataset.style));
 _registerAction('toggleMetronome', () => AUDIO.toggleMetronome());
 _registerAction('togglePalette', () => togglePalette());
+_registerAction('showPaletteMenu', (e) => showPaletteMenu(e.target));
 _registerAction('setMetronomeSubdivision', (e) => AUDIO.setMetronomeSubdivision(e.target.value));
 _registerAction('toggleNoteLabels', () => toggleNoteLabels());
 _registerAction('toggleHighContrast', () => toggleHighContrast());

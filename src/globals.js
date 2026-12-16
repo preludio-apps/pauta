@@ -274,8 +274,36 @@ const SCORE_STAFF_REF_KEYS = ['slurs', 'hairpins'];
 function togglePalette() {
   const pal = document.getElementById('palette');
   if (!pal) return;
-  const collapsed = pal.classList.toggle('collapsed');
+  pal.classList.toggle('collapsed');
+  const collapsed = pal.classList.contains('collapsed');
   const lbl = document.getElementById('palette-toggle-label');
-  if (lbl) lbl.textContent = collapsed ? 'Show Palette' : 'Hide Palette';
+  if (lbl) lbl.textContent = collapsed ? 'Show' : 'Palette';
   try { LS.setItem('pauta_palette_collapsed', collapsed ? '1' : ''); } catch(e) { console.warn('[Pauta]', e.message); }
+}
+
+function setPaletteLayout(layout) {
+  const pal = document.getElementById('palette');
+  if (!pal) return;
+  pal.classList.remove('compact', 'full');
+  if (layout === 'compact') pal.classList.add('compact');
+  if (layout === 'full') pal.classList.add('full');
+  if (layout === 'hidden') pal.classList.add('collapsed');
+  else pal.classList.remove('collapsed');
+  const lbl = document.getElementById('palette-toggle-label');
+  if (lbl) lbl.textContent = layout === 'hidden' ? 'Show' : 'Palette';
+  try {
+    LS.setItem('pauta_palette_layout', layout);
+    LS.setItem('pauta_palette_collapsed', layout === 'hidden' ? '1' : '');
+  } catch(e) { console.warn('[Pauta]', e.message); }
+}
+
+function showPaletteMenu(btn) {
+  const pal = document.getElementById('palette');
+  const compact = pal?.classList.contains('compact');
+  const hidden = pal?.classList.contains('collapsed');
+  showDropdown(btn, [
+    {label:`${hidden ? '' : '✓ '}Full palette`, fn:() => setPaletteLayout('full')},
+    {label:`${compact ? '✓ ' : ''}Compact palette`, fn:() => setPaletteLayout('compact')},
+    {label:`${hidden ? '✓ ' : ''}Hide palette`, fn:() => setPaletteLayout('hidden')},
+  ]);
 }
