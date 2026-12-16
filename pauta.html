@@ -135,15 +135,17 @@
   <!-- Row 1: Noteheads, accidentals, specials -->
   <div class="palette-row">
     <button class="pal-btn" id="btn-dot"  data-action="toggleDot" title="Augmentation dot (.)">
+      <span class="pal-kbd" aria-hidden="true">.</span>
       <span class="pal-sym pal-sym-0">
         <svg width="16" height="16" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="3.5"/></svg>
       </span>
       <span class="pal-lbl">Dot</span>
     </button>
-    <button class="pal-btn" id="btn-sharp" data-action="setAcc" data-acc="#"><span class="pal-sym">♯</span><span class="pal-lbl">Sharp</span></button>
-    <button class="pal-btn" id="btn-flat"  data-action="setAcc" data-acc="b"><span class="pal-sym">♭</span><span class="pal-lbl">Flat</span></button>
-    <button class="pal-btn" id="btn-nat"   data-action="setAcc" data-acc="n"><span class="pal-sym">♮</span><span class="pal-lbl">Natural</span></button>
+    <button class="pal-btn" id="btn-sharp" data-action="setAcc" data-acc="#" title="Sharp (#)"><span class="pal-kbd" aria-hidden="true">#</span><span class="pal-sym">♯</span><span class="pal-lbl">Sharp</span></button>
+    <button class="pal-btn" id="btn-flat"  data-action="setAcc" data-acc="b" title="Flat (−)"><span class="pal-kbd" aria-hidden="true">−</span><span class="pal-sym">♭</span><span class="pal-lbl">Flat</span></button>
+    <button class="pal-btn" id="btn-nat"   data-action="setAcc" data-acc="n" title="Natural (N)"><span class="pal-kbd" aria-hidden="true">N</span><span class="pal-sym">♮</span><span class="pal-lbl">Natural</span></button>
     <button class="pal-btn" id="btn-triplet" data-action="toggleTuplet" data-num="3" data-den="2" title="Triplet (T)">
+      <span class="pal-kbd" aria-hidden="true">T</span>
       <span class="pal-sym pal-sym-0">
         <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
           <ellipse cx="4" cy="12" rx="2.5" ry="1.8" fill="currentColor" stroke="none" transform="rotate(-15 4 12)"/>
@@ -157,9 +159,9 @@
       </span>
       <span class="pal-lbl">Triplet</span>
     </button>
-    <button class="pal-btn" id="btn-chord" data-action="toggleChordMode"><span class="pal-sym" style="font-size:12px">♩+</span><span class="pal-lbl">Chord</span></button>
-    <button class="pal-btn" id="btn-voice1" data-action="setVoice" data-voice="1"><span class="pal-sym pal-sym-f12">V1</span><span class="pal-lbl">Voice</span></button>
-    <button class="pal-btn" id="btn-voice2" data-action="setVoice" data-voice="2"><span class="pal-sym pal-sym-f12">V2</span><span class="pal-lbl">Voice</span></button>
+    <button class="pal-btn" id="btn-chord" data-action="toggleChordMode" title="Chord mode (H)"><span class="pal-kbd" aria-hidden="true">H</span><span class="pal-sym" style="font-size:12px">♩+</span><span class="pal-lbl">Chord</span></button>
+    <button class="pal-btn" id="btn-voice1" data-action="setVoice" data-voice="1" title="Voice 1 (Shift+1)"><span class="pal-kbd" aria-hidden="true">⇧1</span><span class="pal-sym pal-sym-f12">V1</span><span class="pal-lbl">Voice</span></button>
+    <button class="pal-btn" id="btn-voice2" data-action="setVoice" data-voice="2" title="Voice 2 (Shift+2)"><span class="pal-kbd" aria-hidden="true">⇧2</span><span class="pal-sym pal-sym-f12">V2</span><span class="pal-lbl">Voice</span></button>
   </div>
   <!-- Row 2: Durations -->
   <div class="palette-row">
@@ -258,7 +260,7 @@
   </div>
   <!-- Note input row — tap a letter to insert that note -->
   <div class="palette-row" id="note-row">
-    <button class="pal-btn" id="btn-oct-dn" data-action="changeOctave" data-delta="-1">
+    <button class="pal-btn" id="btn-oct-dn" data-action="changeOctave" data-delta="-1" title="Octave down (↓)">
       <span class="pal-sym pal-sym-0">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="9" y1="3" x2="9" y2="15"/>
@@ -274,7 +276,7 @@
     <button class="pal-btn note-key" data-action="insertNoteByName" data-name="G" title="G (G)"><span class="pal-kbd" aria-hidden="true">G</span><span class="pal-sym pal-sym-key">G</span></button>
     <button class="pal-btn note-key" data-action="insertNoteByName" data-name="A" title="A (A)"><span class="pal-kbd" aria-hidden="true">A</span><span class="pal-sym pal-sym-key">A</span></button>
     <button class="pal-btn note-key" data-action="insertNoteByName" data-name="B" title="B (B)"><span class="pal-kbd" aria-hidden="true">B</span><span class="pal-sym pal-sym-key">B</span></button>
-    <button class="pal-btn" id="btn-oct-up" data-action="changeOctave" data-delta="1">
+    <button class="pal-btn" id="btn-oct-up" data-action="changeOctave" data-delta="1" title="Octave up (↑)">
       <span class="pal-sym pal-sym-0">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="9" y1="15" x2="9" y2="3"/>
@@ -283,7 +285,7 @@
       </span>
       <span class="pal-lbl">Oct ↑</span>
     </button>
-    <button class="pal-btn" data-action="insertRest" title="Rest (0)" style="min-width:48px"><span class="pal-sym pal-sym-0">
+    <button class="pal-btn" data-action="insertRest" title="Rest (0)" style="min-width:48px"><span class="pal-kbd" aria-hidden="true">0</span><span class="pal-sym pal-sym-0">
       <svg viewBox="0 0 10 18" width="13" height="23" fill="currentColor">
         <g transform="translate(-482.02112,-143.61753)">
           <g transform="matrix(1.8,0,0,1.8,-471.40868,9.4615275)" stroke="none">
@@ -342,7 +344,7 @@
     <button class="zoom-btn primary" data-action="zoomIn" aria-label="Zoom in">+</button>
     <button class="zoom-btn reset" data-action="zoomReset" aria-label="Reset zoom">⟲</button>
   </div>
-  <div id="shortcut-hint" class="status-item shortcut-hint" title="Keyboard: I input · C–B note · 1–7 duration · 0 rest · . dot · T triplet">I Input · C–B Note · 1–7 Duration · 0 Rest</div>
+  <div id="shortcut-hint" class="status-item shortcut-hint" title="Keyboard: I input · C–B note · 1–7 duration · 0 rest · . dot · T triplet · # sharp · − flat · N natural · H chord · Shift+1/2 voices">I Input · C–B · 1–7 · 0 · # − N · T · H</div>
   <div id="st-mode" class="status-item">Select</div>
   <span id="st-badge-continuous" class="st-badge" style="display:none">↔</span>
 </div>
@@ -12858,6 +12860,12 @@ function initListeners() {
     if (e.key === '.') { e.preventDefault(); toggleDot(); return; }
     if (e.key === 't' || e.key === 'T') { toggleTuplet(3,2); return; }
     if (e.key === 'm' || e.key === 'M') { toggleMeasureNumbers(); return; }
+    if (e.key === '#') { e.preventDefault(); setAcc('#'); return; }
+    if (e.key === '-') { e.preventDefault(); setAcc('b'); return; }
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); setAcc('n'); return; }
+    if (e.key === 'h' || e.key === 'H') { e.preventDefault(); toggleChordMode(); return; }
+    if (e.shiftKey && e.code === 'Digit1') { e.preventDefault(); setVoice(1); return; }
+    if (e.shiftKey && e.code === 'Digit2') { e.preventDefault(); setVoice(2); return; }
     const durMap = {'1':'w','2':'h','3':'q','4':'8','5':'16','6':'32','7':'64'};
     if (durMap[e.key]) selectDur(durMap[e.key]);
     const noteKeys = {c:'C',d:'D',e:'E',f:'F',g:'G',a:'A',b:'B'};
@@ -13331,7 +13339,13 @@ const SHORTCUT_REFS = [
   { keys: ['C','D','E','F','G','A','B'], desc: 'Insert that note name (in input mode)' },
   { keys: ['0'], desc: 'Insert a rest' },
   { keys: ['.'], desc: 'Toggle augmentation dot' },
+  { keys: ['#'], desc: 'Add a sharp' },
+  { keys: ['−'], desc: 'Add a flat' },
+  { keys: ['n'], desc: 'Natural accidental' },
   { keys: ['t'], desc: 'Toggle triplet' },
+  { keys: ['h'], desc: 'Toggle chord mode' },
+  { keys: ['Shift','+ 1'], desc: 'Select voice 1' },
+  { keys: ['Shift','+ 2'], desc: 'Select voice 2' },
   { keys: ['i'], desc: 'Toggle input mode' },
   { keys: ['Enter'], desc: 'Toggle input mode' },
   { keys: ['Space'], desc: 'Play / pause' },

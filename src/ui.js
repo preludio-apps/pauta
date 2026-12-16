@@ -38,6 +38,12 @@ function initListeners() {
     if (e.key === '.') { e.preventDefault(); toggleDot(); return; }
     if (e.key === 't' || e.key === 'T') { toggleTuplet(3,2); return; }
     if (e.key === 'm' || e.key === 'M') { toggleMeasureNumbers(); return; }
+    if (e.key === '#') { e.preventDefault(); setAcc('#'); return; }
+    if (e.key === '-') { e.preventDefault(); setAcc('b'); return; }
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); setAcc('n'); return; }
+    if (e.key === 'h' || e.key === 'H') { e.preventDefault(); toggleChordMode(); return; }
+    if (e.shiftKey && e.code === 'Digit1') { e.preventDefault(); setVoice(1); return; }
+    if (e.shiftKey && e.code === 'Digit2') { e.preventDefault(); setVoice(2); return; }
     const durMap = {'1':'w','2':'h','3':'q','4':'8','5':'16','6':'32','7':'64'};
     if (durMap[e.key]) selectDur(durMap[e.key]);
     const noteKeys = {c:'C',d:'D',e:'E',f:'F',g:'G',a:'A',b:'B'};
@@ -511,7 +517,13 @@ const SHORTCUT_REFS = [
   { keys: ['C','D','E','F','G','A','B'], desc: 'Insert that note name (in input mode)' },
   { keys: ['0'], desc: 'Insert a rest' },
   { keys: ['.'], desc: 'Toggle augmentation dot' },
+  { keys: ['#'], desc: 'Add a sharp' },
+  { keys: ['−'], desc: 'Add a flat' },
+  { keys: ['n'], desc: 'Natural accidental' },
   { keys: ['t'], desc: 'Toggle triplet' },
+  { keys: ['h'], desc: 'Toggle chord mode' },
+  { keys: ['Shift','+ 1'], desc: 'Select voice 1' },
+  { keys: ['Shift','+ 2'], desc: 'Select voice 2' },
   { keys: ['i'], desc: 'Toggle input mode' },
   { keys: ['Enter'], desc: 'Toggle input mode' },
   { keys: ['Space'], desc: 'Play / pause' },
