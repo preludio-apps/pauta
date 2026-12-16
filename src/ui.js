@@ -13,6 +13,15 @@ const UI = {};
 function initListeners() {
   // ── Keyboard Shortcuts ───────────────────────────────────────────
   window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (document.querySelector('.modal-overlay') || document.querySelector('.dropdown-overlay')) {
+        closeModal(); closeDropdown(); e.preventDefault();
+      }
+      return;
+    }
+    if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault(); showCommandPalette(); return;
+    }
     if (e.target.tagName === 'INPUT') return;
     if ((e.metaKey||e.ctrlKey) && e.key==='z') { e.preventDefault(); AUDIO.undo(); return; }
     if (e.shiftKey && e.key==='Z')             { e.preventDefault(); AUDIO.undo(); return; }
@@ -2073,6 +2082,77 @@ function applyScoreInfo() {
   closeModal();
 }
 
+// ── Command Palette ───────────────────────────────────────────────
+// A keyboard-first alternative to menus: context stays in the score,
+// while every common action is reachable through a searchable command surface.
+function showCommandPalette() {
+  closeModal();
+  const commands = [
+    { group:'Score', label:'New score', hint:'Create a new document', run:showNewScoreDialog },
+    { group:'Score', label:'Open score', hint:'MusicXML or MuseScore archive', run:openFile },
+    { group:'Score', label:'Score information', hint:'Title and composer', run:showScoreInfo },
+    { group:'File', label:'Save as MuseScore', hint:'MSCZ archive', run:saveMSCZ },
+    { group:'File', label:'Save as MusicXML', hint:'Portable score format', run:saveMSCX },
+    { group:'File', label:'Print score', hint:'System print dialog', run:printScore },
+    { group:'Layout', label:'Manage parts', hint:'Add or remove instruments', run:showAddInstrumentDialog },
+    { group:'Layout', label:'Open mixer', hint:'Parts and master volume', run:showMixer },
+    { group:'Layout', label:'Key signature', hint:'Change key at selection', run:showKeySigDialog },
+    { group:'Layout', label:'Time signature', hint:'Change meter at selection', run:showTimeSigDialog },
+    { group:'Layout', label:'Transpose', hint:'Transpose the score', run:showTransposeDialog },
+    { group:'View', label:'Toggle palette', hint:'Compact, full, or hidden', run:togglePalette },
+    { group:'View', label:'Toggle continuous view', hint:'Horizontal score view', run:toggleContinuousView },
+    { group:'View', label:'Toggle note labels', hint:'Solfège or letter names', run:toggleNoteLabels },
+    { group:'Entry', label:'Toggle note input', hint:'Enter or exit input mode', run:toggleInputMode },
+    { group:'Entry', label:'Toggle chord mode', hint:'Add pitches to a note', run:toggleChordMode },
+    { group:'Entry', label:'Toggle tuplet', hint:'3:2 triplet mode', run:() => toggleTuplet(3,2) },
+    { group:'Measure', label:'Insert measure', hint:'Add before selection', run:insertMeasure },
+    { group:'Measure', label:'Delete measure', hint:'Remove selected measure', run:deleteMeasure },
+    { group:'Measure', label:'Toggle line break', hint:'Start a system here', run:toggleLineBreak },
+  ];
+
+  makeModal(`
+    <div class="command-palette">
+      <div class="command-palette-search">
+        <span aria-hidden="true">⌘</span>
+        <input id="command-palette-input" type="text" autocomplete="off" placeholder="Type a command…" aria-label="Search commands">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="command-palette-results" class="command-palette-results"></div>
+    </div>
+  `);
+
+  const input = document.getElementById('command-palette-input');
+  const results = document.getElementById('command-palette-results');
+  function render(query='') {
+    const q = query.toLowerCase().trim();
+    const matches = commands.filter(c =>
+      !q || `${c.group} ${c.label} ${c.hint}`.toLowerCase().includes(q)
+    ).slice(0, 12);
+    results.innerHTML = matches.map((c,i) => `
+      <button class="command-palette-row${i===0?' active':''}" type="button" data-command-index="${commands.indexOf(c)}">
+        <span class="command-palette-copy"><strong>${escHtml(c.label)}</strong><small>${escHtml(c.hint)}</small></span>
+        <span class="command-palette-group">${escHtml(c.group)}</span>
+      </button>
+    `).join('') || '<div class="command-palette-empty">No matching commands</div>';
+  }
+  render();
+  input?.focus();
+  input?.addEventListener('input', () => render(input.value));
+  input?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const first = results.querySelector('.command-palette-row');
+      if (first) first.click();
+    }
+  });
+  results.addEventListener('click', e => {
+    const row = e.target.closest('[data-command-index]');
+    if (!row) return;
+    const command = commands[parseInt(row.dataset.commandIndex,10)];
+    closeModal();
+    command?.run();
+  });
+}
+
 // ── Modal Helper ──────────────────────────────────────────────────
 function makeModal(inner) {
   closeLyricEditor();
@@ -2562,6 +2642,7 @@ _registerAction('confirmExportAudio', () => AUDIO.confirmExportAudio());
 _registerAction('confirmGenerateScale', () => confirmGenerateScale());
 _registerAction('confirmExportPDF', () => AUDIO.confirmExportPDF());
 _registerAction('showHelpPanel', () => showHelpPanel());
+_registerAction('showCommandPalette', () => showCommandPalette());
 _registerAction('closeWelcome', () => AUDIO.closeWelcome());
 _registerAction('showNewScoreDialog', () => { closeModal(); showNewScoreDialog(); });
 _registerAction('confirmAddInstrument', () => confirmAddInstrument());

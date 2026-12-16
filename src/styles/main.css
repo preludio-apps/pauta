@@ -793,6 +793,22 @@ body{
 .mixer-value{text-align:right;font-size:10px;font-variant-numeric:tabular-nums;color:var(--text-status)}
 .pauta-range{accent-color:var(--accent)}
 
+/* ── Command palette ── */
+.command-palette{width:min(680px,88vw);display:flex;flex-direction:column}
+.command-palette-search{height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--border-subtle)}
+.command-palette-search>span{font-size:16px;color:var(--accent);font-weight:700}
+.command-palette-search input{flex:1;height:38px;border:0;outline:none;background:transparent;font:inherit;font-size:16px;color:var(--text-title)}
+.command-palette-search kbd{font-family:inherit;font-size:10px;color:var(--text-status);border:1px solid var(--border-subtle);border-radius:4px;padding:2px 5px;background:var(--btn-bg)}
+.command-palette-results{max-height:min(420px,60vh);overflow-y:auto;padding:6px}
+.command-palette-row{width:100%;min-height:52px;border:0;border-radius:6px;background:transparent;color:var(--text-title);display:flex;align-items:center;justify-content:space-between;text-align:left;padding:7px 10px;cursor:pointer;font:inherit}
+.command-palette-row:hover,.command-palette-row.active{background:var(--accent-bg);color:var(--accent)}
+.command-palette-copy{display:flex;flex-direction:column;gap:2px}
+.command-palette-copy strong{font-size:13px;font-weight:600}
+.command-palette-copy small{font-size:11px;color:var(--text-status)}
+.command-palette-row:hover small,.command-palette-row.active small{color:var(--accent)}
+.command-palette-group{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-status)}
+.command-palette-empty{padding:28px;text-align:center;color:var(--text-status);font-size:12px}
+
 /* ── Modals ── */
 .modal-overlay{
   position:fixed;inset:0;
