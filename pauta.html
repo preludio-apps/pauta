@@ -1383,6 +1383,97 @@ body{
   margin-bottom:-2px;
 }
 
+/* ── Shared Mac-style dialogs and menus ── */
+.modal-overlay{
+  background:rgba(30,30,32,.42) !important;
+  backdrop-filter:blur(8px) !important;
+}
+.modal{
+  border-radius:10px !important;
+  padding:0 !important;
+  gap:0 !important;
+  width:min(94vw,620px);
+  max-height:min(82vh,680px);
+  overflow:hidden;
+  box-shadow:0 16px 44px rgba(0,0,0,.20),0 2px 8px rgba(0,0,0,.10) !important;
+}
+.modal h2{
+  margin:0;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:-.2px;
+}
+.dialog-header{
+  min-height:58px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 16px;
+  border-bottom:1px solid var(--border-subtle);
+}
+.dialog-header p{margin-top:2px;font-size:11px;color:var(--text-status)}
+.dialog-close{
+  width:28px;height:28px;border:0;border-radius:5px;background:transparent;
+  color:var(--text-status);font-size:20px;line-height:1;cursor:pointer;
+}
+.dialog-close:hover{background:rgba(0,122,255,.08);color:var(--accent)}
+.dialog-workspace{min-height:220px;max-height:420px;overflow:hidden}
+.dialog-column-title{
+  height:30px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 8px;color:var(--text-status);font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.35px;
+}
+.dialog-column-title span{background:var(--accent-bg);color:var(--accent);border-radius:999px;padding:1px 6px}
+.dialog-field-label{display:block;margin:8px 0 4px;color:var(--text-status);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.dialog-footer{height:52px;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--border-subtle);background:rgba(0,0,0,.012)}
+.dialog-footer .modal-btn{min-width:82px;padding:7px 14px;font-size:12px;border-radius:5px}
+.dialog-primary{width:100%;margin-top:12px;padding:8px 12px!important;font-size:12px!important;border-radius:5px!important}
+.dialog-hint{font-size:11px;line-height:1.45;color:var(--text-status)}
+.dialog-empty{padding:24px 12px;text-align:center;color:var(--text-subtle);font-size:11px}
+.modal input,.modal select{
+  height:34px;
+  padding:6px 9px;
+  border:1px solid var(--border-input);
+  border-radius:5px;
+  font-size:12px;
+  background:#fff;
+  color:var(--text-title);
+  outline:none;
+}
+.modal input:focus,.modal select:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,122,255,.10)}
+.modal-btn{padding:8px 12px;border-radius:5px;font-size:12px;font-weight:600;box-shadow:none!important}
+
+/* ── Parts dialog ── */
+.pauta-modal:has(.parts-dialog){width:min(94vw,680px)!important;max-width:680px!important}
+.parts-dialog{display:flex;flex-direction:column;max-height:min(82vh,680px)}
+.parts-workspace{display:grid;grid-template-columns:minmax(220px,1fr) minmax(280px,1.25fr)}
+.parts-column{min-height:220px;padding:8px}
+.parts-current{border-right:1px solid var(--border-subtle);overflow-y:auto}
+.parts-add{padding:8px 14px}
+.parts-row{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border:1px solid var(--border-subtle);border-radius:5px;margin-bottom:5px;background:#fff}
+.parts-row-name{display:flex;flex-direction:column;font-size:12px;color:var(--text-title)}
+.parts-row-name small{margin-top:2px;font-size:9px;color:var(--text-subtle)}
+.parts-remove{width:26px;height:26px;border:1px solid var(--border-subtle);border-radius:5px;background:#fff;color:var(--text-status);cursor:pointer}
+.parts-remove:hover:not(:disabled){border-color:var(--danger);color:var(--danger)}
+.parts-remove:disabled{opacity:.35;cursor:not-allowed}
+.parts-add .pauta-dlg-select{width:100%;margin-bottom:4px}
+.parts-add .pauta-pills{display:flex;gap:5px}
+
+/* ── Mixer dialog ── */
+.pauta-modal:has(.mixer-dialog){width:min(94vw,720px)!important;max-width:720px!important}
+.mixer-dialog{display:flex;flex-direction:column;max-height:min(82vh,680px)}
+.mixer-workspace{display:grid;grid-template-columns:210px minmax(330px,1fr)}
+.mixer-master,.mixer-parts{min-height:220px;padding:8px}
+.mixer-master{border-right:1px solid var(--border-subtle)}
+.mixer-parts{overflow-y:auto}
+.mixer-channel{min-height:44px;display:grid;grid-template-columns:28px minmax(70px,110px) 1fr 36px;align-items:center;gap:7px;padding:5px 6px;border-bottom:1px solid rgba(0,0,0,.035)}
+.mixer-master-channel{grid-template-columns:minmax(70px,110px) 1fr 36px}
+.mixer-channel-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--text-title)}
+.mixer-mute{width:24px;height:24px;border:1px solid var(--border-input);border-radius:4px;background:#fff;color:var(--text-status);font-size:9px;font-weight:700;cursor:pointer}
+.mixer-mute.muted{background:var(--danger);border-color:var(--danger);color:#fff}
+.mixer-value{text-align:right;font-size:10px;font-variant-numeric:tabular-nums;color:var(--text-status)}
+.pauta-range{accent-color:var(--accent)}
+
 /* ── Modals ── */
 .modal-overlay{
   position:fixed;inset:0;
@@ -1394,52 +1485,53 @@ body{
 }
 .modal{
   background:var(--bg-modal-glass);
-  border:1px solid var(--border-subtle);
-  border-radius:20px;
-  padding:22px;
-  width:min(94vw,500px);
+  border:1px solid var(--border-mid);
+  border-radius:10px;
+  padding:0;
+  width:min(94vw,620px);
   display:flex;
   flex-direction:column;
-  gap:12px;
-  box-shadow:0 18px 50px rgba(45,55,72,0.25);
+  gap:0;
+  box-shadow:0 16px 44px rgba(0,0,0,.20),0 2px 8px rgba(0,0,0,.10);
 }
 .modal h2{font-size:17px;font-weight:700;color:var(--text-title);letter-spacing:-0.2px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
 .dropdown-overlay{position:fixed;inset:0;z-index:99}
 .dropdown{
   position:fixed;z-index:100;
-  background:var(--bg-modal-glass);
-  border:1px solid var(--border-subtle);
-  border-radius:14px;
-  padding:8px;
+  background:rgba(255,255,255,.98);
+  border:1px solid var(--border-mid);
+  border-radius:7px;
+  padding:4px;
   min-width:180px;
   max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;
-  display:flex;flex-direction:column;gap:4px;
-  box-shadow:0 12px 32px rgba(45,55,72,0.18);
+  display:flex;flex-direction:column;gap:1px;
+  box-shadow:0 8px 24px rgba(0,0,0,.16),0 1px 4px rgba(0,0,0,.08);
 }
 .dropdown .dd-btn{
   display:flex;align-items:center;gap:8px;
-  padding:10px 12px;border-radius:10px;
+  min-height:30px;padding:5px 9px;border-radius:4px;
   border:none;background:transparent;
-  color:#4a5568;font-size:13px;font-weight:500;
-  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--text-title);font-size:12px;font-weight:500;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
   cursor:pointer;text-align:left;
   -webkit-tap-highlight-color:transparent;
   white-space:nowrap;
-  transition:background 0.12s ease;
+  transition:background 100ms ease,color 100ms ease;
 }
-.dropdown .dd-btn:active{background:rgba(0,122,255,0.12)}
-.dropdown .dd-btn.danger{color:var(--danger,#ff453a)}
-.dropdown .dd-sep{height:1px;background:rgba(0,122,255,0.12);margin:2px 4px}
-.dropdown .dd-header{margin:6px 4px 0 4px;padding:4px 8px 2px;font-size:10px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:rgba(74,85,104,0.45)}
+.dropdown .dd-btn:hover{background:rgba(0,122,255,.10);color:var(--accent)}
+.dropdown .dd-btn:active{background:var(--accent);color:#fff}
+.dropdown .dd-btn.danger{color:var(--danger,#d70015)}
+.dropdown .dd-sep{height:1px;background:var(--border-subtle);margin:3px 5px}
+.dropdown .dd-header{margin:3px 5px 1px;padding:3px 4px 2px;font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text-subtle)}
 .modal-sep{height:1px;background:rgba(0,122,255,0.10);margin:2px 0}
 .modal input,.modal select{
   width:100%;
-  padding:10px 13px;
+  padding:7px 9px;
   border:1px solid var(--border-input);
-  border-radius:12px;
-  font-size:14px;
-  background:#fffdf9;
-  color:#2d3748;
+  border-radius:5px;
+  font-size:12px;
+  background:#fff;
+  color:var(--text-title);
   outline:none;
   -webkit-appearance:none;
 }
@@ -13781,33 +13873,42 @@ function showMixer() {
   const masterPct = Math.round((APP.masterVolume || 0.65) * 100);
   const metPct = Math.round((APP.metronomeVolume || 0.5) * 100);
   const partSliders = parts.map((p, i) => `
-    <div class="pauta-row" style="gap:6px;margin-bottom:6px">
-      <span class="pauta-text-muted-sm" style="flex:0 0 70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</span>
+    <div class="mixer-channel">
+      <button class="mixer-mute${p.muted ? ' muted' : ''}" data-action="togglePartMute" data-idx="${i}" title="Mute ${escHtml(p.name)}">M</button>
+      <span class="mixer-channel-name">${escHtml(p.name)}</span>
       <input type="range" min="0" max="100" value="${Math.round((p.volume||1)*100)}"
         data-action="setPartVolume" data-idx="${i}"
-        class="pauta-range" aria-label="${p.name} volume">
-      <span id="mix-part-${i}" class="pauta-text-subtle" style="width:24px;text-align:right">${Math.round((p.volume||1)*100)}</span>
+        class="pauta-range" aria-label="${escHtml(p.name)} volume">
+      <span id="mix-part-${i}" class="mixer-value">${Math.round((p.volume||1)*100)}</span>
     </div>`).join('');
 
   makeModal(`
-    <h2>Mixer</h2>
-    <div class="pauta-mb-sm">
-      <div class="pauta-row" style="gap:6px;margin-bottom:6px">
-        <span class="pauta-text-muted-sm" style="flex:0 0 70px">Master</span>
-        <input type="range" min="0" max="100" value="${masterPct}"
-          data-action="setMasterVolume" class="pauta-range" aria-label="Master volume">
-        <span id="mix-master-val" class="pauta-text-subtle" style="width:24px;text-align:right">${masterPct}</span>
+    <div class="mixer-dialog">
+      <div class="dialog-header">
+        <div><h2>Mixer</h2><p>Adjust playback levels.</p></div>
+        <button class="dialog-close" data-action="closeModal" aria-label="Close">×</button>
       </div>
-      <div class="pauta-row" style="gap:6px;margin-bottom:6px">
-        <span class="pauta-text-muted-sm" style="flex:0 0 70px">Metronome</span>
-        <input type="range" min="0" max="100" value="${metPct}"
-          data-action="setMetronomeVolume" class="pauta-range" aria-label="Metronome volume">
-        <span id="mix-met-val" class="pauta-text-subtle" style="width:24px;text-align:right">${metPct}</span>
+      <div class="dialog-workspace mixer-workspace">
+        <div class="mixer-master">
+          <div class="dialog-column-title">Output</div>
+          <div class="mixer-channel mixer-master-channel">
+            <span class="mixer-channel-name">Master</span>
+            <input type="range" min="0" max="100" value="${masterPct}" data-action="setMasterVolume" class="pauta-range" aria-label="Master volume">
+            <span id="mix-master-val" class="mixer-value">${masterPct}</span>
+          </div>
+          <div class="mixer-channel mixer-master-channel">
+            <span class="mixer-channel-name">Metronome</span>
+            <input type="range" min="0" max="100" value="${metPct}" data-action="setMetronomeVolume" class="pauta-range" aria-label="Metronome volume">
+            <span id="mix-met-val" class="mixer-value">${metPct}</span>
+          </div>
+        </div>
+        <div class="mixer-parts">
+          <div class="dialog-column-title">Parts</div>
+          ${partSliders || '<div class="dialog-empty">No parts available.</div>'}
+        </div>
       </div>
+      <div class="dialog-footer"><button class="modal-btn secondary" data-action="closeModal">Done</button></div>
     </div>
-    <div class="modal-sep"></div>
-    ${parts.length > 0 ? `<div class="modal-sep"></div>${partSliders}` : ''}
-    <button class="modal-btn secondary pauta-mt-sm" data-action="closeModal">Close</button>
   `);
 }
 
@@ -14246,14 +14347,11 @@ function showAddInstrumentDialog() {
   const aboveRef = refIdx !== -1 ? parts[refIdx].name : null;
 
   const partRows = parts.map((p, i) => `
-    <div class="pauta-row between" style="margin-bottom:4px">
-      <span class="pauta-text-muted-sm">
-        ${p.name}
-        <span class="pauta-text-subtle">${p.staves.length === 1 ? '1 stave' : `${p.staves.length} staves`}</span>
-      </span>
-      <button class="modal-btn secondary" data-action="removeInstrument" data-idx="${i}"
+    <div class="parts-row">
+      <span class="parts-row-name">${escHtml(p.name)}<small>${p.staves.length === 1 ? '1 stave' : `${p.staves.length} staves`}</small></span>
+      <button class="parts-remove" data-action="removeInstrument" data-idx="${i}"
         ${canRemove ? '' : 'disabled'}
-        title="${canRemove ? `Remove ${p.name}` : 'A score needs at least one part'}">Remove</button>
+        title="${canRemove ? `Remove ${escHtml(p.name)}` : 'A score needs at least one part'}">×</button>
     </div>`).join('');
 
   const posPills = ['above', 'below'].map(pos => pillBtn(
@@ -14265,25 +14363,36 @@ function showAddInstrumentDialog() {
   const prevInstr = document.getElementById('ai-instr-select')?.value;
 
   makeModal(`
-    <h2>Parts</h2>
-    <p class="pauta-text-muted-sm" style="margin-top:-6px;margin-bottom:10px">Add an instrument, or remove a part from this score.</p>
-    <div class="pauta-dlg-section">Current parts</div>
-    ${partRows}
-    <div class="pauta-dlg-section">Add instrument</div>
-    ${available.length ? `
-      <select id="ai-instr-select" class="pauta-dlg-select" style="margin-bottom:8px">
-        ${available.map(i => `<option value="${i.name}"${i.name === prevInstr ? ' selected' : ''}>${i.name}</option>`).join('')}
-      </select>
-      <div class="pauta-dlg-section">Place</div>
-      <div class="pauta-pills" style="margin-bottom:10px">${posPills}</div>
-      <p class="dialog-hint">${AI_POSITION === 'below'
-        ? 'Appends below the score.'
-        : aboveRef
-          ? `Inserts above <b>${aboveRef}</b>.`
-          : 'No part selected — appends below the score.'}</p>
-      <button class="modal-btn primary" data-action="confirmAddInstrument">Add</button>
-    ` : `<p class="dialog-hint">No instruments available.</p>`}
-    <button class="modal-btn secondary pauta-mt-sm" data-action="closeModal" style="width:100%;margin-top:8px">Close</button>
+    <div class="parts-dialog">
+      <div class="dialog-header">
+        <div><h2>Parts</h2><p>Add or remove instruments in this score.</p></div>
+        <button class="dialog-close" data-action="closeModal" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-workspace parts-workspace">
+        <section class="parts-column parts-current">
+          <div class="dialog-column-title">Current parts <span>${parts.length}</span></div>
+          ${partRows}
+        </section>
+        <section class="parts-column parts-add">
+          <div class="dialog-column-title">Add instrument</div>
+          ${available.length ? `
+            <label class="dialog-field-label" for="ai-instr-select">Instrument</label>
+            <select id="ai-instr-select" class="pauta-dlg-select">
+              ${available.map(i => `<option value="${escHtml(i.name)}"${i.name === prevInstr ? ' selected' : ''}>${escHtml(i.name)}</option>`).join('')}
+            </select>
+            <label class="dialog-field-label">Position</label>
+            <div class="pauta-pills">${posPills}</div>
+            <p class="dialog-hint">${AI_POSITION === 'below'
+              ? 'Add below the selected part.'
+              : aboveRef
+                ? `Add above <b>${escHtml(aboveRef)}</b>.`
+                : 'No part selected — add below the score.'}</p>
+            <button class="modal-btn primary dialog-primary" data-action="confirmAddInstrument">Add Part</button>
+          ` : '<p class="dialog-hint">No instruments available.</p>'}
+        </section>
+      </div>
+      <div class="dialog-footer"><button class="modal-btn secondary" data-action="closeModal">Done</button></div>
+    </div>
   `);
 }
 

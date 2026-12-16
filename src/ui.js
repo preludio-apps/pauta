@@ -781,33 +781,42 @@ function showMixer() {
   const masterPct = Math.round((APP.masterVolume || 0.65) * 100);
   const metPct = Math.round((APP.metronomeVolume || 0.5) * 100);
   const partSliders = parts.map((p, i) => `
-    <div class="pauta-row" style="gap:6px;margin-bottom:6px">
-      <span class="pauta-text-muted-sm" style="flex:0 0 70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</span>
+    <div class="mixer-channel">
+      <button class="mixer-mute${p.muted ? ' muted' : ''}" data-action="togglePartMute" data-idx="${i}" title="Mute ${escHtml(p.name)}">M</button>
+      <span class="mixer-channel-name">${escHtml(p.name)}</span>
       <input type="range" min="0" max="100" value="${Math.round((p.volume||1)*100)}"
         data-action="setPartVolume" data-idx="${i}"
-        class="pauta-range" aria-label="${p.name} volume">
-      <span id="mix-part-${i}" class="pauta-text-subtle" style="width:24px;text-align:right">${Math.round((p.volume||1)*100)}</span>
+        class="pauta-range" aria-label="${escHtml(p.name)} volume">
+      <span id="mix-part-${i}" class="mixer-value">${Math.round((p.volume||1)*100)}</span>
     </div>`).join('');
 
   makeModal(`
-    <h2>Mixer</h2>
-    <div class="pauta-mb-sm">
-      <div class="pauta-row" style="gap:6px;margin-bottom:6px">
-        <span class="pauta-text-muted-sm" style="flex:0 0 70px">Master</span>
-        <input type="range" min="0" max="100" value="${masterPct}"
-          data-action="setMasterVolume" class="pauta-range" aria-label="Master volume">
-        <span id="mix-master-val" class="pauta-text-subtle" style="width:24px;text-align:right">${masterPct}</span>
+    <div class="mixer-dialog">
+      <div class="dialog-header">
+        <div><h2>Mixer</h2><p>Adjust playback levels.</p></div>
+        <button class="dialog-close" data-action="closeModal" aria-label="Close">×</button>
       </div>
-      <div class="pauta-row" style="gap:6px;margin-bottom:6px">
-        <span class="pauta-text-muted-sm" style="flex:0 0 70px">Metronome</span>
-        <input type="range" min="0" max="100" value="${metPct}"
-          data-action="setMetronomeVolume" class="pauta-range" aria-label="Metronome volume">
-        <span id="mix-met-val" class="pauta-text-subtle" style="width:24px;text-align:right">${metPct}</span>
+      <div class="dialog-workspace mixer-workspace">
+        <div class="mixer-master">
+          <div class="dialog-column-title">Output</div>
+          <div class="mixer-channel mixer-master-channel">
+            <span class="mixer-channel-name">Master</span>
+            <input type="range" min="0" max="100" value="${masterPct}" data-action="setMasterVolume" class="pauta-range" aria-label="Master volume">
+            <span id="mix-master-val" class="mixer-value">${masterPct}</span>
+          </div>
+          <div class="mixer-channel mixer-master-channel">
+            <span class="mixer-channel-name">Metronome</span>
+            <input type="range" min="0" max="100" value="${metPct}" data-action="setMetronomeVolume" class="pauta-range" aria-label="Metronome volume">
+            <span id="mix-met-val" class="mixer-value">${metPct}</span>
+          </div>
+        </div>
+        <div class="mixer-parts">
+          <div class="dialog-column-title">Parts</div>
+          ${partSliders || '<div class="dialog-empty">No parts available.</div>'}
+        </div>
       </div>
+      <div class="dialog-footer"><button class="modal-btn secondary" data-action="closeModal">Done</button></div>
     </div>
-    <div class="modal-sep"></div>
-    ${parts.length > 0 ? `<div class="modal-sep"></div>${partSliders}` : ''}
-    <button class="modal-btn secondary pauta-mt-sm" data-action="closeModal">Close</button>
   `);
 }
 
@@ -1246,14 +1255,11 @@ function showAddInstrumentDialog() {
   const aboveRef = refIdx !== -1 ? parts[refIdx].name : null;
 
   const partRows = parts.map((p, i) => `
-    <div class="pauta-row between" style="margin-bottom:4px">
-      <span class="pauta-text-muted-sm">
-        ${p.name}
-        <span class="pauta-text-subtle">${p.staves.length === 1 ? '1 stave' : `${p.staves.length} staves`}</span>
-      </span>
-      <button class="modal-btn secondary" data-action="removeInstrument" data-idx="${i}"
+    <div class="parts-row">
+      <span class="parts-row-name">${escHtml(p.name)}<small>${p.staves.length === 1 ? '1 stave' : `${p.staves.length} staves`}</small></span>
+      <button class="parts-remove" data-action="removeInstrument" data-idx="${i}"
         ${canRemove ? '' : 'disabled'}
-        title="${canRemove ? `Remove ${p.name}` : 'A score needs at least one part'}">Remove</button>
+        title="${canRemove ? `Remove ${escHtml(p.name)}` : 'A score needs at least one part'}">×</button>
     </div>`).join('');
 
   const posPills = ['above', 'below'].map(pos => pillBtn(
@@ -1265,25 +1271,36 @@ function showAddInstrumentDialog() {
   const prevInstr = document.getElementById('ai-instr-select')?.value;
 
   makeModal(`
-    <h2>Parts</h2>
-    <p class="pauta-text-muted-sm" style="margin-top:-6px;margin-bottom:10px">Add an instrument, or remove a part from this score.</p>
-    <div class="pauta-dlg-section">Current parts</div>
-    ${partRows}
-    <div class="pauta-dlg-section">Add instrument</div>
-    ${available.length ? `
-      <select id="ai-instr-select" class="pauta-dlg-select" style="margin-bottom:8px">
-        ${available.map(i => `<option value="${i.name}"${i.name === prevInstr ? ' selected' : ''}>${i.name}</option>`).join('')}
-      </select>
-      <div class="pauta-dlg-section">Place</div>
-      <div class="pauta-pills" style="margin-bottom:10px">${posPills}</div>
-      <p class="dialog-hint">${AI_POSITION === 'below'
-        ? 'Appends below the score.'
-        : aboveRef
-          ? `Inserts above <b>${aboveRef}</b>.`
-          : 'No part selected — appends below the score.'}</p>
-      <button class="modal-btn primary" data-action="confirmAddInstrument">Add</button>
-    ` : `<p class="dialog-hint">No instruments available.</p>`}
-    <button class="modal-btn secondary pauta-mt-sm" data-action="closeModal" style="width:100%;margin-top:8px">Close</button>
+    <div class="parts-dialog">
+      <div class="dialog-header">
+        <div><h2>Parts</h2><p>Add or remove instruments in this score.</p></div>
+        <button class="dialog-close" data-action="closeModal" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-workspace parts-workspace">
+        <section class="parts-column parts-current">
+          <div class="dialog-column-title">Current parts <span>${parts.length}</span></div>
+          ${partRows}
+        </section>
+        <section class="parts-column parts-add">
+          <div class="dialog-column-title">Add instrument</div>
+          ${available.length ? `
+            <label class="dialog-field-label" for="ai-instr-select">Instrument</label>
+            <select id="ai-instr-select" class="pauta-dlg-select">
+              ${available.map(i => `<option value="${escHtml(i.name)}"${i.name === prevInstr ? ' selected' : ''}>${escHtml(i.name)}</option>`).join('')}
+            </select>
+            <label class="dialog-field-label">Position</label>
+            <div class="pauta-pills">${posPills}</div>
+            <p class="dialog-hint">${AI_POSITION === 'below'
+              ? 'Add below the selected part.'
+              : aboveRef
+                ? `Add above <b>${escHtml(aboveRef)}</b>.`
+                : 'No part selected — add below the score.'}</p>
+            <button class="modal-btn primary dialog-primary" data-action="confirmAddInstrument">Add Part</button>
+          ` : '<p class="dialog-hint">No instruments available.</p>'}
+        </section>
+      </div>
+      <div class="dialog-footer"><button class="modal-btn secondary" data-action="closeModal">Done</button></div>
+    </div>
   `);
 }
 
