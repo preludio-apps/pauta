@@ -1,11 +1,5 @@
 // ── Hit Testing / Input ──────────────────────────────────────────
 
-// ── Static listeners (called once at boot) ──────────────────────
-function initListeners() {
-  // Input attaches listeners to score SVG dynamically after render.
-  // No static DOM listeners needed at boot.
-}
-
 function getEventXY(e) {
   const svgEl = document.getElementById('score-svg').querySelector('svg');
   if (!svgEl) return null;
@@ -515,8 +509,16 @@ function insertNote(mi, si, pitch) {
       }, { toast: 'New measure added automatically' });
     }
 
-    // Tuplets can't be split cleanly — move full note to next measure
+    // Tuplets can't be split cleanly across a barline: a group whose notes
+    // live in two measures loses its bracket in both. Move the whole note to
+    // the next measure, opening a fresh group there if one was already under
+    // way here. If no note of the group was placed yet, reuse its group id.
     if (APP.curTuplet) {
+      if (APP.tupletPending < APP.curTuplet.num) {
+        APP.tupletGroupId++;
+        APP.tupletPending = APP.curTuplet.num;
+        _syncTupletButton();
+      }
       APP.selectedMeasure = nextMi;
       APP.selectedStaff   = si;
       insertNote(nextMi, si, pitch);
@@ -569,7 +571,10 @@ function insertNote(mi, si, pitch) {
       ? SCORE.mkRest(APP.curDur, APP.curDot ? 1 : 0, APP.curVoice)
       : SCORE.mkNote(pitch, APP.curDur, APP.curDot ? 1 : 0, displayAcc, APP.curVoice);
 
-    if (APP.curTuplet && !APP.curRest) {
+    // Tuplets apply to rests as well as notes — the capacity check above
+    // already counts a tuplet entry as den/num beats, so skipping the ratio
+    // here silently wrote a full-length rest and desynced the bar.
+    if (APP.curTuplet) {
       if (APP.tupletPending <= 0) APP.tupletPending = APP.curTuplet.num;
       entry.tuplet = {
         num: APP.curTuplet.num,
@@ -578,9 +583,14 @@ function insertNote(mi, si, pitch) {
       };
       APP.tupletPending--;
       if (APP.tupletPending <= 0) {
+        // A tuplet is one complete group. Stop after its last note — otherwise
+        // every later note (even in the next bar) silently becomes a tuplet.
         APP.tupletGroupId++;
+        APP.curTuplet = null;
         APP.tupletPending = 0;
-        if (APP.curTuplet) APP.tupletPending = APP.curTuplet.num;
+        _syncTupletButton();
+      } else {
+        _syncTupletButton();
       }
     }
 
@@ -644,49 +654,11 @@ const DRUM_KEY_MAP = { C:36, D:38, E:42, F:49, G:45, A:56, B:39 };
 const NOTE_PAL_LABELS = { C:'C', D:'D', E:'E', F:'F', G:'G', A:'A', B:'B' };
 
 function insertNoteByName(name) {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
-  // Practice mode: palette input validates against target note
-  if (APP.practiceMode && APP.practiceWaiting) {
-    let pc = NAME_TO_PC[name];
-    if (APP.curAcc === '#') pc = (pc + 1) % 12;
-    if (APP.curAcc === 'b') pc = (pc + 11) % 12;
-    // Use target octave from current note
-    const measure = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure);
-    const note = measure?.notes[APP.selectedNoteIdx];
-    const targetOct = note ? Math.floor(note.pitch / 12) - 1 : 4;
-    const midi = targetOct * 12 + pc + 12;
-    AUDIO._checkPracticeNote(midi);
-    return;
-  }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   const canEnter = APP.inputMode || (APP.chordMode && APP.selectedNoteIdx >= 0);
   // Pitch-edit mode: note selected, not input mode, not chord mode → change existing pitch
   if (!APP.inputMode && !APP.chordMode && APP.selectedNoteIdx >= 0) {
     changePitchOfSelected(name);
-    return;
-  }
-  // Exercise mode: palette input submits answers
-  if (APP.exerciseMode && APP.exerciseSession) {
-    const ex = APP.exerciseSession.current;
-    if (ex.type === EXERCISE_TYPES.NOTE_ID) {
-      // Build answer with octave from target
-      const ansPc = NAME_TO_PC[name];
-      const targetOct = ex.target.octave;
-      const chromPc = APP.curAcc === '#' ? (ansPc + 1) % 12 : APP.curAcc === 'b' ? (ansPc + 11) % 12 : ansPc;
-      const finalName = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][chromPc];
-      checkExerciseAnswer(finalName + targetOct);
-    } else if (ex.type === EXERCISE_TYPES.MELODY_DICT) {
-      // In melody dictation, palette notes build the answer incrementally
-      changePitchOfSelected(name);
-    }
-    return;
-  }
-  // Assignment mode: must select an existing note, cannot insert new ones
-  if (APP.assignmentMode) {
-    if (APP.selectedNoteIdx >= 0 && _isInAssignmentRange(APP.selectedMeasure)) {
-      changePitchOfSelected(name);
-    } else {
-      UI.showToast('Select a note inside the assignment range');
-    }
     return;
   }
   if (!canEnter) {
@@ -743,16 +715,7 @@ function insertNoteByName(name) {
     .pop();
 
   let midi;
-  if (APP.compositionMode === 'rhythm') {
-    // Rhythm composer: always place at C5
-    midi = 72;
-    APP.curOctave = 5;
-    updateOctaveDisplay();
-  } else if (APP.compositionMode === 'melody') {
-    // Melody composer: respect current octave selection
-    midi = (APP.curOctave + 1) * 12 + pc;
-    updateOctaveDisplay();
-  } else if (prevNote) {
+  if (prevNote) {
     // Always pick the octave that minimises the absolute semitone interval.
     // Build candidates spanning ±1 octave above and below reference.
     const refPitch = prevNote.pitch;
@@ -784,7 +747,7 @@ function insertNoteByName(name) {
 }
 
 function insertRest() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   if (!APP.inputMode) {
     UI.showToast('Tap Input first to enter note-input mode');
     return;
@@ -815,11 +778,7 @@ function changePitchOfSelected(name) {
   const n = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure)
               ?.notes[APP.selectedNoteIdx];
   if (!n) return;
-  if (n.type === 'rest' && APP.exerciseMode && APP.exerciseSession?.current?.type === EXERCISE_TYPES.MELODY_DICT) {
-    // Convert rest to note during melody dictation
-    n.type = 'note';
-    n.pitch = 60; // placeholder, will be set below
-  } else if (n.type === 'rest') {
+  if (n.type === 'rest') {
     UI.showToast('Pick a note first (not a rest)'); return;
   }
 
@@ -831,12 +790,6 @@ function changePitchOfSelected(name) {
   const cands    = [-12, 0, 12].map(o => Math.floor(refPitch / 12) * 12 + pc + o).filter(m => m > 0);
   const newPitch = cands.reduce((best, m) =>
     Math.abs(m - refPitch) < Math.abs(best - refPitch) ? m : best, cands[0]);
-
-  // Assignment mode: store answer instead of mutating score
-  if (APP.assignmentMode && _isInAssignmentRange(APP.selectedMeasure)) {
-    _storeAssignmentAnswer(APP.selectedMeasure, APP.selectedNoteIdx, { pitch: newPitch });
-    return;
-  }
 
   const mi  = APP.selectedMeasure;
   const si  = APP.selectedStaff;
@@ -853,46 +806,6 @@ function changePitchOfSelected(name) {
       n.accidental = keyAcc ? 'n' : null;
     }
   }, { toast: `Changed to ${NOTE_NAMES[PC_TO_DIA[pc]].toUpperCase()}${Math.floor(newPitch / 12) - 1}` });
-}
-
-function _isInAssignmentRange(mi) {
-  const asgn = APP.currentAssignment;
-  if (!asgn) return false;
-  return mi >= asgn.range.startMi && mi <= asgn.range.endMi;
-}
-
-function _storeAssignmentAnswer(mi, ni, answer) {
-  const asgn = APP.currentAssignment;
-  if (!asgn) return;
-  const id = asgn.id;
-  if (!APP.score.studentAnswers) APP.score.studentAnswers = {};
-  if (!APP.score.studentAnswers[id]) APP.score.studentAnswers[id] = { notes: {} };
-  if (!APP.score.studentAnswers[id].notes[mi]) APP.score.studentAnswers[id].notes[mi] = {};
-  const existing = APP.score.studentAnswers[id].notes[mi][ni] || {};
-  APP.score.studentAnswers[id].notes[mi][ni] = { ...existing, ...answer };
-
-  // Persist to localStorage so answers survive reloads
-  try {
-    const key = `pauta_answers_${id}`;
-    LS.setItem(key, JSON.stringify(APP.score.studentAnswers[id]));
-  } catch(e) { console.warn('[Pauta]', e.message); }
-
-  // Immediate visual feedback
-  const hiddenSet = new Set(asgn.hidden || ['pitch']);
-  const targetNote = getMeasureBySI(APP.selectedStaff, mi)?.notes[ni];
-  if (!targetNote) return;
-  let ok = true, msg = '';
-  if (hiddenSet.has('pitch') && answer.pitch != null) {
-    if (answer.pitch === targetNote.pitch) {
-      msg = 'Correct!';
-    } else if ((answer.pitch % 12) === (targetNote.pitch % 12)) {
-      ok = false; msg = 'Enharmonic — try again';
-    } else {
-      ok = false; msg = 'Wrong pitch — try again';
-    }
-  }
-  UI.showToast(msg, ok ? 800 : 1500);
-  RENDER.renderScore();
 }
 
 function changeOctave(delta) {
@@ -1100,7 +1013,7 @@ const ARTIC_SYMBOLS = {
 };
 
 function applyArticulation(type) {
-  try { _require({ require: ['selectedNote'], forbid: ['exercise', 'assignment'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ require: ['selectedNote'], forbid: [] }); } catch(e) { UI.showToast(e.message); return; }
   const n = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure)?.notes[APP.selectedNoteIdx];
   if (!n || n.type === 'rest') { UI.showToast('Select a note (not a rest)'); return; }
   SCORE.commitChange(score => {
@@ -1110,7 +1023,7 @@ function applyArticulation(type) {
 
 // ── Fingering ─────────────────────────────────────────────────────
 function applyFingering(f) {
-  try { _require({ require: ['selectedNote'], forbid: ['exercise', 'assignment'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ require: ['selectedNote'], forbid: [] }); } catch(e) { UI.showToast(e.message); return; }
   const n = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure)?.notes[APP.selectedNoteIdx];
   if (!n || n.type === 'rest') { UI.showToast('Select a note (not a rest)'); return; }
   SCORE.commitChange(score => {
@@ -1120,7 +1033,7 @@ function applyFingering(f) {
 
 // ── Barlines ─────────────────────────────────────────────────────
 function applyBarline(type) {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   const mi = APP.selectedMeasure;
   SCORE.commitChange(score => {
     score.parts.forEach(p => p.staves.forEach(s => {
@@ -1132,7 +1045,7 @@ function applyBarline(type) {
 
 // ── Clef Changes ─────────────────────────────────────────────────
 function applyClefChange(clef) {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   if (APP.selectedMeasure < 0) { UI.showToast('Select a measure first'); return; }
   SCORE.commitChange(score => {
     score.parts.forEach(p => p.staves.forEach(s => {
@@ -1144,7 +1057,7 @@ function applyClefChange(clef) {
 
 // ── Navigation Markers (segno, coda, Fine, D.C., D.S.) ────────────
 function applyMarker(type) {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   if (APP.selectedMeasure < 0) { UI.showToast('Select a measure first'); return; }
   const mi = APP.selectedMeasure;
   // Read the current state from the first stave, which is the one markers
@@ -1157,7 +1070,7 @@ function applyMarker(type) {
 }
 
 function clearMarker() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   if (APP.selectedMeasure < 0) { UI.showToast('Select a measure first'); return; }
   const mi = APP.selectedMeasure;
   SCORE.commitChange(score => SCORE.clearMarkers(score, mi),
@@ -1165,7 +1078,7 @@ function clearMarker() {
 }
 
 function clearTie() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   if (APP.selectedNoteIdx < 0) { UI.showToast('Select a note first'); return; }
   const n = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure)?.notes[APP.selectedNoteIdx];
   if (!n || !n.tieToNext) { UI.showToast('Selected note has no tie'); return; }
@@ -1176,7 +1089,7 @@ function clearTie() {
 }
 
 function clearSlur() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   if (APP.selectedNoteIdx < 0) { UI.showToast('Select a note first'); return; }
   const si = APP.selectedStaff;
   const mi = APP.selectedMeasure;
@@ -1206,7 +1119,7 @@ function toggleTempoDisplay() {
 }
 
 function applyTempo(name, bpm) {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   const mi = APP.selectedMeasure;
   SCORE.commitChange(score => {
     const stave = firstStave(score);
@@ -1219,7 +1132,7 @@ function applyTempo(name, bpm) {
 }
 
 function applyDynamic(dyn) {
-  try { _require({ require: ['selectedNote'], forbid: ['exercise', 'assignment'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ require: ['selectedNote'], forbid: [] }); } catch(e) { UI.showToast(e.message); return; }
   const n = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure)
               ?.notes[APP.selectedNoteIdx];
   if (!n) return;
@@ -1299,10 +1212,6 @@ function selectDur(d) {
   APP.curDur = d;
   document.querySelectorAll('[data-dur]').forEach(b => b.classList.remove('active'));
   document.querySelector(`[data-dur="${d}"]`)?.classList.add('active');
-  // Rhythm composition: insert note immediately on the line
-  if (APP.compositionMode === 'rhythm' && APP.inputMode) {
-    try { insertNoteByName('C'); } catch(e) { /* capacity full, etc. */ }
-  }
 }
 function toggleDot() {
   APP.curDot = !APP.curDot;
@@ -1395,18 +1304,35 @@ function setAcc(a) {
 
 // ── Notehead Controls ────────────────────────────────────────────
 // ── Tuplet Controls ───────────────────────────────────────────────
+// The palette button, mode banner and toast all read from APP's tuplet
+// state. Keep them in sync from one place so a group finishing mid-note
+// cannot leave the button looking armed while the next note is plain.
+function _syncTupletButton() {
+  const btn = document.getElementById('btn-triplet');
+  btn?.classList.toggle('active', !!APP.curTuplet);
+  if (APP.curTuplet && APP.tupletPending > 0) {
+    btn?.setAttribute('data-pending', String(APP.tupletPending));
+    btn?.setAttribute('title', `${APP.curTuplet.num === 3 ? 'Triplet' : `${APP.curTuplet.num}:${APP.curTuplet.den} tuplet`} — ${APP.tupletPending} of ${APP.curTuplet.num} notes left`);
+  } else {
+    btn?.removeAttribute('data-pending');
+    btn?.setAttribute('title', 'Triplet');
+  }
+  updateModeBanner();
+}
+
 function toggleTuplet(num, den) {
+  if (!Number.isFinite(num) || !Number.isFinite(den) || num <= 0 || den <= 0) return;
   // If same tuplet is active, toggle off
   if (APP.curTuplet && APP.curTuplet.num === num) {
     APP.curTuplet    = null;
     APP.tupletPending = 0;
-    document.getElementById('btn-triplet')?.classList.remove('active');
+    _syncTupletButton();
     UI.showToast('Tuplet off');
     return;
   }
   APP.curTuplet     = {num, den};
   APP.tupletPending = num;      // first group starts immediately
-  document.getElementById('btn-triplet')?.classList.toggle('active', num === 3);
+  _syncTupletButton();
   const label = num === 3 ? 'Triplet' : `${num}:${den} tuplet`;
   UI.showToast(`${label} mode — enter ${num} notes`);
 }
@@ -1436,7 +1362,7 @@ function toggleInputMode() {
 }
 function deleteSelected() {
   if (APP.selectedNoteIdx < 0) return;
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   const m = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure);
   if (!m) return;
   SCORE.commitChange(score => {
@@ -1538,7 +1464,7 @@ function selectAllNotes() {
 
 // ── Delete Measure ────────────────────────────────────────────────
 function deleteMeasure() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   const nM = firstStave(APP.score)?.measures.length || 0;
   if (nM <= 1) { UI.showToast('Cannot delete the only measure'); return; }
   const mi = APP.selectedMeasure;
@@ -1552,7 +1478,7 @@ function deleteMeasure() {
 }
 
 function toggleLineBreak() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   const mi = APP.selectedMeasure;
   // getStaveBySI tolerates a null score and an out-of-range measure; the old
   // direct index threw on either, and the write loop indexed measures[mi]
@@ -1605,20 +1531,6 @@ function toggleMultiMeasureRests() {
   UI.showToast(APP.showMultiMeasureRests ? 'Multi-measure rests enabled' : 'Multi-measure rests disabled');
 }
 
-function toggleTheoryOverlay() {
-  APP.showTheoryOverlay = !APP.showTheoryOverlay;
-  RENDER.renderScore();
-  UI.showToast(APP.showTheoryOverlay ? 'Theory overlay on' : 'Theory overlay off');
-  updateViewBadges();
-}
-
-function toggleRhythmCounting() {
-  APP.showRhythmCounting = !APP.showRhythmCounting;
-  RENDER.renderScore();
-  UI.showToast(APP.showRhythmCounting ? 'Rhythm counting on' : 'Rhythm counting off');
-  updateViewBadges();
-}
-
 // ── Zoom ──────────────────────────────────────────────────────────
 function applyZoom() {
   const z = Math.round(APP.zoom * 100);
@@ -1655,17 +1567,5 @@ document.getElementById('score-canvas-container').addEventListener('gestureend',
   applyZoom();
   _pinchDist = 0;
 });
-
-// ── Status bar view badges ───────────────────────────────────────
-function updateViewBadges() {
-  ['theory', 'rhythm', 'continuous'].forEach(k => {
-    const el = document.getElementById('st-badge-' + k);
-    if (!el) return;
-    const state = k === 'theory' ? APP.showTheoryOverlay
-                : k === 'rhythm' ? APP.showRhythmCounting
-                : APP.continuousView;
-    el.style.display = state ? '' : 'none';
-  });
-}
 
 // ── Transposition ─────────────────────────────────────────────────

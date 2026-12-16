@@ -29,7 +29,7 @@ const MODEL_MODULES = ['globals.js', 'theory.js', 'instruments.js', 'notation.js
  * Evaluate the real model modules and return their internals.
  * @returns {{SCORE:Object, APP:Object, THEORY:Object, INSTRUMENTS:Array,
  *            SCORE_MEASURE_REF_RULES:Array, SCORE_STAFF_REF_KEYS:string[],
- *            VALID_DURATIONS:Set, KIT_CONFIGS:Object,
+ *            VALID_DURATIONS:Set,
  *            instrByName:Function, DOMParser:Function}}
  */
 export function loadModel() {
@@ -43,7 +43,7 @@ export function loadModel() {
   const wrapped = `${source}
 window.__PAUTA_MODEL__ = {
   SCORE, APP, THEORY, INSTRUMENTS,
-  SCORE_MEASURE_REF_RULES, SCORE_STAFF_REF_KEYS, VALID_DURATIONS, KIT_CONFIGS,
+  SCORE_MEASURE_REF_RULES, SCORE_STAFF_REF_KEYS, VALID_DURATIONS,
   SCORE_FORMAT_VERSION, MSCX_TO_VEX, VEX_TO_MSCX,
   exportPreludioPart,
   // Internals exported for unit testing. Tests should reach for these
@@ -54,7 +54,7 @@ window.__PAUTA_MODEL__ = {
   shiftMeasureRefs, _repairNote, _repairMeasure, _syncMeasureCounts,
   _ensureScoreAnnotationArrays, _syncScoreWideFlags,
   _nextPartName, _partIndexForSI, _firstSIOfPart, _shiftStaffRefs,
-  _require, _kitInstrumentList,
+  _require,
 };
 })();`;
 
@@ -90,11 +90,6 @@ export function freshAPP() {
     inputMode: false,
     chordMode: false,
     markingMode: false,
-    exerciseMode: false,
-    assignmentMode: false,
-    practiceMode: false,
-    teachingKit: null,
-    teachingKitLevel: 'advanced',
     undoStack: [],
     redoStack: [],
     _lastUndoFP: '',
@@ -115,47 +110,26 @@ export function freshAPP() {
 
 export const APP_MODULES = [
   'globals.js', 'i18n.js', 'theory.js', 'instruments.js', 'notation.js', 'rendering.js', 'input.js',
-  'education/exercises.js', 'education/session.js', 'education/kit.js', 'playback.js', 'ui.js',
+  'playback.js', 'ui.js',
 ];
 
 // Names the education tests need. Listed explicitly rather than scraped so
 // that a rename in src/ fails the suite instead of silently yielding
 // undefined — that silent case is exactly how the mirror drifted.
 const APP_EXPORT_NAMES = [
-  'APP', 'SCORE', 'AUDIO', 'UI', 'I18N', 'THEORY', 'INSTRUMENTS', 'MODE_RULES', 'KIT_CONFIGS',
+  'APP', 'SCORE', 'AUDIO', 'UI', 'I18N', 'THEORY', 'INSTRUMENTS', 'MODE_RULES',
   'VALID_DURATIONS', 'NOTE_NAMES', 'CHROMATIC', 'PC_TO_DIA', 'DUR_BEATS',
   'SCORE_MEASURE_REF_RULES', 'SCORE_STAFF_REF_KEYS',
-  'EXERCISE_TYPES', 'INTERVAL_NAMES', 'INTERVAL_ALIASES',
-  'KEY_SIG_NAMES', 'KEY_SIG_MINOR_NAMES', 'NATURAL_PITCHES',
-  'durBeats', '_require', '_validateModeState',
-  'pushUndo', 'undo', 'redo',
-  '_scoreFingerprint', '_snapshotUIState', '_restoreUIState', '_uiFingerprint',
-  '_ensureScoreAnnotationArrays', '_checkInvariants',
-  '_intervalMatches', '_kitExerciseRange', '_kitExerciseKeys',
-  'generateExercise', '_genNoteId', '_genIntervalId', '_genRhythmRead',
-  '_genRhythmWorksheet', '_genMelodyDict', '_genKeySigId',
-  '_renderRhythmBeatGrid', 'checkRhythmWorksheet', '_scoreRhythmGrid', '_submitDiagRhythm',
-  '_renderRhythmCounting', 'getNoteByLayout',
-  'applyMarker', 'clearMarker', 'toggleLineBreak',
-  'buildPlaybackOrder', 'renderVoltaBrackets', 'yToPitchAccurate',
-  '_evaluateAssignment', 'pickArchiveScorePath', '_archiveRootfilePath',
-  'submitAssignment', 'endExerciseSession',
-  'restartExerciseSession', 'reviewExerciseSession', '_beginExerciseSession',
-  '_ACTION_MAP',
-  // Rhythm Dictation internals (pure helpers, exercised in test-interactions.js).
-  '_RG_METERS', '_RG_CELLS', '_RG_CELLS2', '_rgBuild', '_rgCellOk',
-  '_rdTiles', '_rdKeyOf', '_rdGlyphs', '_rdCellSVG', '_rdWord', '_rdWordFn',
-  '_rdClose', '_rdGenTarget', '_rdBuildAnswer', '_rdBeatMarks',
-  'showRhythmDictationDialog',
-  // Real archive reading/writing (exercised against the npm JSZip below).
+  'durBeats', '_require', '_validateModeState', 'commitLyric', 'commitChord',
+  'pushUndo', 'undo', 'redo', '_scoreFingerprint', '_snapshotUIState',
+  '_restoreUIState', '_uiFingerprint', '_ensureScoreAnnotationArrays',
+  '_checkInvariants', 'applyMarker', 'clearMarker',
+  'toggleLineBreak', 'buildPlaybackOrder', 'renderVoltaBrackets',
+  'yToPitchAccurate', 'pickArchiveScorePath', '_archiveRootfilePath',
   'extractScoreXML', 'buildMSCZBlob', 'NO_ARCHIVE_SCORE',
-  // Rendering logic that is pure given a VexFlow stub (see the sandbox below).
   'noteNaturalWidth', 'measureContentWidth', 'findMultiRestGroups', '_layoutScales',
-  'stemDir', 'calcStemDirections', '_percussionLinePos', '_getScaleDegree',
-  '_getIntervalLabel', 'noteLetter',
-  // Playback logic that is pure given a plain sample buffer.
-  '_freqToMidi', '_autocorrelatePitch', '_getSubdivisionInfo',
-  '_findNoteAtPlaybackTime', 'audioBufferToWav',
+  'stemDir', 'calcStemDirections', '_percussionLinePos', 'noteLetter',
+  '_getSubdivisionInfo', '_findNoteAtPlaybackTime', 'audioBufferToWav', '_ACTION_MAP'
 ];
 
 /**

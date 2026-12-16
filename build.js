@@ -17,9 +17,6 @@ const modules = [
   'notation.js',
   'rendering.js',
   'input.js',
-  'education/exercises.js',
-  'education/session.js',
-  'education/kit.js',
   'playback.js',
   'ui.js',
 ];

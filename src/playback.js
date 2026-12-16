@@ -6,17 +6,11 @@
  * pushUndo, undo, redo, showExportDialog, confirmExportAudio,
  * showExportPDFDialog, confirmExportPDF, showWelcomeModal,
  * closeWelcome,
- * switchRole, togglePlayback, rewindPlayback, toggleCountIn,
- * setMetronomeSubdivision, toggleMetronome, togglePracticeMode,
-
-// ── Static listeners (called once at boot) ──────────────────────
-function initListeners() {
-  // Playback audio context created on first user gesture.
-  // No static DOM listeners needed at boot.
-}
+ * togglePlayback, rewindPlayback, toggleCountIn,
+ * setMetronomeSubdivision, toggleMetronome,
 
 // ── Note Navigation ───────────────────────────────────────────────
- * stopPlayback, _checkPracticeNote, _updateDocTitle.
+ * stopPlayback, _updateDocTitle.
  */
 const AUDIO = {};
 // Arrow Left/Right move the selection through notes in the score.
@@ -80,7 +74,7 @@ function navigateNote(direction, extend) {
   }
 }
 function insertMeasure() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   const mi = APP.selectedMeasure;
   const prevM = mi > 0 ? firstStave(APP.score)?.measures[mi - 1] : null;
   const m = { timeSigNum: prevM?.timeSigNum ?? null, timeSigDen: prevM?.timeSigDen ?? null, keySig: prevM?.keySig ?? null, lineBreak: false, notes: [SCORE.mkRest('w')] };
@@ -92,7 +86,7 @@ function insertMeasure() {
   _auditAnnotationsAfterEdit(APP.score, 'insertMeasure', mi);
 }
 function addMeasure() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { UI.showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { UI.showToast(e.message); return; }
   SCORE.commitChange(score => {
     score.parts.forEach(p => p.staves.forEach(s => s.measures.push(SCORE.emptyMeasure())));
   }, { toast: 'Measure added' });
@@ -139,12 +133,6 @@ function _snapshotUIState() {
     chordMode: APP.chordMode,
     markingMode: APP.markingMode,
     markingStart: APP.markingStart,
-    exerciseMode: APP.exerciseMode,
-    exerciseSession: APP.exerciseSession,
-    exerciseDifficulty: APP.exerciseDifficulty,
-    assignmentMode: APP.assignmentMode,
-    currentAssignment: APP.currentAssignment,
-    practiceMode: APP.practiceMode,
     curDur: APP.curDur,
     curDot: APP.curDot,
     curRest: APP.curRest,
@@ -159,6 +147,9 @@ function _snapshotUIState() {
 function _restoreUIState(snapshot) {
   if (!snapshot) return;
   Object.assign(APP, snapshot);
+  // Tuplet state lives in the snapshot too; refresh the palette/banner so an
+  // undo back into (or out of) a triplet group is visible immediately.
+  _syncTupletButton();
 }
 function _uiFingerprint() {
   return JSON.stringify(_snapshotUIState());
@@ -568,16 +559,6 @@ function closeWelcome() {
 
 function _updateDocTitle() {
   document.title = 'Pauta';
-  const badge = document.getElementById('role-badge');
-  if (badge) badge.style.display = 'none';
-}
-// Subscribe to role:changed so title updates without direct calls
-if (window.BUS) BUS.on('role:changed', _updateDocTitle);
-
-function switchRole(role) {
-  LS.setItem('pauta_role', role);
-  if (window.BUS) BUS.emit('role:changed');
-  UI.showToast(role === 'student' ? 'Switched to Student Mode' : 'Switched to Teacher Mode');
 }
 
 function getAudioCtx() {
@@ -1272,512 +1253,12 @@ function clearPlayCursor() {
   } catch(e) {}
 }
 
-// ── Practice Mode ───────────────────────────────────────────────
-// Microphone-gated playback: the student must play/sing the correct note
-// before the score advances to the next note. Rests are skipped automatically.
-// The current selection highlight shows the target note.
-// Audio pitch detection uses autocorrelation on microphone input.
-
-function togglePracticeMode() {
-  if (APP.practiceMode) {
-    _stopPracticeMode();
-  } else {
-    _startPracticeMode();
-  }
-}
-
-function _startPracticeMode() {
-  if (!APP.score) { UI.showToast('Open or create a score first'); return; }
-  APP.practiceMode = true;
-  APP.practiceWaiting = true;
-  stopPlayback();
-
-  // Restore audio gains that stopPlayback() muted
-  if (APP.masterGain) APP.masterGain.gain.value = APP.masterVolume;
-  if (APP.metronomeGain) APP.metronomeGain.gain.value = APP.metronomeVolume;
-
-  // Init session stats
-  APP._practiceStats = {
-    correct: 0,
-    incorrect: 0,
-    octaveDisplacement: 0,
-    nearMiss: 0,
-    startTime: Date.now(),
-    lastNoteTime: null,
-    streak: 0,
-    maxStreak: 0
-  };
-
-  // Start at the beginning of the selected staff
-  APP.selectedMeasure = 0;
-  APP.selectedNoteIdx = -1;
-  APP._practiceTargetPitch = null;
-
-  const ok = _practiceAdvance();
-  if (!ok) { APP.practiceMode = false; return; }
-
-  UI.showToast('Practice time! Play each highlighted note on your instrument');
-  const btn = document.getElementById('btn-practice');
-  if (btn) btn.classList.add('active');
-  updateModeBanner();
-
-  _updatePracticeStatusBar(true);
-  _startPracticePitchDetection();
-  _startPracticeMetronome();
-}
-
-function _stopPracticeMode() {
-  APP.practiceMode = false;
-  APP.practiceWaiting = false;
-  APP._practiceTargetPitch = null;
-  const btn = document.getElementById('btn-practice');
-  if (btn) btn.classList.remove('active');
-  UI.showToast('Practice finished — great work!');
-  updateModeBanner();
-  _stopPracticePitchDetection();
-  _stopPracticeMetronome();
-  _updatePracticeStatusBar(false);
-  _showPracticeResults();
-}
-
-let _practiceMetronomeInterval = null;
-
-function _startPracticeMetronome() {
-  if (!APP.practiceMetronome) return;
-  const ctx = getAudioCtx();
-  if (ctx.state === 'suspended') ctx.resume();
-  
-  const tempo = APP.practiceTempo || 80;
-  const beatDur = 60 / tempo;
-  let nextBeat = ctx.currentTime + 0.05; // start slightly in future
-  
-  _practiceMetronomeInterval = setInterval(() => {
-    if (!APP.practiceMode || !APP.practiceMetronome) {
-      clearInterval(_practiceMetronomeInterval);
-      _practiceMetronomeInterval = null;
-      return;
-    }
-    const time = nextBeat;
-    const accent = true; // first beat of each measure would be accent, but we don't track measure position
-    scheduleMetronomeClick(getAudioCtx(), time, true);
-    nextBeat += 60 / (APP.practiceTempo || 80);
-  }, 100); // check frequently
-}
-
-function _stopPracticeMetronome() {
-  if (_practiceMetronomeInterval) {
-    clearInterval(_practiceMetronomeInterval);
-    _practiceMetronomeInterval = null;
-  }
-}
-
-// Advance to the next non-rest note on the selected staff.
-// Returns true if a note was found, false if end of score.
-function _practiceAdvance() {
-  if (!APP.practiceMode) return false;
-  const stave = getStaveBySI(APP.selectedStaff);
-  if (!stave || !stave.measures.length) {
-    _stopPracticeMode();
-    UI.showToast('Practice complete!');
-    return false;
-  }
-
-  // Clear previous feedback
-  const container = document.getElementById('score-svg');
-  if (container) {
-    const svg = container.querySelector('svg');
-    if (svg) {
-      svg.querySelectorAll('.practice-feedback-circle').forEach(el => el.remove());
-      svg.querySelectorAll('.practice-target-circle').forEach(el => el.remove());
-    }
-  }
-
-  const loopEnabled = APP.practiceLoop;
-  const loopStart = APP.practiceLoopStart || 0;
-  const loopEnd = APP.practiceLoopEnd || (stave.measures.length - 1);
-
-  let mi = loopEnabled ? loopStart : 0;
-  let ni = (loopEnabled && APP.selectedMeasure === loopStart) ? -1 : (APP.selectedNoteIdx + 1);
-
-  while (true) {
-    if (mi >= stave.measures.length) {
-      if (loopEnabled) {
-        mi = loopStart;
-        ni = -1;
-        continue;
-      } else {
-        _stopPracticeMode();
-        UI.showToast('Practice complete!');
-        return false;
-      }
-    }
-    const measure = stave.measures[mi];
-    if (!measure || ni >= measure.notes.length) {
-      mi++;
-      ni = 0;
-      if (mi >= stave.measures.length) {
-        _stopPracticeMode();
-        UI.showToast('Practice complete!');
-        return false;
-      }
-      continue;
-    }
-    const note = measure.notes[ni];
-    if (note && note.type === 'note') {
-      APP.selectedMeasure = mi;
-      APP.selectedNoteIdx = ni;
-      APP._practiceTargetPitch = note.pitch;
-      RENDER.renderScore();
-      APP.practiceWaiting = true;
-      _showPracticeTarget();
-      return true;
-    }
-    // Skip rests, grace notes, etc.
-    ni++;
-  }
-}
-
-// Validate an incoming MIDI pitch against the target note.
-// Uses EVALUATOR for pure assessment, then handles UI feedback.
-function _checkPracticeNote(incomingPitch) {
-  if (!APP.practiceMode || !APP.practiceWaiting) return;
-  const measure = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure);
-  const note = measure?.notes[APP.selectedNoteIdx];
-  if (!note || note.type !== 'note') { _practiceAdvance(); return; }
-
-  // Apply transposition to incoming pitch (user plays in transposed key)
-  const transpose = APP.practiceTranspose || 0;
-  const adjustedPitch = incomingPitch - transpose;
-
-  // Pure evaluation — no APP reads, no UI calls
-  const assessment = EVALUATOR.evaluateNote(
-    { pitch: note.pitch, extraPitches: note.extraPitches },
-    { pitch: adjustedPitch }
-  );
-
-  // Visual feedback on the score
-  _showPracticeFeedback(assessment, note.pitch);
-
-  // Update session stats
-  const s = APP._practiceStats;
-  if (s) {
-    s.lastNoteTime = Date.now();
-    if (assessment.assessment === 'CORRECT') {
-      s.correct++;
-      s.streak++;
-      s.maxStreak = Math.max(s.maxStreak, s.streak);
-    } else if (assessment.assessment === 'OCTAVE_DISPLACEMENT') {
-      s.octaveDisplacement++;
-      s.incorrect++;
-      s.streak = 0;
-    } else if (assessment.assessment === 'NEAR_MISS') {
-      s.nearMiss++;
-      s.incorrect++;
-      s.streak = 0;
-    } else {
-      s.incorrect++;
-      s.streak = 0;
-    }
-    _renderPracticeStats();
-  }
-
-  if (assessment.isPerfect || assessment.isCorrectPitchClass) {
-    // Correct (or correct pitch class, wrong octave) — advance
-    const ctx = getAudioCtx();
-    if (ctx.state === 'suspended') ctx.resume();
-    scheduleNote(ctx, note.pitch, ctx.currentTime, 0.35, 'sine', 1);
-    _practiceAdvance();
-  } else {
-    // Wrong note — show diagnostic feedback
-    UI.showToast(assessment.message + (assessment.detail?.hint ? ` — ${assessment.detail.hint}` : ''), 1500);
-  }
-}
-
-function _freqToMidi(freq) {
-  return Math.round(69 + 12 * Math.log2(freq / 440));
-}
-
-// ── Practice Mode Visual Feedback ──────────────────────────────
-// Applies visual feedback to notes based on EVALUATOR output.
-// Uses SVG overlays on the score for immediate visual reinforcement.
-
-function _showPracticeFeedback(assessment, targetPitch) {
-  const container = document.getElementById('score-svg');
-  if (!container) return;
-
-  // Find the note position in the layout
-  const nl = APP.noteLayout.find(l =>
-    l.mi === APP.selectedMeasure && l.si === (APP.selectedStaff || 0) && l.ni === APP.selectedNoteIdx
-  );
-  if (!nl) return;
-
-  // Determine color and class based on assessment
-  let color, cls, label;
-  switch (assessment.assessment) {
-    case 'CORRECT':
-      color = 'var(--pauta-success)'; cls = 'correct'; label = '✓';
-      break;
-    case 'OCTAVE_DISPLACEMENT':
-      color = 'var(--pauta-warning)'; cls = 'octave'; label = '↕ octave';
-      break;
-    case 'NEAR_MISS':
-      color = '#f59e0b'; cls = 'near'; label = assessment.detail?.direction === 'up' ? '↑ semitone' : '↓ semitone';
-      break;
-    case 'WRONG_NOTE':
-      color = 'var(--pauta-primary-light)'; cls = 'wrong'; label = '✗';
-      break;
-    default:
-      return;
-  }
-
-  // Create SVG feedback circle
-  const svg = container.querySelector('svg');
-  if (!svg) return;
-
-  // Remove any existing practice feedback
-  svg.querySelectorAll('.practice-feedback-circle').forEach(el => el.remove());
-
-  // Draw feedback circle
-  const circle = _svgCreate('circle', {
-    cx: nl.x, cy: nl.y, r: 10,
-    fill: 'none', stroke: color,
-    'stroke-width': 2.5, opacity: 0.9,
-    class: 'practice-feedback-circle',
-  }, svg);
-
-  // Add label text
-  const text = _svgCreate('text', {
-    x: nl.x, y: nl.y - 14,
-    'text-anchor': 'middle',
-    'font-family': 'var(--pauta-font-sans)',
-    'font-size': 10, 'font-weight': 700,
-    fill: color, opacity: 0.9,
-    class: 'practice-feedback-circle',
-  }, svg);
-  text.textContent = label;
-
-  // Persist until next note (cleared in _practiceAdvance)
-}
-
-// Draw a target ring around the current note so the player knows what to play.
-function _showPracticeTarget() {
-  const container = document.getElementById('score-svg');
-  if (!container) return;
-  const svg = container.querySelector('svg');
-  if (!svg) return;
-
-  // Remove any existing target
-  svg.querySelectorAll('.practice-target-circle').forEach(el => el.remove());
-
-  const nl = APP.noteLayout.find(l =>
-    l.mi === APP.selectedMeasure && l.si === (APP.selectedStaff || 0) && l.ni === APP.selectedNoteIdx
-  );
-  if (!nl) return;
-
-  const circle = _svgCreate('circle', {
-    cx: nl.x, cy: nl.y, r: 14,
-    fill: 'none', stroke: 'var(--pauta-primary)',
-    'stroke-width': 3, opacity: 0.9,
-    class: 'practice-target-circle',
-  }, svg);
-
-  // Subtle pulse via CSS animation is not available inline; use a slightly larger ring
-  const ring = _svgCreate('circle', {
-    cx: nl.x, cy: nl.y, r: 20,
-    fill: 'none', stroke: 'var(--pauta-primary)',
-    'stroke-width': 1, opacity: 0.4,
-    class: 'practice-target-circle',
-  }, svg);
-}
-
-// ════════════════════════════════════════════════════════════════════
-// Microphone Pitch Detection (for Practice Mode)
-// ════════════════════════════════════════════════════════════════════
-
-let _pitchDetectRAF = null;
-let _pitchAnalyser = null;
-let _pitchMediaStream = null;
-let _pitchDetectCallback = null;
-let _pitchLevelCallback = null;
-let _pitchBuf = null;
-let _pitchFreqBuf = null;
-
-// Practice mode sensitivity (0.1–0.5, lower = more sensitive)
-APP.practiceSensitivity = 0.3;
-
-function startPitchDetection(pitchCallback, levelCallback) {
-  if (_pitchDetectRAF) return; // already running
-  _pitchDetectCallback = pitchCallback;
-  _pitchLevelCallback = levelCallback;
-
-  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } })
-    .then(stream => {
-      _pitchMediaStream = stream;
-      const ctx = getAudioCtx();
-      const source = ctx.createMediaStreamSource(stream);
-      _pitchAnalyser = ctx.createAnalyser();
-      _pitchAnalyser.fftSize = 2048;
-      _pitchAnalyser.smoothingTimeConstant = 0.3;
-      source.connect(_pitchAnalyser);
-      _pitchBuf = new Float32Array(_pitchAnalyser.fftSize);
-      _pitchFreqBuf = new Float32Array(_pitchAnalyser.frequencyBinCount);
-      _pitchDetectLoop();
-    })
-    .catch(err => {
-      console.warn('Microphone access denied:', err);
-      UI.showToast('Microphone access is needed for pitch detection');
-    });
-}
-
-function stopPitchDetection() {
-  if (_pitchDetectRAF) {
-    cancelAnimationFrame(_pitchDetectRAF);
-    _pitchDetectRAF = null;
-  }
-  if (_pitchMediaStream) {
-    _pitchMediaStream.getTracks().forEach(t => t.stop());
-    _pitchMediaStream = null;
-  }
-  _pitchAnalyser = null;
-  _pitchDetectCallback = null;
-  _pitchLevelCallback = null;
-  _pitchBuf = null;
-  _pitchFreqBuf = null;
-}
-
-function _pitchDetectLoop() {
-  if (!_pitchAnalyser || !_pitchBuf) return;
-
-  // Time-domain for pitch detection
-  _pitchAnalyser.getFloatTimeDomainData(_pitchBuf);
-  const pitch = _autocorrelatePitch(_pitchBuf, getAudioCtx().sampleRate);
-  if (pitch && _pitchDetectCallback) {
-    const midi = Math.round(69 + 12 * Math.log2(pitch / 440));
-    if (midi >= 24 && midi <= 108) _pitchDetectCallback(midi);
-  }
-
-  // Frequency-domain for mic level (RMS)
-  if (_pitchLevelCallback && _pitchFreqBuf) {
-    _pitchAnalyser.getFloatFrequencyData(_pitchFreqBuf);
-    let sum = 0;
-    for (let i = 0; i < _pitchFreqBuf.length; i++) sum += Math.pow(10, _pitchFreqBuf[i] / 10);
-    const rmsDb = 10 * Math.log10(sum / _pitchFreqBuf.length);
-    // Normalize: -60dB (silence) to 0dB (loud) → 0.0 to 1.0
-    const level = Math.max(0, Math.min(1, (rmsDb + 60) / 60));
-    _pitchLevelCallback(level);
-  }
-
-  _pitchDetectRAF = requestAnimationFrame(_pitchDetectLoop);
-}
-
-// Autocorrelation pitch detection (time domain) — accurate for monophonic audio
-function _autocorrelatePitch(buf, sampleRate) {
-  const len = buf.length;
-  let bestR = 0, bestLag = 0;
-  // Search range: ~65Hz (C2) to ~1000Hz (C6)
-  const minLag = Math.floor(sampleRate / 1000);
-  const maxLag = Math.floor(sampleRate / 65);
-  for (let lag = minLag; lag <= maxLag; lag++) {
-    let sum = 0;
-    for (let i = 0; i < len - lag; i++) sum += buf[i] * buf[i + lag];
-    const r = sum / (len - lag);
-    if (r > bestR) { bestR = r; bestLag = lag; }
-  }
-  if (bestR < (APP.practiceSensitivity || 0.3)) return null; // confidence threshold
-  return sampleRate / bestLag;
-}
-
-// Integrate with practice mode
-function _startPracticePitchDetection() {
-  startPitchDetection(
-    midi => { if (APP.practiceMode && APP.practiceWaiting) _checkPracticeNote(midi); },
-    level => { _updatePracticeMicLevel(level); }
-  );
-}
-
-function _stopPracticePitchDetection() {
-  stopPitchDetection();
-  _updatePracticeMicLevel(0);
-}
-
-function _updatePracticeMicLevel(level) {
-  const bar = document.getElementById('practice-mic-level');
-  if (bar) {
-    bar.style.width = Math.round(level * 100) + '%';
-    bar.style.background = level > 0.7 ? 'var(--pauta-success)' : level > 0.3 ? 'var(--pauta-warning)' : 'var(--pauta-primary)';
-  }
-}
-
-function _updatePracticeStatusBar(active) {
-  const el = document.getElementById('st-practice');
-  const statsEl = document.getElementById('st-practice-stats');
-  if (!el || !statsEl) return;
-  if (active) {
-    el.style.display = 'inline-flex';
-    el.style.alignItems = 'center';
-    el.style.gap = '4px';
-    _renderPracticeStats();
-  } else {
-    el.style.display = 'none';
-  }
-}
-
-function _renderPracticeStats() {
-  const stats = APP._practiceStats;
-  if (!stats) return;
-  const total = stats.correct + stats.incorrect;
-  const accuracy = total > 0 ? Math.round((stats.correct / total) * 100) : 0;
-  const elapsed = Math.round((Date.now() - stats.startTime) / 1000);
-  const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
-  const ss = String(elapsed % 60).padStart(2, '0');
-  const streak = stats.streak > 0 ? ` (streak ${stats.streak})` : '';
-  document.getElementById('st-practice-stats').textContent = 
-    `${stats.correct}/${total} (${accuracy}%) ${mm}:${ss}${streak}`;
-}
-
-function _showPracticeResults() {
-  const stats = APP._practiceStats;
-  if (!stats) return;
-  const total = stats.correct + stats.incorrect;
-  const accuracy = total > 0 ? Math.round((stats.correct / total) * 100) : 0;
-  const elapsed = Math.round((Date.now() - stats.startTime) / 1000);
-  const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
-  const ss = String(elapsed % 60).padStart(2, '0');
-
-  const details = [
-    `Correct: ${stats.correct}`,
-    `Incorrect: ${stats.incorrect}`,
-    `↕ Octave: ${stats.octaveDisplacement}`,
-    `↗↘ Near miss: ${stats.nearMiss}`,
-    `Max streak: ${stats.maxStreak}`,
-    `Time: ${mm}:${ss}`,
-    `Accuracy: ${accuracy}%`
-  ].join('\n');
-
-  UI.showToast(`Practice complete! ${accuracy}% accuracy (${stats.correct}/${total})`, 5000);
-  const color = accuracy >= 80 ? 'var(--pauta-success)' : accuracy >= 50 ? 'var(--pauta-warning)' : 'var(--pauta-error)';
-  UI.makeModal(`
-    <h2>Practice Complete</h2>
-    <div style="text-align:center;padding:16px 0">
-      <div style="font-size:48px;font-weight:700;color:${color}">${accuracy}%</div>
-      <div style="font-size:13px;color:var(--pauta-text-muted);margin-top:4px">Accuracy</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;padding:8px 0;border-top:1px solid rgba(192,86,33,0.1)">
-      <div style="text-align:center"><b style="color:var(--pauta-success)">${stats.correct}</b><br><span style="color:var(--pauta-text-muted)">Correct</span></div>
-      <div style="text-align:center"><b style="color:var(--pauta-error)">${stats.incorrect}</b><br><span style="color:var(--pauta-text-muted)">Incorrect</span></div>
-      <div style="text-align:center"><b>${stats.maxStreak}</b><br><span style="color:var(--pauta-text-muted)">Best Streak</span></div>
-      <div style="text-align:center"><b>${mm}:${ss}</b><br><span style="color:var(--pauta-text-muted)">Time</span></div>
-    </div>
-    <button class="pauta-btn primary block" data-action="closeModal" style="margin-top:12px">Done</button>
-  `);
-}
-
 // ── Assign playback functions to AUDIO namespace ─────────
 [navigateNote, insertMeasure, addMeasure, navigateStaff,
  pushUndo, undo, redo, showExportDialog, confirmExportAudio,
  showExportPDFDialog, confirmExportPDF, showWelcomeModal,
  closeWelcome,
- switchRole, togglePlayback, rewindPlayback, toggleCountIn,
- setMetronomeSubdivision, toggleMetronome, togglePracticeMode,
- stopPlayback, _checkPracticeNote, _updateDocTitle
+ togglePlayback, rewindPlayback, toggleCountIn,
+ setMetronomeSubdivision, toggleMetronome,
+ stopPlayback, _updateDocTitle
 ].forEach(fn => { AUDIO[fn.name] = fn; });

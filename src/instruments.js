@@ -296,8 +296,6 @@ function getInstrForSI(si) {
   }
   return null;
 }
-function recorderTypeForSI(si) { return getInstrForSI(si)?.recorderType || 'soprano'; }
-function isAnyRecorderSI(si) { return !!getInstrForSI(si)?.recorder; }
 function instrByName(name) {
   return INSTRUMENTS.find(i => i.name === name) || null;
 }
@@ -343,8 +341,4 @@ function boomwhackerColor(pitch) {
 function isBoomwhackerSI(si) { return !!getInstrForSI(si)?.boomwhacker; }
 // Detect Beginning Recorder
 function isBeginnerRecorderSI(si) { return !!getInstrForSI(si)?.beginnerRecorder; }
-// Either BW or Beginning Recorder → large stave treatment
-function isLargeStaveSI(si) {
-  return isBoomwhackerSI(si) || isBeginnerRecorderSI(si);
-}
 /** @param {{ts?:{num:number,den:number}, ks?:number, instruments?:string[], title?:string, composer?:string}} opts @returns {Score} */

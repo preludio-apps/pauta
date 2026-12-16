@@ -46,7 +46,6 @@ function debugLog(...args) { if (DEBUG) console.log(...args); }
 //  to it after declaration. Cross-module calls use NS.fn() when
 //  convenient; existing bare call sites continue to work.
 // ================================================================
-// ================================================================
 
 let VF; // assigned in bootApp() after VexFlow loads dynamically
 
@@ -64,18 +63,13 @@ let VF; // assigned in bootApp() after VexFlow loads dynamically
   lyricBold: boolean, lyricItalic: boolean, showTempoOnScore: boolean,
   curTuplet: ({num:number, den:number}|null), tupletPending: number, tupletGroupId: number,
   showNoteLabels: boolean, noteLabelMode: string,
-  playing: boolean, tempo: number, pauseVolumeRatio: number,
+  playing: boolean, tempo: number,
   undoStack: Array<{score:Score, ui:object}>, redoStack: Array<{score:Score, ui:object}>, _lastUndoFP: string,
   audioCtx: (AudioContext|null), staveLayout: Array, noteLayout: Array,
-  playTimers: Array, playStartTime: number,
+  playTimers: Array,
   countIn: boolean, metronome: boolean, metronomeSubdivision: string,
-  practiceMode: boolean,
-  assignmentMode: boolean, currentAssignment: object|null,
-  exerciseMode: boolean, exerciseSession: object|null, exerciseDifficulty: string,
-  uiProfile: string, teachingKit: string|null, teachingKitLevel: string,
   clipboard: object|null,
   showMeasureNumbers: boolean, showMultiMeasureRests: boolean,
-  showTheoryOverlay: boolean, showRhythmCounting: boolean,
   zoom: number, continuousView: boolean,
   masterVolume: number, metronomeVolume: number
 }} */
@@ -117,45 +111,19 @@ const APP = {
   noteLayout: [],   // per-note hit regions for individual selection
   playTimers: [],
   _activeAudioNodes: [], // track oscillators/buffer sources for cleanup
-  playStartTime: 0,
   countIn: false,
   metronome: false,
   metronomeSubdivision: 'quarter', // 'quarter' | 'eighth' | 'triplet' | 'sixteenth'
-  practiceMode: false,
-  practiceWaiting: false,
-  practiceTempo: 80,
-  practiceMetronome: false,
-  practiceLoop: false,
-  practiceLoopStart: 0,
-  practiceLoopEnd: 0,
-  practiceTranspose: 0,
-  practiceSensitivity: 0.3,
-  assignmentMode: false,
-  currentAssignment: null,
-  exerciseMode: false,
-  exerciseSession: null,
-  // The finished session, kept after exerciseSession is cleared so the
-  // summary modal's Review / Try Again buttons still have something to act on.
-  _lastExerciseSession: null,
-  _preExerciseScore: null,
-  exerciseDifficulty: 'beginner',
-  uiProfile: 'advanced',
-  teachingKit: null,        // null | 'recorder'
-  teachingKitLevel: 'advanced', // 'beginner' | 'intermediate' | 'advanced'
   clipboard: null,
   showMeasureNumbers: false,
   showMultiMeasureRests: false,
-  showTheoryOverlay: false,
-  showRhythmCounting: false,
   zoom: 1,
   continuousView: false,
   pageSize: 'letter',        // 'letter' | 'a4' | 'legal'
   pageOrientation: 'portrait', // 'portrait' | 'landscape'
-  pageIndex: 0,              // current page in page view (0-based)
   // ── Mixer (volume) settings ────────────────────────────────────
   masterVolume: 0.65,
   metronomeVolume: 1.0,
-  pauseVolumeRatio: 0.3,
 };
 
 // ── Mode Validation ────────────────────────────────────────────────
@@ -163,30 +131,14 @@ const APP = {
 const MODE_RULES = [
   // Input mode and marking mode are mutually exclusive
   () => APP.inputMode && APP.markingMode ? { ok: false, msg: 'inputMode + markingMode' } : null,
-  // Exercise mode should suppress editing modes
-  () => APP.exerciseMode && APP.inputMode ? { ok: false, msg: 'exerciseMode + inputMode' } : null,
-  () => APP.exerciseMode && APP.chordMode ? { ok: false, msg: 'exerciseMode + chordMode' } : null,
-  () => APP.exerciseMode && APP.markingMode ? { ok: false, msg: 'exerciseMode + markingMode' } : null,
-  // Assignment mode should suppress editing modes
-  () => APP.assignmentMode && APP.inputMode ? { ok: false, msg: 'assignmentMode + inputMode' } : null,
-  () => APP.assignmentMode && APP.chordMode ? { ok: false, msg: 'assignmentMode + chordMode' } : null,
-  () => APP.assignmentMode && APP.markingMode ? { ok: false, msg: 'assignmentMode + markingMode' } : null,
-  // Pending states are mutually exclusive (only markingMode can be pending)
+  // Marking pending is mutually exclusive with note entry
   () => APP.markingMode && APP.inputMode ? { ok: false, msg: 'markingMode + inputMode' } : null,
-  // Exercise session should match exercise mode
-  () => APP.exerciseMode && !APP.exerciseSession ? { ok: false, msg: 'exerciseMode true but session null' } : null,
-  () => !APP.exerciseMode && APP.exerciseSession ? { ok: false, msg: 'exerciseSession set but mode false' } : null,
-  // Current assignment should match assignment mode
-  () => APP.assignmentMode && !APP.currentAssignment ? { ok: false, msg: 'assignmentMode true but currentAssignment null' } : null,
-  () => !APP.assignmentMode && APP.currentAssignment ? { ok: false, msg: 'currentAssignment set but mode false' } : null,
   // Tuplet pending should have active tuplet
   () => APP.tupletPending > 0 && !APP.curTuplet ? { ok: false, msg: 'tupletPending > 0 but no curTuplet' } : null,
   // Eraser mode is mutually exclusive with editing modes
   () => APP.eraserMode && APP.inputMode ? { ok: false, msg: 'eraserMode + inputMode' } : null,
   () => APP.eraserMode && APP.markingMode ? { ok: false, msg: 'eraserMode + markingMode' } : null,
   () => APP.eraserMode && APP.chordMode ? { ok: false, msg: 'eraserMode + chordMode' } : null,
-  () => APP.eraserMode && APP.exerciseMode ? { ok: false, msg: 'eraserMode + exerciseMode' } : null,
-  () => APP.eraserMode && APP.assignmentMode ? { ok: false, msg: 'eraserMode + assignmentMode' } : null,
 ];
 
 /** Check all mode rules and log warnings for violations. */
@@ -205,10 +157,8 @@ function _validateModeState() {
  *   _require({ require: ['selectedNote'], forbid: ['inputMode', 'markingMode'] });
  *
  * A name that matches no condition is a programming mistake and throws, so a
- * typo cannot silently disable a guard. Both the short mode names used at the
- * call sites ('exercise', 'marking') and the full ones ('exerciseMode',
- * 'markingMode') are accepted, because the old "no" + Capitalized derivation
- * quietly did nothing for the latter.
+ * typo cannot silently disable a guard. Both short and full mode names are
+ * accepted so call sites can read naturally.
  * @param {{require?:string[], forbid?:string[]}} opts
  */
 function _require(opts = {}) {
@@ -220,18 +170,12 @@ function _require(opts = {}) {
     selection:         () => APP.selectedMeasure >= 0 || die('Select a measure first'),
     score:             () => APP.score || die('No score open'),
     inputMode:         () => APP.inputMode || die('Enter note input mode first'),
-    // A mode that must be off. Kept under an explicit "*Off" name so a
-    // forbidden check can never be confused with a required one.
     inputModeOff:      () => !APP.inputMode      || die('Exit input mode first'),
     markingModeOff:    () => !APP.markingMode    || die('Complete or cancel current marking first'),
-    exerciseModeOff:   () => !APP.exerciseMode   || die('Exit exercise mode first'),
-    assignmentModeOff: () => !APP.assignmentMode || die('Exit assignment mode first'),
   };
   const forbidName = {
     input: 'inputModeOff', inputmode: 'inputModeOff', inputmodeoff: 'inputModeOff',
     marking: 'markingModeOff', markingmode: 'markingModeOff', markingmodeoff: 'markingModeOff',
-    exercise: 'exerciseModeOff', exercisemode: 'exerciseModeOff', exercisemodeoff: 'exerciseModeOff',
-    assignment: 'assignmentModeOff', assignmentmode: 'assignmentModeOff', assignmentmodeoff: 'assignmentModeOff',
   };
   for (const key of require) {
     const cond = conditions[key];
@@ -327,105 +271,6 @@ const SCORE_MEASURE_REF_RULES = [
 const SCORE_STAFF_REF_KEYS = ['slurs', 'hairpins'];
 
 // ── UI Difficulty Profiles ────────────────────────────────────────
-// ── Teaching Kits ─────────────────────────────────────────────────
-// Contextual presets that reconfigure the app for a specific
-// classroom use-case.  Manual composition remains unlimited;
-// kits only filter generated exercises and the Add-Instrument list.
-const FAMILY_KIT_MAP = { Recorder: 'recorder', Keyboard: 'keyboard' };
-
-const KIT_CONFIGS = {
-  recorder: {
-    name: 'Recorder Classroom',
-    description: 'Soprano recorder pedagogy with optional alto and full consort',
-    instruments: {
-      beginner:     ['Soprano Recorder'],
-      intermediate: ['Soprano Recorder', 'Alto Recorder'],
-      advanced:     ['Sopranino Recorder','Soprano Recorder','Alto Recorder','Tenor Recorder','Bass Recorder','Great Bass Recorder'],
-    },
-    defaultInstrument: 'Soprano Recorder',
-    exerciseRanges: {
-      beginner:     { min: 72, max: 84 },
-      intermediate: { min: 67, max: 84 },
-      advanced:     { min: 60, max: 86 },
-    },
-    exerciseKeys: {
-      beginner:     [0, -1, 1],
-      intermediate: [-3,-2,-1,0,1,2,3],
-      advanced:     [-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7],
-    },
-    suggestedProfile: {
-      beginner:     'beginner',
-      intermediate: 'intermediate',
-      advanced:     'advanced',
-    },
-  },
-  keyboard: {
-    name: 'Keyboard Classroom',
-    description: 'Piano and keyboard fundamentals',
-    instruments: {
-      beginner:     ['Piano'],
-      intermediate: ['Piano', 'Celesta'],
-      advanced:     ['Piano', 'Organ', 'Harpsichord', 'Celesta'],
-    },
-    defaultInstrument: 'Piano',
-    exerciseRanges: {
-      beginner:     { min: 60, max: 79 },
-      intermediate: { min: 55, max: 84 },
-      advanced:     { min: 48, max: 96 },
-    },
-    exerciseKeys: {
-      beginner:     [0, -1, 1],
-      intermediate: [-3,-2,-1,0,1,2,3],
-      advanced:     [-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7],
-    },
-    suggestedProfile: {
-      beginner:     'beginner',
-      intermediate: 'intermediate',
-      advanced:     'advanced',
-    },
-  },
-};
-
-function applyKit(kitName, level) {
-  const kit = KIT_CONFIGS[kitName];
-  if (!kit) { UI.showToast('Unknown teaching kit: ' + kitName); return; }
-  if (!kit.instruments[level]) { UI.showToast('Unknown level: ' + level); return; }
-  APP.teachingKit = kitName;
-  APP.teachingKitLevel = level;
-  try { LS.setItem('pauta_kit', kitName); LS.setItem('pauta_kit_level', level); } catch(e) { console.warn('[Pauta]', e.message); }
-  UI.showToast(`${kit.name} — ${level}`);
-}
-
-function clearKit() {
-  APP.teachingKit = null;
-  APP.teachingKitLevel = 'advanced';
-  try { LS.removeItem('pauta_kit'); LS.removeItem('pauta_kit_level'); } catch(e) { console.warn('[Pauta]', e.message); }
-  UI.showToast('General Music mode');
-}
-
-function _kitInstrumentList(level) {
-  const kit = APP.teachingKit ? KIT_CONFIGS[APP.teachingKit] : null;
-  if (!kit) return INSTRUMENTS.map(i => i.name);
-  return kit.instruments[level || APP.teachingKitLevel] || INSTRUMENTS.map(i => i.name);
-}
-
-function _kitDefaultInstrument() {
-  const kit = APP.teachingKit ? KIT_CONFIGS[APP.teachingKit] : null;
-  return kit?.defaultInstrument || 'Piano';
-}
-
-function _kitExerciseRange() {
-  const kit = APP.teachingKit ? KIT_CONFIGS[APP.teachingKit] : null;
-  if (!kit) return null; // no restriction
-  return kit.exerciseRanges[APP.teachingKitLevel] || null;
-}
-
-function _kitExerciseKeys() {
-  const kit = APP.teachingKit ? KIT_CONFIGS[APP.teachingKit] : null;
-  if (!kit) return null;
-  return kit.exerciseKeys[APP.teachingKitLevel] || null;
-}
-
 function togglePalette() {
   const pal = document.getElementById('palette');
   if (!pal) return;

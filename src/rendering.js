@@ -4,15 +4,9 @@
  * VexFlow rendering, layout, SVG overlays, recorder diagrams.
  * Provides: renderScore, scrollToSelectedMeasure, renderSelection,
  * positionAllDiagrams, updateRecorderDiagram, updateWoodwindDiagram,
- * updateBrassDiagram, _runBootSelfCheck.
+ * updateBrassDiagram.
  */
 const RENDER = {};
-
-// ── Static listeners (called once at boot) ──────────────────────
-function initListeners() {
-  // Rendering attaches listeners dynamically via SVG overlays.
-  // No static DOM listeners needed.
-}
 
 // Natural pixel width for a single note/rest of given duration
 function noteNaturalWidth(dur, dots) {
@@ -195,16 +189,6 @@ function svgText(parent, {x, y, text, fontSize, fontWeight, fontFamily, fill, an
   }, parent);
   el.textContent = text || '';
   return el;
-}
-
-function svgPath(parent, {d, fill, stroke, strokeWidth, strokeLinecap, opacity} = {}) {
-  return _svgCreate('path', {
-    d: d || '',
-    fill: fill || 'none', stroke: stroke || 'none',
-    'stroke-width': strokeWidth || 1,
-    'stroke-linecap': strokeLinecap || 'round',
-    'pointer-events': 'none', opacity: opacity ?? 1,
-  }, parent);
 }
 
 // ── System packing ─────────────────────────────────────────────
@@ -456,59 +440,6 @@ function _showRenderFailure(err) {
        </div>`;
   }
   UI.showToast('Score display error');
-}
-
-function _runBootSelfCheck() {
-  if (!DEBUG) return;
-  let ok = true;
-
-  // ── Score validation ────────────────────────────────────────────
-  const sample = SCORE.createScore({ title: 'Self-check', instruments: ['Piano', 'Soprano Recorder'] });
-  const check = SCORE.validateScore(SCORE.repairScore(sample));
-  if (!check.ok) { console.warn('[Pauta] boot self-check failed:', check.issues); ok = false; }
-  else debugLog('[Pauta] boot self-check score validation passed');
-
-  // ── MSCX round-trip ─────────────────────────────────────────────
-  try {
-    const xml = SCORE.exportMSCXFromScore(sample);
-    const reparsed = SCORE.parseMSCX(xml);
-    if (reparsed.parts.length !== sample.parts.length) {
-      console.warn('[Pauta] self-check MSCX round-trip part count mismatch'); ok = false;
-    }
-    debugLog('[Pauta] boot self-check MSCX round-trip passed');
-  } catch(e) { console.warn('[Pauta] self-check MSCX round-trip error:', e.message); ok = false; }
-
-  // ── MusicXML import ─────────────────────────────────────────────
-  try {
-    const mxml = `<?xml version="1.0"?>
-<score-partwise version="4.0">
-  <part-list><score-part id="P1"><part-name>Flute</part-name></score-part></part-list>
-  <part id="P1">
-    <measure number="1">
-      <attributes>
-        <divisions>1</divisions>
-        <key><fifths>0</fifths></key>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <clef><sign>G</sign><line>2</line></clef>
-      </attributes>
-      <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
-    </measure>
-  </part>
-</score-partwise>`;
-    const mxScore = SCORE.parseMusicXML(mxml);
-    if (!mxScore.parts.length || !mxScore.parts[0].staves[0].measures.length) {
-      console.warn('[Pauta] self-check MusicXML import produced empty score'); ok = false;
-    } else {
-      const m = mxScore.parts[0].staves[0].measures[0];
-      if (m.notes.length !== 1 || m.notes[0].pitch !== 60) {
-        console.warn('[Pauta] self-check MusicXML note mismatch'); ok = false;
-      }
-    }
-    debugLog('[Pauta] boot self-check MusicXML import passed');
-  } catch(e) { console.warn('[Pauta] self-check MusicXML error:', e.message); ok = false; }
-
-  if (ok) debugLog('[Pauta] all boot self-checks passed');
-  else console.warn('[Pauta] some boot self-checks failed (see above)');
 }
 
 function renderScore() {
@@ -851,90 +782,6 @@ function _renderStaveMeasure(rc, sm) {
   return mWidth;
 }
 
-// ── Theory Overlay (scale degrees, intervals) ───────────────────
-const KEY_ROOT_PC = {};
-for (let ks = -7; ks <= 7; ks++) KEY_ROOT_PC[ks] = ((ks * 7) % 12 + 12) % 12;
-const DEGREE_LABELS = ['1̂','♭2̂','2̂','♭3̂','3̂','4̂','♯4̂','5̂','♭6̂','6̂','♭7̂','7̂'];
-
-function _getScaleDegree(pitch, ks) {
-  const pc = pitch % 12;
-  const rootPc = KEY_ROOT_PC[ks] ?? 0;
-  return DEGREE_LABELS[(pc - rootPc + 12) % 12];
-}
-
-function _getIntervalLabel(pitchA, pitchB) {
-  const semitones = Math.abs(pitchB - pitchA) % 12;
-  return INTERVAL_NAMES[semitones] || '';
-}
-
-function _renderTheoryOverlay() {
-  const svgEl = document.getElementById('score-svg')?.querySelector('svg');
-  if (!svgEl || !APP.score) return;
-  // Scale degrees below each note
-  for (const nl of APP.noteLayout) {
-    const ks = getResolvedKeySig(nl.mi, nl.si);
-    const note = getNoteByLayout(nl);
-    if (!note || note.type === 'rest') continue;
-    const deg = _getScaleDegree(note.pitch, ks);
-    svgText(svgEl, {x: nl.x, y: nl.y + 18, text: deg, fontSize: 10, fontWeight: '600', fill: 'var(--pauta-primary)', anchor: 'middle', font: _DEFAULT_FONT});
-  }
-  // Interval label when 2 notes selected
-  if (APP.selectedNoteIdx >= 0 && APP.selStartIdx >= 0 && APP.selectedNoteIdx !== APP.selStartIdx) {
-    const mi = APP.selectedMeasure, si = APP.selectedStaff;
-    const nl1 = APP.noteLayout.find(l => l.mi === mi && l.si === si && l.ni === APP.selectedNoteIdx);
-    const nl2 = APP.noteLayout.find(l => l.mi === mi && l.si === si && l.ni === APP.selStartIdx);
-    if (nl1 && nl2) {
-      const n1 = getNoteByLayout(nl1), n2 = getNoteByLayout(nl2);
-      if (n1 && n2 && n1.type === 'note' && n2.type === 'note') {
-        const label = _getIntervalLabel(n1.pitch, n2.pitch);
-        if (label) {
-          const midX = (nl1.x + nl2.x) / 2, midY = Math.min(nl1.y, nl2.y) - 20;
-          svgText(svgEl, {x: midX, y: midY, text: label, fontSize: 12, fontWeight: '700', fill: '#2b6cb0', anchor: 'middle', font: _DEFAULT_FONT});
-        }
-      }
-    }
-  }
-}
-
-// ── Rhythm Counting ────────────────────────────────────────────
-const SIXTEENTH_LABELS = ['1','e','+','a','2','e','+','a','3','e','+','a','4','e','+','a'];
-
-function _renderRhythmCounting() {
-  const svgEl = document.getElementById('score-svg')?.querySelector('svg');
-  if (!svgEl || !APP.score) return;
-  for (const sl of APP.staveLayout) {
-    // staveLayout covers every staff in every part, and sl.si is a global
-    // index, so resolve it with getStaveBySI — indexing part 1 silently
-    // dropped the counting labels on every staff past the first part.
-    const m = getStaveBySI(sl.si)?.measures?.[sl.mi];
-    if (!m || !m.notes) continue;
-    const beatUnit = 4 / (resolvedTimeSig(sl.mi, sl.si).den || 4);
-    let beatPos = 0;
-    for (let ni = 0; ni < m.notes.length; ni++) {
-      const n = m.notes[ni];
-      if (n.type !== 'note' && n.type !== 'rest') continue;
-      const beats = durBeats(n.duration, n.dots, n.tuplet);
-      const beatFloor = Math.floor(beatPos);
-      const subbeat = beatPos - beatFloor;
-      let label;
-      if (Math.abs(beats - 1) < 0.01) {
-        label = String(beatFloor + 1);
-      } else if (Math.abs(beats - 0.5) < 0.01) {
-        label = subbeat < 0.01 ? String(beatFloor + 1) : '+';
-      } else {
-        const sixteenthIdx = Math.round(beatPos * 4);
-        label = (sixteenthIdx >= 0 && sixteenthIdx < 16) ? SIXTEENTH_LABELS[sixteenthIdx] : '';
-      }
-      const nl = APP.noteLayout.find(l => l.mi === sl.mi && l.si === sl.si && l.ni === ni);
-      if (nl) {
-        svgText(svgEl, {x: nl.x, y: sl.bottomY + 24, text: label, fontSize: 11, fontWeight: '700', fill: '#555', anchor: 'middle', font: _DEFAULT_FONT});
-      }
-      beatPos += beats;
-    }
-  }
-}
-
-// ── Note lookup helper for theory overlay ──────────────────────
 function getNoteByLayout(nl) {
   // nl.si is a global staff index, so it must not index part 1 directly.
   return getStaveBySI(nl.si)?.measures?.[nl.mi]?.notes?.[nl.ni];
@@ -945,14 +792,11 @@ function _renderScoreAnnotations(rc) {
   renderMarkings(ctx);
   UI.renderRehearsalMarks();
   UI.renderStaffTexts();
-  UI.renderChordSymbols();
   UI.renderLyrics();
   renderNavigationMarkers();
   renderVoltaBrackets();
   renderLyricClickHandlers();
   renderBWNoteheads();
-  if (APP.showTheoryOverlay) _renderTheoryOverlay();
-  if (APP.showRhythmCounting) _renderRhythmCounting();
 }
 
 function _renderScoreCompletions(rc) {
@@ -1001,45 +845,6 @@ function _renderScoreCompletions(rc) {
   positionAllDiagrams();
 }
 
-function positionDiagramOverlay() {
-  const overlay = document.getElementById('diagram-overlay');
-  const svgContainer = document.getElementById('score-svg');
-  if (!overlay || !svgContainer) return;
-  const diag = svgContainer.querySelector('[data-instr-type]');
-  if (!diag || !APP.continuousView) {
-    overlay.style.display = 'none';
-    // restore any hidden diagrams
-    svgContainer.querySelectorAll('[data-instr-type]').forEach(el => { el.style.display = ''; });
-    return;
-  }
-  // hide the original in-SVG diagram (it's now in the overlay)
-  svgContainer.querySelectorAll('[data-instr-type]').forEach(el => { el.style.display = 'none'; });
-  const recScale = parseFloat(diag.getAttribute('data-rec-scale')) || 1.6;
-  const cy = parseFloat(diag.getAttribute('data-diagram-cy')) || 100;
-  const type = diag.getAttribute('data-instr-type');
-  const name = diag.getAttribute('data-instr-name') || '';
-  const brX = type === 'brass'
-    ? (name === 'trombone' ? LAYOUT.MARGIN_X - 120 : LAYOUT.MARGIN_X - 176)
-    : (type === 'recorder' ? LAYOUT.MARGIN_X - 136 : LAYOUT.MARGIN_X - 190);
-  // host svg — copy the diagram's original transform (without scrollLeft)
-  overlay.innerHTML = '';
-  const host = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  host.setAttribute('width', '180');
-  host.setAttribute('height', '320');
-  host.setAttribute('viewBox', '0 0 180 280');
-  const clone = diag.cloneNode(true);
-  clone.style.display = '';
-  // position the diagram inside the host (no scroll offset)
-  clone.setAttribute('transform', `translate(${brX}, ${cy - 95 * recScale}) scale(${recScale}, -${recScale})`);
-  host.appendChild(clone);
-  overlay.appendChild(host);
-  // vertical position: align with the stave (fixed, doesn't move during scroll)
-  const svgRect = svgContainer.getBoundingClientRect();
-  const _cy = parseFloat(diag.getAttribute('data-diagram-cy')) || 100;
-  const _rs = parseFloat(diag.getAttribute('data-rec-scale')) || 1.6;
-  overlay.style.top = Math.max(8, svgRect.top + (_cy - 95 * _rs)) + 'px';
-  overlay.style.display = 'block';
-}
 
 let _scrollAnim = null;
 
@@ -1747,29 +1552,6 @@ function buildVFNotes(notes, clef, mi, si, dirs, isBW, isBR=false) {
           stem_direction: dirs[ni]
         });
 
-        // ── Assignment mode placeholders ────────────────────────
-        if (APP.assignmentMode && _isInAssignmentRange(mi) && note.type === 'note') {
-          const asgn = APP.currentAssignment;
-          const hiddenSet = new Set(asgn?.hidden || ['pitch']);
-          const ans = APP.score?.studentAnswers?.[asgn?.id]?.notes?.[mi]?.[ni];
-          const isFirstNote = asgn?.hints?.showFirstNote && ni === 0;
-          if (hiddenSet.has('pitch') && !isFirstNote && (!ans || ans.pitch == null)) {
-            // Unanswered: grey diamond placeholder
-            vfSafe(() => vfNote.setNoteHead('D', 0), 'asgnPlaceholder');
-            vfNote.setStyle({ fillStyle: '#bbb', strokeStyle: '#999' });
-          }
-          if (ans && ans.pitch != null) {
-            // Answered: tint green/red based on correctness
-            const target = note.pitch;
-            const isCorrect = ans.pitch === target;
-            if (isCorrect) {
-              vfNote.setStyle({ fillStyle: '#4caf50', strokeStyle: '#388e3c' });
-            } else {
-              vfNote.setStyle({ fillStyle: 'var(--pauta-error)', strokeStyle: '#c05040' });
-            }
-          }
-        }
-
         // Add accidentals for primary pitch
         if (showAcc) {
           vfSafe(() => vfNote.addAccidental(0, new VF.Accidental(showAcc)), 'accidental');
@@ -2205,78 +1987,6 @@ function renderLyricClickHandlers() {
 }
 
 
-// ── Recorder fingering SVG diagram ───────────────────────────────
-// Display: thumb indicator on the left + 7 front tone holes.
-// Holes 1-5 are single circles.  Holes 6-7 are double holes, each
-// shown as two smaller circles side by side (musicplayonline.com style).
-// Fingering data uses 10 positions: '0'(thumb) '1'-'5'(single holes)
-// '6'(6a) '7'(6b) '8'(7a) '9'(7b).  'X' = pinched (half-open) thumb.
-// Covered = solid dark fill.  Open = transparent ring (cream page shows
-// through centre) with thick dark outline.  Pinched thumb = top-half filled.
-const RECORDER_HOLES = [
-  [ '0', 4,  5,   4.0, 3.0, true  ],  // thumb — oval, wide
-  [ '1', 15, 9,   4.0, 3.5, true  ],  // single — oval
-  [ '2', 15, 15.5, 4.0, 3.5, true  ],
-  [ '3', 15, 22,  4.0, 3.5, true  ],
-  [ '4', 15, 28.5, 4.0, 3.5, true  ],
-  [ '5', 15, 35,  4.0, 3.5, true  ],
-  [ '6a', 13.5, 41.5, 2.8, 2.8, true ],  // double-hole 6 — left
-  [ '6b', 16.5, 41.5, 2.8, 2.8, true ],  // double-hole 6 — right
-  [ '7a', 13.5, 48,  2.8, 2.8, true ],  // double-hole 7 — left
-  [ '7b', 16.5, 48,  2.8, 2.8, true ],  // double-hole 7 — right
-];
-
-function renderRecorderFingSVG(fing, cx, cy, scale) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const g = document.createElementNS(ns, 'g');
-  g.setAttribute('transform', `translate(${cx},${cy}) scale(${scale})`);
-  g.setAttribute('pointer-events', 'none');
-
-  const covered = new Set(fing.split(''));
-  const thumbPinched = covered.has('X');
-
-  function isHoleCovered(holeId) {
-    if (holeId === '6a') return covered.has('6');
-    if (holeId === '6b') return covered.has('7');
-    if (holeId === '7a') return covered.has('8');
-    if (holeId === '7b') return covered.has('9');
-    return covered.has(holeId);
-  }
-
-  for (const [id, hx, hy, rx, ry, isEllipse] of RECORDER_HOLES) {
-    const isCovered = isHoleCovered(id);
-    const el = document.createElementNS(ns, isEllipse ? 'ellipse' : 'circle');
-    el.setAttribute('cx', hx);
-    el.setAttribute('cy', hy);
-    if (isEllipse) {
-      el.setAttribute('rx', rx);
-      el.setAttribute('ry', ry);
-    } else {
-      el.setAttribute('r', rx);
-    }
-    if (isCovered) {
-      el.setAttribute('fill', '#222');
-      el.setAttribute('stroke', 'none');
-    } else {
-      el.setAttribute('fill', 'none');
-      el.setAttribute('stroke', '#222');
-      el.setAttribute('stroke-width', '1.4');
-    }
-    g.appendChild(el);
-  }
-
-  // Pinched thumb: top-half filled semi-ellipse over the thumb hole
-  if (thumbPinched) {
-    const semi = document.createElementNS(ns, 'path');
-    semi.setAttribute('d', 'M 1,4 A 3.0,2.0 0 0,1 7,4 Z');
-    semi.setAttribute('fill', '#222');
-    semi.setAttribute('stroke', 'none');
-    g.appendChild(semi);
-  }
-
-  return g;
-}
-
 // ── Shared Diagram Helpers ───────────────────────────────────────
 // Shared SVG primitives used by recorder, woodwind, and brass diagram renderers.
 
@@ -2370,9 +2080,6 @@ function diagHalfPad(parent, cx, cy, r, isPlaying) {
   pad.setAttribute('stroke-width', '0.4');
   parent.appendChild(pad);
 }
-
-function diagActiveFill(isPlaying) { return isPlaying ? '#ff5a4a' : 'var(--pauta-primary)'; }
-function diagActiveStroke(isPlaying) { return isPlaying ? '#e04030' : 'var(--pauta-primary)'; }
 
 // ── Large Baroque Recorder Diagram ─────────────────────────────
 function renderLargeRecorder(fingArr, type = 'soprano', altIndex = 0, noteName = '') {
@@ -3486,7 +3193,7 @@ function noteLetter(n, ks) {
 // ── Assign rendering functions to RENDER namespace ─────────
 [renderScore, scrollToSelectedMeasure, renderSelection,
  positionAllDiagrams, updateRecorderDiagram, updateWoodwindDiagram,
- updateBrassDiagram, _runBootSelfCheck
+ updateBrassDiagram
 ].forEach(fn => { RENDER[fn.name] = fn; });
 
 // ═══════════════════════════════════════════════════════════════════

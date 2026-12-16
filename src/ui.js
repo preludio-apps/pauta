@@ -5,7 +5,7 @@
  * Provides: showToast, makeModal, closeModal, safeName, dlBlob,
  * escHtml, loadScript, updateStatusBar, togglePalette,
  * renderRehearsalMarks, renderStaffTexts,
- * renderChordSymbols, renderLyrics, _autosaveNow.
+ * renderLyrics, _autosaveNow.
  */
 const UI = {};
 
@@ -40,14 +40,8 @@ function initListeners() {
     if (e.key === 'm' || e.key === 'M') { toggleMeasureNumbers(); return; }
     const durMap = {'1':'w','2':'h','3':'q','4':'8','5':'16','6':'32','7':'64'};
     if (durMap[e.key]) selectDur(durMap[e.key]);
-    if (APP.practiceMode) {
-      if (e.key === '#' || (e.shiftKey && e.key === '3')) { setAcc('#'); return; }
-      if (e.key === 'b' && !e.shiftKey) { /* 'b' is a note name, skip */ }
-      else if (e.key === 'b' && e.shiftKey) { setAcc('b'); return; }
-      if (e.key === 'n' || e.key === 'N') { setAcc('n'); return; }
-    }
     const noteKeys = {c:'C',d:'D',e:'E',f:'F',g:'G',a:'A',b:'B'};
-    if ((APP.inputMode || APP.practiceMode) && noteKeys[e.key.toLowerCase()]) insertNoteByName(noteKeys[e.key.toLowerCase()]);
+    if (APP.inputMode && noteKeys[e.key.toLowerCase()]) insertNoteByName(noteKeys[e.key.toLowerCase()]);
     if (e.key === '0') { e.preventDefault(); insertRest(); }
     if (e.key === '`' || e.key === '~') { e.preventDefault(); toggleDebugOverlay(); }
   }, { capture: true });
@@ -96,7 +90,7 @@ function toggleLyricStyle(style) {
 }
 
 function editLyric() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   if (APP.selectedNoteIdx < 0) { showToast('Select a note first, then tap Lyric'); return; }
   const n = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure)?.notes[APP.selectedNoteIdx];
   if (!n || n.type === 'rest') { showToast('Lyrics go on notes, not rests'); return; }
@@ -277,28 +271,15 @@ function commitLyric(mi, si, ni, rawText, separator) {
 }
 
 function clearLyric() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const n = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure)?.notes[APP.selectedNoteIdx];
   if (!n) return;
   SCORE.commitChange(score => { delete n.lyric; }, { toast: 'Lyric removed' });
 }
 
-function saveLyric() {
-  const input = document.getElementById('lyric-inline-input');
-  if (!input) {
-    showToast('No lyric being edited');
-    return;
-  }
-  const mi = APP.selectedMeasure;
-  const si = APP.selectedStaff;
-  const ni = APP.selectedNoteIdx;
-  commitLyric(mi, si, ni, input.value, null);
-  showToast('Lyric saved');
-}
-
 // ── Chord Symbols ─────────────────────────────────────────────────
 function editChordSymbol() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   if (APP.selectedNoteIdx < 0) { showToast('Select a note first'); return; }
   const n = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure)?.notes[APP.selectedNoteIdx];
   if (!n || n.type === 'rest') { showToast('Chord symbols go on notes, not rests'); return; }
@@ -419,7 +400,7 @@ function commitChord(mi, si, ni, rawText) {
 }
 
 function saveChordSymbol() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const input = document.getElementById('chord-inline-input');
   if (!input) { editChordSymbol(); return; }
   const mi = APP.selectedMeasure;
@@ -430,7 +411,7 @@ function saveChordSymbol() {
 }
 
 function clearChordSymbol() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const n = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure)?.notes[APP.selectedNoteIdx];
   if (!n) return;
   SCORE.commitChange(score => {
@@ -456,7 +437,7 @@ function _nextRehearsalLabel(type) {
 }
 
 function addRehearsalMark(type) {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const label = _nextRehearsalLabel(type);
   SCORE.commitChange(score => {
     if (!score.rehearsalMarks) score.rehearsalMarks = [];
@@ -466,7 +447,7 @@ function addRehearsalMark(type) {
 }
 
 function editRehearsalMark() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const cur = APP.score.rehearsalMarks?.find(r => r.mi === APP.selectedMeasure)?.label || '';
   makeModal(`
     <h2>Rehearsal Mark</h2>
@@ -482,7 +463,7 @@ function editRehearsalMark() {
 }
 
 function saveRehearsalMark() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const label = document.getElementById('rm-input')?.value.trim();
   if (!label) { closeModal(); return; }
   SCORE.commitChange(score => {
@@ -493,7 +474,7 @@ function saveRehearsalMark() {
 }
 
 function clearRehearsalMark() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   SCORE.commitChange(score => {
     score.rehearsalMarks = (score.rehearsalMarks || []).filter(r => r.mi !== APP.selectedMeasure);
   }, { toast: 'Rehearsal mark removed' });
@@ -554,9 +535,7 @@ const HELP_TIPS = [
   { q: 'How do I add a tie or slur?', a: 'Select the first note, tap Tie or Slur in the Lines panel, then select the end note.' },
   { q: 'How do I transpose?', a: 'Score menu → Transpose, then choose the interval.' },
   { q: 'How do I add lyrics?', a: 'Select a note and tap Lyric in the palette, or use the Lyrics panel.' },
-  { q: 'How do I use Practice Mode?', a: 'Tap the Practice button in the transport bar. Play each highlighted note on your MIDI keyboard or microphone.' },
   { q: 'How do I export to PDF?', a: 'Choose File → Print / Export PDF, then select standard printing or a high-resolution PDF.' },
-  { q: 'How do assignments work?', a: 'Teach → Create Assignment to hide notes for students. Share the .mscz file. Students open it, fill in answers, and send it back.' },
   { q: 'What keyboard shortcuts are available?', a: 'See the Keyboard shortcuts table above — it covers note durations (1–7), note names (C–B), rests (0), and transport and editing keys.' },
   { q: 'How do I add a chord?', a: 'Select a note, tap Chord mode (the chord icon), then tap additional note names to stack them.' },
 ];
@@ -597,7 +576,7 @@ function showHelpPanel() {
 
 // ── Staff Text (free annotations) ────────────────────────────────
 function addStaffText() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   if (APP.selectedNoteIdx < 0 && APP.selectedMeasure < 0) {
     showToast('Select a note or measure first');
     return;
@@ -644,7 +623,7 @@ function addStaffText() {
 }
 
 function saveStaffText() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const text  = document.getElementById('st-input')?.value.trim();
   const style = document.getElementById('st-style')?.value || 'normal';
   const size  = parseInt(document.getElementById('st-size')?.value) || 12;
@@ -665,7 +644,7 @@ function saveStaffText() {
 }
 
 function clearStaffText() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   SCORE.commitChange(score => {
     if (APP.selectedNoteIdx >= 0) {
       const n = getMeasureBySI(APP.selectedStaff, APP.selectedMeasure)?.notes[APP.selectedNoteIdx];
@@ -715,10 +694,6 @@ function renderStaffTexts() {
     if (!sl) return;
     drawText(sl.x, sl.topLineY - 22, st.text, st.style, st.size);
   });
-}
-
-function renderChordSymbols() {
-  // Chord symbols are now VF.Annotation modifiers (attached in buildVFNotes).
 }
 
 function renderLyrics() {
@@ -872,7 +847,7 @@ function showPickupDialog() {
 }
 
 function setPickupMeasure() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const num = parseInt(document.getElementById('pu-num')?.value) || 1;
   const den = parseInt(document.getElementById('pu-den')?.value) || 4;
   const ts = resolvedTimeSig(0, 0);
@@ -900,7 +875,7 @@ function setPickupMeasure() {
 }
 
 function removePickupMeasure() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   SCORE.commitChange(score => {
     score.parts.forEach(p => p.staves.forEach(s => {
       delete s.measures[0].pickup;
@@ -938,29 +913,14 @@ function showScoreMenu(btn) {
   showDropdown(btn, items);
 }
 
-function showPageSizeSubmenu(btn) {
-  const sizes = ['letter', 'a4', 'legal'];
-  const items = sizes.map(s => ({ label: (APP.pageSize === s ? '✓ ' : '○ ') + s.charAt(0).toUpperCase() + s.slice(1), fn: () => setPageSize(s) }));
-  showDropdown(btn || document.body, items);
-}
-function showPageOrientationSubmenu(btn) {
-  const orients = ['portrait', 'landscape'];
-  const items = orients.map(o => ({ label: (APP.pageOrientation === o ? '✓ ' : '○ ') + o.charAt(0).toUpperCase() + o.slice(1), fn: () => setPageOrientation(o) }));
-  showDropdown(btn || document.body, items);
-}
 function showViewMenu(btn) {
   const items = [
     {label:`${APP.showMeasureNumbers?'✓':'○'} Measure Numbers`, fn:toggleMeasureNumbers},
-    {label:`${APP.showMultiMeasureRests?'✓':'○'} Multi-Rests`, fn:toggleMultiMeasureRests},
+    {label:`${APP.showMultiMeasureRests?'✓':'○'} Multi-Measure Rests`, fn:toggleMultiMeasureRests},
     {label:`${APP.continuousView?'✓':'○'} Continuous View`, fn:toggleContinuousView},
     {label:`Page Size: ${APP.pageSize || 'letter'}`, fn: () => cyclePageSize()},
     {label:`Orientation: ${APP.pageOrientation || 'portrait'}`, fn: () => togglePageOrientation()},
     {label:`${document.body.classList.contains('high-contrast')?'✓':'○'} High Contrast`, fn:toggleHighContrast},
-    {sep:true},
-    {label:`${APP.showTheoryOverlay?'✓':'○'} Theory Overlay`, fn:toggleTheoryOverlay},
-    {label:`${APP.showRhythmCounting?'✓':'○'} 𝅘𝅥𝅮 Rhythm Counting`, fn:toggleRhythmCounting},
-    {sep:true},
-
   ];
   showDropdown(btn, items);
 }
@@ -1208,163 +1168,14 @@ function confirmGenerateScale() {
   showToast(`Generated: ${scaleTonicName(ks, type)} ${SCALE_TYPES.find(s => s.id === type)?.label || type}`);
 }
 
-function showLearnMenu(btn) {
-  showLearnPracticeMenu(btn);
-}
-
-function showLearnPracticeMenu(btn) {
-  const practiceLabel = APP.practiceMode ? 'Stop Practice' : 'Practice Mode';
-  const sens = Math.round((APP.practiceSensitivity || 0.3) * 100);
-  const tempo = APP.practiceTempo || 80;
-  const metronome = APP.practiceMetronome ? 'ON' : 'OFF';
-  const loopEnabled = APP.practiceLoop ? 'ON' : 'OFF';
-  const transposition = APP.practiceTranspose || 0;
-  showDropdown(btn, [
-    {header:'Practice this score'},
-    {label:practiceLabel, fn:togglePracticeMode},
-    ...(APP.practiceMode ? [{
-      label: `Mic Level: <div id="practice-mic-level" style="display:inline-block;width:80px;height:6px;background:var(--pauta-primary);border-radius:3px;vertical-align:middle;margin-left:8px"></div>`,
-      fn: () => {},
-      disabled: true
-    }, {
-      label: `Sensitivity: ${sens}%`,
-      fn: () => {
-        const newSens = Math.max(10, Math.min(50, sens + 10));
-        APP.practiceSensitivity = newSens / 100;
-        showPracticeMenu(btn);
-      }
-    }] : []),
-    {
-      label: `Tempo ${tempo}  ·  Metronome ${metronome}  ·  Loop ${loopEnabled}  ·  Transpose ${transposition >= 0 ? '+' : ''}${transposition}`,
-      fn: showPracticeSettingsMenu
-    },
-    {sep:true},
-    {header:'Learn'},
-    {label:'Sight Reading', fn:showSightReadingDialog},
-    {label:'Rhythm Randomizer', fn:showRhythmRandomizerDialog},
-    {label:'Rhythm Workout', fn:showRhythmWorkoutDialog},
-    {label:'Rhythm Dictation', fn:() => typeof showRhythmDictationDialog === 'function' ? showRhythmDictationDialog() : showToast('Rhythm Dictation: coming soon')},
-    {label:'Recorder Exercises', fn:showRecorderExercises},
-    {label:'Curriculum', fn:showCurriculumDialog},
-    {sep:true},
-    {header:'Ear Training'},
-    {label:'Note Drills', fn:() => startExerciseSession('note_id', APP.exerciseDifficulty || 'beginner')},
-    {label:'Interval Training', fn:() => startExerciseSession('interval_id', APP.exerciseDifficulty || 'beginner')},
-    {label:'Scale Gym', fn:() => startExerciseSession('scale_id', APP.exerciseDifficulty || 'beginner')},
-    {label:'Key Signature Drills', fn:() => startExerciseSession('key_sig_id', APP.exerciseDifficulty || 'beginner')},
-    {sep:true},
-    {header:'Games'},
-    {label:'Forbidden Rhythm', fn:showPoisonRhythmDialog},
-    {label:'Forbidden Melody', fn:showPoisonSolfegeDialog},
-    {sep:true},
-    {label:'My Progress', fn:showStudentProgress},
-  ]);
-}
-
-function showPracticeMenu(btn) {
-  showLearnPracticeMenu(btn);
-}
-
-function showPracticeSettingsMenu(btn) {
-  const tempo = APP.practiceTempo || 80;
-  const metronome = APP.practiceMetronome;
-  const loopEnabled = APP.practiceLoop;
-  const loopStart = APP.practiceLoopStart || 0;
-  const loopEnd = APP.practiceLoopEnd || 0;
-  const transposition = APP.practiceTranspose || 0;
-  const maxMeasure = Math.max(0, (APP.score?.parts[0]?.staves[0]?.measures?.length || 1) - 1);
-  const sens = Math.round((APP.practiceSensitivity || 0.3) * 100);
-
-  function row(label, value, onMinus, onPlus) {
-    return `<div class="pauta-dlg-row">
-      <span class="pauta-dlg-label">${label}</span>
-      <div class="pauta-dlg-input-group">
-        <button class="pauta-dlg-btn-sm" data-action="psMinus" data-ps="${onMinus}">−</button>
-        <span class="pauta-dlg-value">${value}</span>
-        <button class="pauta-dlg-btn-sm" data-action="psPlus" data-ps="${onPlus}">+</button>
-      </div>
-    </div>`;
-  }
-  function toggleRow(label, isOn, action) {
-    return `<div class="pauta-dlg-row">
-      <span class="pauta-dlg-label">${label}</span>
-      <button class="pauta-dlg-toggle${isOn ? ' on' : ''}" data-action="${action}">${isOn ? 'ON' : 'OFF'}</button>
-    </div>`;
-  }
-
-  makeModal(`
-    <h2>Practice Settings</h2>
-    ${row('Tempo', `${tempo} BPM`, 'psTempoMinus', 'psTempoPlus')}
-    ${toggleRow('Metronome', metronome, 'psToggleMet')}
-    ${toggleRow('Loop', loopEnabled, 'psToggleLoop')}
-    ${loopEnabled ? row('Loop Start', `Measure ${loopStart + 1}`, 'psLoopStartMinus', 'psLoopStartPlus') : ''}
-    ${loopEnabled ? row('Loop End', `Measure ${loopEnd + 1}`, 'psLoopEndMinus', 'psLoopEndPlus') : ''}
-    ${row('Transpose', `${transposition >= 0 ? '+' : ''}${transposition} st`, 'psTransMinus', 'psTransPlus')}
-    ${row('Sensitivity', `${sens}%`, 'psSensMinus', 'psSensPlus')}
-    <div style="margin-top:12px">
-      <button class="modal-btn secondary block" data-action="closeModal">Done</button>
-    </div>
-  `);
-
-  // Register one-time action handlers
-  const actions = {
-    psTempoMinus:    () => { APP.practiceTempo = Math.max(40, tempo - 10); showPracticeSettingsMenu(btn); },
-    psTempoPlus:     () => { APP.practiceTempo = Math.min(200, tempo + 10); showPracticeSettingsMenu(btn); },
-    psToggleMet:     () => { APP.practiceMetronome = !metronome; showPracticeSettingsMenu(btn); },
-    psToggleLoop:    () => { APP.practiceLoop = !loopEnabled; showPracticeSettingsMenu(btn); },
-    psLoopStartMinus:() => { APP.practiceLoopStart = Math.max(0, loopStart - 1); showPracticeSettingsMenu(btn); },
-    psLoopStartPlus: () => { APP.practiceLoopStart = Math.min(maxMeasure, loopStart + 1); showPracticeSettingsMenu(btn); },
-    psLoopEndMinus:  () => { APP.practiceLoopEnd = Math.max(0, loopEnd - 1); showPracticeSettingsMenu(btn); },
-    psLoopEndPlus:   () => { APP.practiceLoopEnd = Math.min(maxMeasure, loopEnd + 1); showPracticeSettingsMenu(btn); },
-    psTransMinus:    () => { APP.practiceTranspose = Math.max(-12, transposition - 1); showPracticeSettingsMenu(btn); },
-    psTransPlus:     () => { APP.practiceTranspose = Math.min(12, transposition + 1); showPracticeSettingsMenu(btn); },
-    psSensMinus:     () => { APP.practiceSensitivity = Math.max(10, sens - 10) / 100; showPracticeSettingsMenu(btn); },
-    psSensPlus:      () => { APP.practiceSensitivity = Math.min(50, sens + 10) / 100; showPracticeSettingsMenu(btn); },
-  };
-  // Delegate clicks inside the modal
-  const modal = document.querySelector('.pauta-modal, .modal-overlay');
-  if (modal) {
-    modal.addEventListener('click', e => {
-      const el = e.target.closest('[data-action]');
-      if (el && actions[el.dataset.action]) { e.preventDefault(); actions[el.dataset.action](); }
-    });
-  }
-}
 
 function showMoreMenu(btn) {
   showDropdown(btn, [
     {header:'Compose'},
     {label:'Generate Scale / Arpeggio', fn:showScaleGeneratorDialog},
-    {label:'Rhythm Composer', fn:showRhythmComposer},
-    {label:'Melody Composer', fn:showMelodyComposer},
     {header:'Tools'},
     {label:'Mixer', fn:showMixer},
-    {label:'Calibrate Audio Latency', fn:() => SESSION_MANAGER.showCalibrationDialog()},
   ]);
-}
-
-function showTeachMenu(btn) {
-  showMoreMenu(btn);
-}
-
-function showAssignmentSubmenu() {
-  const assignments = APP.score?.assignments || [];
-  const studentAnswers = APP.score?.studentAnswers || {};
-  const items = [];
-  if (!APP.assignmentMode) {
-    assignments.forEach(a => {
-      const completed = !!studentAnswers[a.id]?.submitted;
-      items.push({label:`${completed?'✓':'○'} ${a.title}`, fn:()=>startAssignment(a.id)});
-    });
-    items.push({sep:true});
-    items.push({label:'+ New Assignment', fn:showAssignmentDialog});
-  } else {
-    items.push({label:'Check Answers', fn:checkAssignmentAnswers});
-    items.push({label:'Submit Assignment', fn:submitAssignment});
-    items.push({sep:true});
-    items.push({label:'Exit Assignment Mode', fn:exitAssignmentMode, danger:true});
-  }
-  showDropdown(document.querySelector('[data-action="showScoreMenu"]'), items);
 }
 
 // Parts dialog state: kit filtering can be lifted, and the new part can be
@@ -1373,11 +1184,9 @@ let AI_SHOW_ALL  = false;
 let AI_POSITION  = 'below';
 
 function showAddInstrumentDialog() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const parts     = APP.score?.parts || [];
-  const kitNames  = _kitInstrumentList();
-  const inKit     = new Set(kitNames);
-  const available = AI_SHOW_ALL ? INSTRUMENTS : INSTRUMENTS.filter(i => inKit.has(i.name));
+  const available = INSTRUMENTS;
   const canRemove = parts.length > 1;
   const nStaves   = parts.reduce((n, p) => n + p.staves.length, 0);
 
@@ -1413,7 +1222,7 @@ function showAddInstrumentDialog() {
     <div class="pauta-dlg-section">Add instrument</div>
     ${available.length ? `
       <select id="ai-instr-select" class="pauta-dlg-select" style="margin-bottom:8px">
-        ${available.map(i => `<option value="${i.name}"${i.name === prevInstr ? ' selected' : ''}>${i.name}${inKit.has(i.name) ? '' : ' (not in kit)'}</option>`).join('')}
+        ${available.map(i => `<option value="${i.name}"${i.name === prevInstr ? ' selected' : ''}>${i.name}</option>`).join('')}
       </select>
       <div class="pauta-dlg-section">Place</div>
       <div class="pauta-pills" style="margin-bottom:10px">${posPills}</div>
@@ -1423,16 +1232,13 @@ function showAddInstrumentDialog() {
           ? `Inserts above <b>${aboveRef}</b>.`
           : 'No part selected — appends below the score.'}</p>
       <button class="modal-btn primary" data-action="confirmAddInstrument">Add</button>
-    ` : `<p class="dialog-hint">No instruments available for this teaching kit.</p>`}
-    ${!AI_SHOW_ALL && inKit.size < INSTRUMENTS.length
-      ? `<button class="modal-btn secondary pauta-mt-sm" data-action="toggleAIShowAll" style="width:100%;margin-top:10px">Show all ${INSTRUMENTS.length} instruments</button>`
-      : ''}
+    ` : `<p class="dialog-hint">No instruments available.</p>`}
     <button class="modal-btn secondary pauta-mt-sm" data-action="closeModal" style="width:100%;margin-top:8px">Close</button>
   `);
 }
 
 function confirmAddInstrument() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const instrName = document.getElementById('ai-instr-select')?.value;
   if (!instrName) return;
   const ok = SCORE.commitChange(score => {
@@ -1452,7 +1258,7 @@ function toggleAIShowAll() {
 }
 
 function removeInstrument(partIdx) {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const partName = APP.score?.parts[partIdx]?.name;
   if (!partName) return;
   const ok = SCORE.commitChange(score => {
@@ -1526,7 +1332,7 @@ function tsSliderChange() {
 }
 
 function tsApplyFromSliders() {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const num    = parseInt(document.getElementById('ts-num').value);
   const denIdx = parseInt(document.getElementById('ts-den').value);
   const den    = DEN_VALUES[denIdx];
@@ -1534,7 +1340,7 @@ function tsApplyFromSliders() {
 }
 
 function applyTimeSig(num, den) {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const mi = APP.selectedMeasure;
   SCORE.commitChange(score => {
     // SCORE.setTimeSig writes every stave of every part; warn once for the
@@ -1595,7 +1401,7 @@ function showKeySigDialog() {
 }
 
 function applyKeySig(ks) {
-  try { _require({ forbid: ['exercise', 'assignment', 'marking'] }); } catch(e) { showToast(e.message); return; }
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const mi = APP.selectedMeasure;
   const info = ALL_KEY_SIGS.find(k => k.ks === ks);
   SCORE.commitChange(score => {
@@ -1808,7 +1614,6 @@ function _ksMiniSVG(ks) {
 // ── New Score Dialog ─────────────────────────────────────────────
 let _ndFamily = 'Recorder'; // tracks selected family between renders
 let _ndSelectedInstruments = new Map(); // name → count (allows duplicates)
-let _ndLevel = 'advanced';              // beginner | intermediate | advanced
 let _ndScrollPos = 0;                    // preserved scroll position for dialog
 const TS_DEN_VALUES = [1, 2, 4, 8, 16, 32];
 
@@ -1827,26 +1632,13 @@ function showNewScoreDialog() {
   }
   _ndFamily = 'Recorder';
   _ndSelectedInstruments = new Map();
-  _ndLevel = APP.teachingKitLevel || 'advanced';
   _renderNewScoreDialog();
 }
 
 function _renderNewScoreDialog(restoreScroll) {
   const famOrder = ['Recorder','Brass','Woodwinds','Voice'];
   // Temporarily activate the kit for the current family during render
-  const _savedKit = APP.teachingKit;
-  const _savedLevel = APP.teachingKitLevel;
-  const _familyKit = FAMILY_KIT_MAP[_ndFamily];
-  if (_familyKit) {
-    APP.teachingKit = _familyKit;
-    APP.teachingKitLevel = _ndLevel;
-  } else {
-    APP.teachingKit = null;
-    APP.teachingKitLevel = null;
-  }
-  const levelInstrs = _kitInstrumentList(_ndLevel);
-  APP.teachingKit = _savedKit;
-  APP.teachingKitLevel = _savedLevel;
+  const levelInstrs = INSTRUMENTS.map(i => i.name);
   const families  = [...new Set(INSTRUMENTS.map(i => i.family))].sort((a,b) => {
     const ia = famOrder.indexOf(a);
     const ib = famOrder.indexOf(b);
@@ -1952,24 +1744,6 @@ function _renderNewScoreDialog(restoreScroll) {
       </div>
     </div>
 
-    ${FAMILY_KIT_MAP[_ndFamily] ? (() => {
-      const _kitName = KIT_CONFIGS[FAMILY_KIT_MAP[_ndFamily]]?.name || '';
-      return `
-    <div class="pauta-row pauta-mt-sm" style="padding-top:6px;border-top:1px solid rgba(0,0,0,0.06)">
-      <span class="pauta-text-uc" style="color:rgba(74,85,104,0.60)">Level</span>
-      <span class="pauta-text-subtle">— ${_kitName}</span>
-    </div>
-    <div class="pauta-row sm" style="margin-bottom:4px">
-      ${['beginner','intermediate','advanced'].map(lvl => `
-        <button data-action="ndSelectLevel" data-level="${lvl}"
-          style="flex:1;padding:4px 2px;border-radius:6px;border:1px solid ${lvl===_ndLevel?'rgba(204,24,69,0.55)':'rgba(204,24,69,0.18)'};
-                 background:${lvl===_ndLevel?'rgba(204,24,69,0.18)':'rgba(255,255,255,0.06)'};
-                 color:${lvl===_ndLevel?'var(--pauta-primary)':'var(--pauta-text-subtle)'};font-size:10px;font-weight:${lvl===_ndLevel?'700':'500'};
-                 cursor:pointer;font-family:var(--pauta-font-sans)">
-          ${lvl}
-        </button>`
-      ).join('')}
-    </div>`; })() : ''}
 
     \x3C!-- Instruments --\x3E
     <div class="pauta-row sm">
@@ -2003,25 +1777,6 @@ function _renderNewScoreDialog(restoreScroll) {
 
 function selectNDFamily(fam) {
   _ndFamily = fam;
-  _ndScrollPos = getNDScrollPos();
-  _renderNewScoreDialog(_ndScrollPos);
-}
-
-function ndSelectLevel(lvl) {
-  _ndLevel = lvl;
-  const kit = FAMILY_KIT_MAP[_ndFamily];
-  // Temporarily pretend this level is active so _kitInstrumentList works
-  const prevKit = APP.teachingKit;
-  const prevLevel = APP.teachingKitLevel;
-  APP.teachingKit = kit;
-  APP.teachingKitLevel = lvl;
-  const allowed = _kitInstrumentList();
-  APP.teachingKit = prevKit;
-  APP.teachingKitLevel = prevLevel;
-  // Remove instruments that aren't available in this level
-  for (const [name] of _ndSelectedInstruments) {
-    if (!allowed.includes(name)) _ndSelectedInstruments.delete(name);
-  }
   _ndScrollPos = getNDScrollPos();
   _renderNewScoreDialog(_ndScrollPos);
 }
@@ -2135,17 +1890,6 @@ function createNewScore() {
     }
 
     SCORE.adoptScore(raw, { clearHistory: true });
-    const selectedFamilies = new Set(instrNames.map(n => INSTRUMENTS.find(i => i.name === n)?.family).filter(Boolean));
-    let kitToApply = null;
-    for (const fam of selectedFamilies) {
-      const k = FAMILY_KIT_MAP[fam];
-      if (k) { kitToApply = k; break; }
-    }
-    if (kitToApply) {
-      applyKit(kitToApply, _ndLevel);
-    } else {
-      clearKit();
-    }
     APP.selectedMeasure = 0; APP.selectedStaff = 0; APP.selectedNoteIdx = -1;
     APP.undoStack = []; APP.redoStack = []; APP._lastUndoFP = '';
     document.getElementById('score-title').textContent = title;
@@ -2316,25 +2060,18 @@ function updateModeBanner() {
   const banner = document.getElementById('mode-banner');
   if (!banner) return;
   let mode = null, label = '';
-  if (APP.practiceMode) {
-    mode = 'practice'; label = '\u266A Practice Mode \u2014 play each highlighted note';
-  } else if (APP.exerciseMode) {
-    mode = 'exercise'; label = '\u270E Exercise Mode \u2014 answer the questions';
-  } else if (APP.assignmentMode) {
-    mode = 'assignment'; label = '\u2713 Assignment Mode \u2014 complete your assignment';
-  } else if (APP.inputMode) {
-    mode = 'input'; label = '\u270E Note Input \u2014 tap a measure, then a note name';
+  if (APP.inputMode) {
+    const tup = APP.curTuplet
+      ? ` · ${APP.curTuplet.num === 3 ? 'Triplet' : `${APP.curTuplet.num}:${APP.curTuplet.den}`} ${APP.tupletPending}/${APP.curTuplet.num} left`
+      : '';
+    mode = 'input'; label = `✎ Note Input — tap a measure, then a note name${tup}`;
   } else if (APP.chordMode) {
-    mode = 'chord'; label = '\u266B Chord Mode \u2014 add notes to the selected beat';
+    mode = 'chord'; label = '♫ Chord Mode — add notes to the selected beat';
   } else if (APP.eraserMode) {
-    mode = 'eraser'; label = '\uD83E\uDDF9 Eraser \u2014 tap a note to remove its markings';
+    mode = 'eraser'; label = '🧹 Eraser — tap a note to remove its markings';
   } else if (APP.markingMode) {
     const markLabels = {tie:'Tie', slur:'Slur', cresc:'Crescendo', dim:'Diminuendo'};
-    mode = 'marking'; label = `\u2322 ${markLabels[APP.markingMode] || 'Mark'} \u2014 now select the END note`;
-  } else if (APP.compositionMode === 'rhythm') {
-    mode = 'composition-rhythm'; label = '\u266A Rhythm Composition \u2014 tap durations, then tap staff';
-  } else if (APP.compositionMode === 'melody') {
-    mode = 'composition-melody'; label = '\u266B Melody Composition \u2014 choose scale degrees, then tap staff';
+    mode = 'marking'; label = `⚢ ${markLabels[APP.markingMode] || 'Mark'} — now select the END note`;
   }
   if (mode) {
     banner.style.display = 'block';
@@ -2406,7 +2143,6 @@ function _checkAndOfferRestore(onDecline) {
   let saved;
   try { saved = JSON.parse(raw); } catch(e) { onDecline(); return; }
   const scoreTitle = saved?.title || 'Untitled Score';
-  window._autosaveDecline = onDecline;
   makeModal(`
     <h2 style="margin-bottom:10px">Restore autosaved score?</h2>
     <p style="font-size:13px;color:var(--text-panel);line-height:1.5;margin-bottom:6px">
@@ -2467,9 +2203,6 @@ function toggleDebugOverlay() {
     ['inputMode',     APP.inputMode],
     ['chordMode',     APP.chordMode],
     ['markingMode',   APP.markingMode || '—'],
-    ['exerciseMode',  APP.exerciseMode],
-    ['assignmentMode',APP.assignmentMode],
-    ['practiceMode',  APP.practiceMode],
   ];
   for (const [k, v] of modes) lines.push('  ' + k + '=' + (v ? 'true' : 'false'));
   lines.push('  curVoice=' + APP.curVoice + '  curDur=' + APP.curDur + ' curDot=' + APP.curDot + ' curRest=' + APP.curRest);
@@ -2481,11 +2214,10 @@ function toggleDebugOverlay() {
   lines.push('  hairpins='       + (score?.hairpins?.length       || 0));
   lines.push('  rehearsalMarks=' + (score?.rehearsalMarks?.length || 0));
   lines.push('  staffTexts='     + (score?.staffTexts?.length     || 0));
-  lines.push('  assignments='    + (score?.assignments?.length    || 0));
   lines.push('');
 
   lines.push('STATE  tempo=' + APP.tempo + '  zoom=' + APP.zoom.toFixed(2) + '  continuous=' + APP.continuousView + '  volume=' + APP.masterVolume.toFixed(2));
-  lines.push('  undo=' + undoSize + '  redo=' + redoSize + '  uiProfile=' + APP.uiProfile + '  kit=' + (APP.teachingKit || '—'));
+  lines.push('  undo=' + undoSize + '  redo=' + redoSize);
   lines.push('  playing=' + APP.playing + '  metronome=' + APP.metronome + '  countIn=' + APP.countIn);
 
   // Collect any recent invariant / audit warnings
@@ -2525,10 +2257,6 @@ function bootApp() {
     LS.removeItem('pauta_ui_profile');
     LS.removeItem('pauta_kit');
     LS.removeItem('pauta_kit_level');
-    LS.removeItem('pauta_role');
-    APP.teachingKit = null;
-    APP.teachingKitLevel = 'advanced';
-    APP.uiProfile = 'advanced';
   } catch(e) { console.warn('[Pauta]', e.message); }
 
   // Restore palette collapsed state
@@ -2542,9 +2270,8 @@ function bootApp() {
 
   // Teaching kits are no longer restored — the app always starts unlocked.
 
-  // Restore role and set document title
+  // Set the document title.
   AUDIO._updateDocTitle();
-  document.getElementById('role-badge')?.addEventListener('click', () => AUDIO.editNamePrompt());
 
   const loading = document.getElementById('loading');
   loading.classList.add('hidden');
@@ -2552,7 +2279,6 @@ function bootApp() {
 
   // Start autosave loop (runs every 30 s + on tab close)
   _startAutosave();
-  _runBootSelfCheck();
 
   // Wire up all static DOM listeners (keyboard, resize, action delegation)
   initListeners();
@@ -2715,7 +2441,6 @@ _registerAction('ndConfirmNew', () => {
   UI.closeModal();
   _ndFamily = 'Recorder';
   _ndSelectedInstruments = new Map();
-  _ndLevel = APP.teachingKitLevel || 'advanced';
   _renderNewScoreDialog();
 });
 _registerAction('addRehearsalMark', (e) => addRehearsalMark(e.target.closest('[data-type]')?.dataset.type));
@@ -2744,10 +2469,6 @@ _registerAction('confirmGenerateScale', () => confirmGenerateScale());
 _registerAction('confirmExportPDF', () => AUDIO.confirmExportPDF());
 _registerAction('showHelpPanel', () => showHelpPanel());
 _registerAction('closeWelcome', () => AUDIO.closeWelcome());
-_registerAction('closeWelcome', () => AUDIO.closeWelcome());
-_registerAction('switchRole', (e) => { const role = e.target.closest('[data-role]')?.dataset.role; if (role) AUDIO.switchRole(role); });
-_registerAction('loadRecorderExercise', (e) => loadRecorderExercise(e.target.closest('[data-key]')?.dataset.key));
-_registerAction('showRecorderExercises', () => showRecorderExercises());
 _registerAction('showNewScoreDialog', () => { closeModal(); showNewScoreDialog(); });
 _registerAction('confirmAddInstrument', () => confirmAddInstrument());
 _registerAction('createNewScore', () => createNewScore());
@@ -2771,7 +2492,7 @@ _registerAction('rewindPlayback', () => AUDIO.rewindPlayback());
 _registerAction('saveChordSymbol', () => saveChordSymbol());
 _registerAction('saveRehearsalMark', () => saveRehearsalMark());
 _registerAction('saveStaffText', () => saveStaffText());
-_registerAction('ndSelectLevel', (e) => ndSelectLevel(e.target.closest('[data-level]')?.dataset.level));
+
 _registerAction('ndQuickStart', (e) => {
   const preset = e.target.closest('[data-preset]')?.dataset.preset;
   if (!preset) return;
@@ -2790,6 +2511,8 @@ _registerAction('selectNDFamily', (e) => selectNDFamily(e.target.closest('[data-
 _registerAction('setAcc', (e) => setAcc(e.target.closest('[data-acc]')?.dataset.acc));
 _registerAction('setPickupMeasure', () => setPickupMeasure());
 _registerAction('setVoice', (e) => setVoice(parseInt(e.target.closest('[data-voice]')?.dataset.voice)));
+_registerAction('undo', () => undo());
+_registerAction('redo', () => redo());
 _registerAction('showEditMenu', (e) => showEditMenu(e.target));
 _registerAction('showFileMenu', (e) => showFileMenu(e.target));
 _registerAction('showKeySigDialog', () => showKeySigDialog());
@@ -2797,20 +2520,13 @@ _registerAction('showMixer', () => showMixer());
 _registerAction('showScoreInfo', () => showScoreInfo());
 _registerAction('showScoreMenu', (e) => showScoreMenu(e.target));
 _registerAction('showViewMenu', (e) => showViewMenu(e.target));
-_registerAction('showLearnMenu', (e) => showLearnMenu(e.target));
-_registerAction('showLearnPracticeMenu', (e) => showLearnPracticeMenu(e.target));
-_registerAction('showPracticeMenu', (e) => showPracticeMenu(e.target));
-_registerAction('showTeachMenu', (e) => showTeachMenu(e.target));
 _registerAction('showMoreMenu', (e) => showMoreMenu(e.target));
-_registerAction('applyKit', (e) => { applyKit(e.target.closest('[data-kit]')?.dataset.kit, e.target.closest('[data-level]')?.dataset.level); closeModal(); });
-_registerAction('clearKit', () => { clearKit(); closeModal(); });
 _registerAction('showAddInstrumentDialog', () => showAddInstrumentDialog());
 _registerAction('setAIPosition', (e) => setAIPosition(e.target.closest('[data-pos]')?.dataset.pos));
 _registerAction('toggleAIShowAll', () => toggleAIShowAll());
 _registerAction('removeInstrument', (e) => removeInstrument(parseInt(e.target.closest('[data-idx]')?.dataset.idx, 10)));
 _registerAction('showTimeSigDialog', () => showTimeSigDialog());
 _registerAction('startMarking', (e) => startMarking(e.target.closest('[data-type]')?.dataset.type));
-_registerAction('startAssignment', (e) => startAssignment(e.target.closest('[data-id]')?.dataset.id));
 _registerAction('stopPlayback', () => AUDIO.stopPlayback());
 _registerAction('toggleEraser', () => toggleEraser());
 _registerAction('toggleChordMode', () => toggleChordMode());
@@ -2825,86 +2541,9 @@ _registerAction('togglePalette', () => togglePalette());
 _registerAction('setMetronomeSubdivision', (e) => AUDIO.setMetronomeSubdivision(e.target.value));
 _registerAction('toggleNoteLabels', () => toggleNoteLabels());
 _registerAction('toggleHighContrast', () => toggleHighContrast());
-_registerAction('confirmCreateAssignment', () => confirmCreateAssignment());
-_registerAction('checkAssignmentAnswers', () => checkAssignmentAnswers());
-_registerAction('submitAssignment', () => submitAssignment());
-_registerAction('exitAssignmentMode', () => exitAssignmentMode());
-_registerAction('showExerciseDialog', () => showExerciseDialog());
-_registerAction('showRhythmWorksheetDialog', () => showRhythmWorksheetDialog());
-_registerAction('checkRhythmWorksheet', () => checkRhythmWorksheet());
-_registerAction('showStudentProgress', () => showStudentProgress());
-_registerAction('exportProgress', () => exportProgress());
-_registerAction('importProgress', () => importProgress());
-_registerAction('clearProgress', () => clearProgress());
-_registerAction('showTeacherDashboard', () => showTeacherDashboard());
-_registerAction('clearAllImported', () => clearAllImported());
-_registerAction('showDiagnosticDialog', () => showDiagnosticDialog());
-_registerAction('diagSubmit', () => _diagSubmit());
-_registerAction('showStarterAssignmentsDialog', () => showStarterAssignmentsDialog());
-_registerAction('downloadStarterAssignment', (e) => {
-  const btn = e.target.closest('[data-action="downloadStarterAssignment"]');
-  if (!btn) return;
-  const idx = parseInt(btn.dataset.idx);
-  const tpl = STARTER_TEMPLATES[idx];
-  if (!tpl) { showToast('Template not found'); return; }
-  // Rhythm templates always use percussion clef — skip clef dialog
-  if (tpl.id.startsWith('rhythm-')) {
-    generateStarterAssignmentWithClef(tpl.id, 'percussion');
-  } else {
-    showClefSelectionDialog(tpl.id);
-  }
-});
-_registerAction('selectAssignmentClef', (e) => {
-  const btn = e.target.closest('[data-action="selectAssignmentClef"]');
-  if (!btn) return;
-  const clef = btn.dataset.clef;
-  const tplId = window._pendingStarterTemplate;
-  if (tplId) generateStarterAssignmentWithClef(tplId, clef);
-});
-_registerAction('confirmStarterDownload', () => confirmStarterDownload());
-_registerAction('previewStarterScore', () => previewStarterScore());
-_registerAction('startExerciseSession', (e) => {
-  closeModal();
-  const type = e.target.closest('[data-type]')?.dataset.type;
-  const diff = e.target.closest('[data-diff]')?.dataset.diff;
-  if (type) startExerciseSession(type, diff);
-});
-_registerAction('beginExerciseSession', (e) => {
-  closeModal();
-  const type = e.target.closest('[data-type]')?.dataset.type;
-  const diff = e.target.closest('[data-diff]')?.dataset.diff;
-  if (type) _beginExerciseSession(type, diff);
-});
-_registerAction('showRhythmWorkoutDialog', () => { closeModal(); showRhythmWorkoutDialog(); });
-_registerAction('rwSetTs', (e) => _rwHandleAction('rwSetTs', e.target.closest('[data-num]')));
-_registerAction('rwSetMeasures', (e) => _rwHandleAction('rwSetMeasures', e.target.closest('[data-val]')));
-_registerAction('rwSetTempo', (e) => _rwHandleAction('rwSetTempo', e));
-_registerAction('rwToggleGroup', (e) => _rwHandleAction('rwToggleGroup', e.target.closest('[data-idx]')));
-_registerAction('rwStart', () => _rwHandleAction('rwStart', null));
-_registerAction('selectExerciseDifficulty', (e) => selectExerciseDifficulty(e.target.closest('[data-diff]')?.dataset.diff));
-_registerAction('nextExercise', () => nextExercise());
-_registerAction('skipExercise', () => skipExercise());
-_registerAction('retryExercise', () => retryExercise());
-_registerAction('retryDictation', () => retryDictation());
-_registerAction('endExerciseSession', () => endExerciseSession());
-_registerAction('closeModalExercise', () => closeModalExercise());
-_registerAction('restartExerciseSession', () => restartExerciseSession());
-  _registerAction('reviewExerciseSession', () => reviewExerciseSession());
-  _registerAction('showCurriculumDialog', () => showCurriculumDialog());
-  _registerAction('showSightReadingDialog', () => showSightReadingDialog());
-  _registerAction('showSightReadingDialog', () => showSightReadingDialog());
-  _registerAction('showPoisonSolfegeDialog', () => showPoisonSolfegeDialog());
-  _registerAction('startCurriculumGrade', (e) => {
-    closeModal();
-    const grade = e.target.closest('[data-grade]')?.dataset.grade;
-    const exercise = e.target.closest('[data-exercise]')?.dataset.exercise;
-    if (grade && exercise !== undefined) startCurriculumGrade(grade, parseInt(exercise));
-  });
-  _registerAction('calibrateLatency', () => SESSION_MANAGER.showCalibrationDialog());
   _registerAction('togglePanel', (e) => togglePanel(e.target.closest('[data-panel]')?.dataset.panel));
 _registerAction('togglePartMute', (e) => togglePartMute(parseInt(e.target.closest('[data-idx]')?.dataset.idx)));
 _registerAction('togglePlayback', () => AUDIO.togglePlayback());
-_registerAction('togglePracticeMode', () => AUDIO.togglePracticeMode());
 _registerAction('toggleTempoDisplay', () => toggleTempoDisplay());
 _registerAction('toggleTuplet', (e) => toggleTuplet(parseInt(e.target.closest('[data-num]')?.dataset.num), parseInt(e.target.closest('[data-den]')?.dataset.den)));
 _registerAction('transposeScore', (e) => { transposeScore(parseInt(e.target.closest('[data-semitones]')?.dataset.semitones)); closeModal(); });
@@ -2918,8 +2557,6 @@ _registerAction('setMasterVolume', (e) => { APP.masterVolume = e.target.value / 
 _registerAction('setMetronomeVolume', (e) => { APP.metronomeVolume = e.target.value / 100; if (APP.metronomeGain) APP.metronomeGain.gain.value = APP.metronomeVolume; document.getElementById('mix-met-val').textContent = e.target.value; });
 _registerAction('reload', () => location.reload());
 // ── Composition Tool Actions ─────────────────────────────────
-_registerAction('showRhythmComposer', () => showRhythmComposer());
-_registerAction('showMelodyComposer', () => showMelodyComposer());
 _registerAction('startRhythmComposer', () => startRhythmComposer());
 _registerAction('startMelodyComposer', () => startMelodyComposer());
 _registerAction('exitCompositionMode', () => exitCompositionMode());
@@ -3005,35 +2642,8 @@ function checkbox({id, label = '', checked = false, action = '', className = ''}
   return `<label class="pauta-checkbox${classAttr}"><input type="checkbox" id="${id}"${checked ? ' checked' : ''}${actionAttr}><span>${label}</span></label>`;
 }
 
-function badge(text, {variant = 'default'} = {}) {
-  return `<span class="pauta-badge ${variant}">${text}</span>`;
-}
-
-function card({title = '', desc = '', meta = '', badge = '', action = '', className = ''} = {}) {
-  const actionAttr = action ? ` data-action="${action}"` : '';
-  const classAttr = className ? ` ${className}` : '';
-  const badgeHtml = badge ? `<span class="pauta-card-badge">${badge}</span>` : '';
-  return `<div class="pauta-card${classAttr}"${actionAttr}>${badgeHtml}<div class="pauta-card-title">${title}</div>${desc ? `<div class="pauta-card-desc">${desc}</div>` : ''}${meta ? `<div class="pauta-card-meta">${meta}</div>` : ''}</div>`;
-}
-
-function modalHeader({title = '', subtitle = '', actions = ''} = {}) {
-  return `<div class="pauta-modal-header"><h2 class="pauta-modal-title">${title}</h2>${subtitle ? `<p class="pauta-modal-subtitle">${subtitle}</p>` : ''}${actions}</div>`;
-}
-
-function modalBody(content = '') {
-  return `<div class="pauta-modal-body">${content}</div>`;
-}
-
-function modalFooter(content = '') {
-  return `<div class="pauta-modal-footer">${content}</div>`;
-}
-
 function sectionLabel(text) {
   return `<label class="pauta-section-label" style="color:rgba(74,85,104,0.70);font-size:10px;text-transform:uppercase;letter-spacing:0.3px;margin-top:4px;display:block;font-weight:600">${text}</label>`;
-}
-
-function gridItem(content, {span = 1} = {}) {
-  return `<div style="grid-column:span ${span}">${content}</div>`;
 }
 
 // Simple icon button for compact controls
@@ -3068,7 +2678,7 @@ function instrGridBtn(name, count = 0, {action = 'selectNDInstr'} = {}) {
  [showToast, makeModal, closeModal, safeName, dlBlob, escHtml, loadScript,
  updateStatusBar, togglePalette, updateModeBanner,
  renderRehearsalMarks, renderStaffTexts,
- renderChordSymbols, renderLyrics, _autosaveNow
+ renderLyrics, _autosaveNow
 ].forEach(fn => { UI[fn.name] = fn; });
 window.UI = UI;
 })();

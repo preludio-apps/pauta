@@ -7,11 +7,6 @@
  */
 const SCORE = {};
 
-// ── Static listeners (called once at boot) ──────────────────────
-function initListeners() {
-  // Notation is pure data model — no DOM listeners.
-}
-
 function createScore(opts={}) {
   const ts         = opts.ts          || {num:4,den:4};
   const ks         = opts.ks          || 0;
@@ -31,7 +26,7 @@ function createScore(opts={}) {
   return {title: opts.title||'Untitled Score', composer: opts.composer||'',
           scoreVersion: SCORE_FORMAT_VERSION,
           slurs:[], hairpins:[], rehearsalMarks:[], staffTexts:[],
-          assignments: [], studentAnswers: {}, parts};
+          parts};
 }
 // Global stave index of the first stave owned by part `partIdx`.
 function _firstSIOfPart(score, partIdx) {
@@ -416,8 +411,6 @@ function _ensureScoreAnnotationArrays(score) {
   for (const rule of SCORE_MEASURE_REF_RULES) {
     if (!Array.isArray(score[rule.key])) score[rule.key] = [];
   }
-  if (!Array.isArray(score.assignments)) score.assignments = [];
-  if (!score.studentAnswers || typeof score.studentAnswers !== 'object') score.studentAnswers = {};
   return score;
 }
 
@@ -563,92 +556,6 @@ function _normalizeScoreWideFlag(key, value) {
   return value === true ? true : undefined;
 }
 
-/**
- * Bring `score.assignments` back to a shape the grader can use.
- *
- * An assignment is dropped only when it has no identity or no usable
- * range — dropping is how a half-written element from a foreign file is
- * refused. A range that simply points past the end of the score is kept
- * and clamped instead, because that is the teacher's work and the score
- * may have been shortened since the assignment was written.
- * @param {Score} score @returns {Score}
- */
-function _repairAssignments(score) {
-  const nM = score.parts?.[0]?.staves?.[0]?.measures?.length || 0;
-  const last = Math.max(0, nM - 1);
-  const kept = [];
-  for (const a of Array.isArray(score.assignments) ? score.assignments : []) {
-    if (!a || typeof a !== 'object') continue;
-    if (typeof a.id !== 'string' || !a.id) continue;
-    if (!a.range || !Number.isInteger(a.range.startMi) || !Number.isInteger(a.range.endMi)) continue;
-    if (a.range.startMi < 0 || a.range.endMi < a.range.startMi) continue;
-    a.range.startMi = Math.min(a.range.startMi, last);
-    a.range.endMi = Math.min(Math.max(a.range.endMi, a.range.startMi), last);
-    if (typeof a.title !== 'string' || !a.title) a.title = 'Untitled';
-    const hidden = Array.isArray(a.hidden)
-      ? a.hidden.filter(h => typeof h === 'string' && h)
-      : [];
-    a.hidden = hidden.length ? hidden : ['pitch'];
-    if (!a.hints || typeof a.hints !== 'object') a.hints = { showFirstNote: true };
-    kept.push(a);
-  }
-  score.assignments = kept;
-  return score;
-}
-
-// Student answers are the one piece of user data that is both deeply nested
-// and open-ended, so they travel as JSON. Keep only the fields the grader
-// reads, keyed by integer measure and note indices, so a hand-edited file
-// cannot smuggle junk into APP.score.
-function _repairStudentAnswers(score) {
-  const src = (score && typeof score.studentAnswers === 'object' && score.studentAnswers) || {};
-  const out = {};
-  const isIndexKey = k => /^\d+$/.test(k);
-  const oneAnswer = a => {
-    if (!a || typeof a !== 'object') return null;
-    const clean = {};
-    if (Number.isFinite(a.pitch)) clean.pitch = a.pitch;
-    if (typeof a.duration === 'string' && a.duration) {
-      clean.duration = a.duration;
-      if (Number.isInteger(a.dots) && a.dots > 0) clean.dots = a.dots;
-      if (a.tuplet && Number.isInteger(a.tuplet.num) && a.tuplet.num > 0
-          && Number.isInteger(a.tuplet.den) && a.tuplet.den > 0) {
-        clean.tuplet = { num: a.tuplet.num, den: a.tuplet.den };
-      }
-    }
-    if (typeof a.lyric === 'string') clean.lyric = a.lyric;
-    if (typeof a.chordSymbol === 'string') clean.chordSymbol = a.chordSymbol;
-    return Object.keys(clean).length ? clean : null;
-  };
-  for (const id of Object.keys(src)) {
-    if (!id) continue;
-    const entry = src[id];
-    if (!entry || typeof entry !== 'object') continue;
-    const kept = {};
-    if (entry.submitted) kept.submitted = true;
-    if (Number.isFinite(entry.timestamp)) kept.timestamp = entry.timestamp;
-    if (entry.results && typeof entry.results === 'object') kept.results = entry.results;
-    if (entry.notes && typeof entry.notes === 'object') {
-      const notes = {};
-      for (const mi of Object.keys(entry.notes)) {
-        const row = entry.notes[mi];
-        if (!isIndexKey(mi) || !row || typeof row !== 'object') continue;
-        const cleanRow = {};
-        for (const ni of Object.keys(row)) {
-          if (!isIndexKey(ni)) continue;
-          const a = oneAnswer(row[ni]);
-          if (a) cleanRow[ni] = a;
-        }
-        if (Object.keys(cleanRow).length) notes[mi] = cleanRow;
-      }
-      if (Object.keys(notes).length) kept.notes = notes;
-    }
-    if (Object.keys(kept).length) out[id] = kept;
-  }
-  score.studentAnswers = out;
-  return score;
-}
-
 /** Normalize imported, autosaved, or legacy score data to the current contract. @param {*} raw @returns {Score} */
 function repairScore(raw) {
   if (!raw || typeof raw !== 'object') return createScore();
@@ -665,8 +572,6 @@ function repairScore(raw) {
   _ensureScoreAnnotationArrays(score);
   _syncMeasureCounts(score);
   _syncScoreWideFlags(score);
-  _repairAssignments(score);
-  _repairStudentAnswers(score);
   return score;
 }
 
@@ -701,13 +606,6 @@ function validateScore(score) {
 
 /** Install a score into APP after repair + validation (load, restore, import). @param {*} raw @param {{clearHistory?:boolean, skipAssignmentPrompt?:boolean}} [opts] @returns {Score} */
 function adoptScore(raw, opts = {}) {
-  // An exercise or diagnostic takes over the workspace by adopting a
-  // generated score. Remember the score it displaced the first time, so
-  // ending the session can put the student's own work back — without this
-  // the exercise screen was never replaced once the session ended.
-  if (!opts.skipExerciseBackup && (APP.exerciseMode || APP.diagnostic) && APP.score && !APP._preExerciseScore) {
-    APP._preExerciseScore = _cloneScore(APP.score);
-  }
   const score = repairScore(typeof structuredClone === 'function' ? structuredClone(raw) : JSON.parse(JSON.stringify(raw)));
   const result = validateScore(score);
   if (!result.ok) throw new Error(result.fatal || 'Invalid score data');
@@ -721,32 +619,7 @@ function adoptScore(raw, opts = {}) {
     APP.undoStack = [];
     APP.redoStack = [];
   }
-  // Detect assignments on file open
-  if (score.assignments?.length && !opts.skipAssignmentPrompt) {
-    setTimeout(() => {
-      const pending = score.assignments.filter(a => !score.studentAnswers?.[a.id]?.submitted);
-      if (pending.length) {
-        UI.makeModal(`
-          <h2>Assignment Detected</h2>
-          <div style="font-size:13px;color:var(--pauta-text-muted);margin-bottom:12px">
-            This score contains ${pending.length} assignment${pending.length > 1 ? 's' : ''}.
-          </div>
-          ${pending.map(a => `<button class="modal-btn secondary" style="margin-bottom:6px;width:100%;text-align:left" data-action="startAssignment" data-id="${a.id}">${a.title} (measures ${a.range.startMi+1}–${a.range.endMi+1})</button>`).join('')}
-          <button class="modal-btn secondary" data-action="closeModal">Continue editing</button>
-        `);
-      }
-    }, 300);
-  }
   return score;
-}
-
-/** Put back the score an exercise or diagnostic displaced, if any. Idempotent. @returns {boolean} whether a score was restored */
-function restorePreExerciseScore() {
-  const saved = APP._preExerciseScore;
-  APP._preExerciseScore = null;
-  if (!saved) return false;
-  adoptScore(saved, { clearHistory: true, skipAssignmentPrompt: true, skipExerciseBackup: true });
-  return true;
 }
 
 /** Shift measure-indexed annotations when inserting or deleting a measure. @param {Score} score @param {number} mi @param {'insert'|'delete'} mode */
@@ -1098,31 +971,6 @@ function parseMSCX(xmlStr) {
   }
   // Decode only. Shapes and measure ranges are enforced by repairScore,
   // which also sees the score this file actually describes.
-  const asgnEl = nq(doc, 'PautaAssignments');
-  if (asgnEl) {
-    score.assignments = nqa(asgnEl, 'Assignment').map(el => {
-      const a = {
-        id: el.getAttribute('id') || '',
-        title: el.getAttribute('title') || '',
-        range: {
-          startMi: parseInt(el.getAttribute('startMi'), 10),
-          endMi: parseInt(el.getAttribute('endMi'), 10),
-        },
-        hidden: (el.getAttribute('hidden') || '').split(',').filter(Boolean),
-        hints: { showFirstNote: el.getAttribute('showFirstNote') === '1' },
-      };
-      const createdAt = parseInt(el.getAttribute('createdAt'), 10);
-      if (Number.isFinite(createdAt)) a.createdAt = createdAt;
-      return a;
-    });
-  }
-  const asgnKey = txt(doc, 'PautaAnswerKey');
-  if (asgnKey) score.answerKey = asgnKey;
-  const stuAns = txt(doc, 'PautaStudentAnswers');
-  if (stuAns) {
-    try { score.studentAnswers = JSON.parse(stuAns); }
-    catch (e) { debugLog('[PautaEngraving import] discarded unreadable PautaStudentAnswers:', e.message); }
-  }
   // Decode only. repairScore re-validates every anchor against the staves
   // and measures this file actually describes.
   const slurParent = nq(doc, 'PautaSlurs');
@@ -2060,35 +1908,6 @@ function exportMSCXFromScore(s) {
   const exportShowMN   = s.showMeasureNumbers ?? APP.showMeasureNumbers;
   const exportShowMMR  = s.showMultiMeasureRests ?? APP.showMultiMeasureRests;
   x += `    <PautaEngravingSettings showMeasureNumbers="${exportShowMN?'1':'0'}" showMultiMeasureRests="${exportShowMMR?'1':'0'}"/>\n`;
-  // Assignments and the answer key belong to the score itself: the dialog
-  // tells the teacher to share the saved file, so anything left out here is
-  // lost the moment that file is sent. Both are Pauta-only tags, which
-  // MuseScore skips the same way it skips PautaEngravingSettings above.
-  if (Array.isArray(s.assignments) && s.assignments.length) {
-    x += `    <PautaAssignments>\n`;
-    for (const a of s.assignments) {
-      if (!a || typeof a !== 'object' || !a.id) continue;
-      if (!Number.isInteger(a.range?.startMi) || !Number.isInteger(a.range?.endMi)) continue;
-      const hidden = Array.isArray(a.hidden) && a.hidden.length ? a.hidden.join(',') : 'pitch';
-      const showFirst = a.hints?.showFirstNote ? '1' : '0';
-      x += `      <Assignment id="${esc(a.id)}" title="${esc(a.title || '')}"` +
-        ` startMi="${a.range.startMi}" endMi="${a.range.endMi}"` +
-        ` hidden="${esc(hidden)}" showFirstNote="${showFirst}"` +
-        (Number.isFinite(a.createdAt) ? ` createdAt="${a.createdAt}"` : '') + `/>\n`;
-    }
-    x += `    </PautaAssignments>\n`;
-  }
-  if (typeof s.answerKey === 'string' && s.answerKey) {
-    x += `    <PautaAnswerKey>${esc(s.answerKey)}</PautaAnswerKey>\n`;
-  }
-  // Student answers are nested per assignment → measure → note, which is
-  // too deep to mirror as elements without inventing a schema. They are
-  // Pauta-only data MuseScore ignores, so the whole map goes in as JSON and
-  // repairScore re-validates it on the way back in.
-  if (s.studentAnswers && typeof s.studentAnswers === 'object'
-      && Object.keys(s.studentAnswers).length) {
-    x += `    <PautaStudentAnswers>${esc(JSON.stringify(s.studentAnswers))}</PautaStudentAnswers>\n`;
-  }
   // Slurs and hairpins carry absolute (stave, measure, note) coordinates, so
   // they round-trip exactly as Pauta-only tags the way MuseScore ignores
   // PautaEngravingSettings above. The per-staff <Spanner> form MuseScore uses
@@ -2405,7 +2224,7 @@ function exportPreludioPart(s, partIdx = 0) {
 
 // ── Assign notation functions to SCORE namespace ─────────
 [createScore, addInstrumentToScore, removeInstrumentFromScore, mkNote, mkRest, emptyMeasure, repairScore,
- validateScore, adoptScore, restorePreExerciseScore, commitChange, setTimeSig, setKeySig, toggleMarker, clearMarkers,
+ validateScore, adoptScore, commitChange, setTimeSig, setKeySig, toggleMarker, clearMarkers,
  setLineBreak, parseMSCX, parseMusicXML, firstStave,
  exportMSCX, exportMSCXFromScore, exportPreludioPart
 ].forEach(fn => { SCORE[fn.name] = fn; });
