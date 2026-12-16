@@ -38,11 +38,21 @@
     <button class="btn-top toolbar-icon" data-action="redo" aria-label="Redo" title="Redo (⌘Y)">↷</button>
   </div>
 
+  <div class="toolbar-mode-tabs" aria-label="Workspace">
+    <button class="toolbar-mode active" type="button" aria-current="page">Score</button>
+    <button class="toolbar-mode" type="button" data-action="showFileMenu" title="Export and print">Publish</button>
+  </div>
+
   <div class="toolbar-cluster toolbar-notation">
     <button class="btn-top" data-action="showEditMenu" title="Edit"><span>Edit</span></button>
     <button class="btn-top" data-action="showScoreMenu" title="Score settings"><span>Score</span></button>
     <button class="btn-top" data-action="showViewMenu" title="View settings"><span>View</span></button>
     <button class="btn-top" data-action="showMoreMenu" title="Notation tools"><span>Tools</span></button>
+  </div>
+
+  <div class="toolbar-cluster toolbar-parts">
+    <button class="btn-top" data-action="showAddInstrumentDialog" title="Manage parts">Parts</button>
+    <button class="btn-top" data-action="showMixer" title="Open mixer">Mixer</button>
   </div>
 
   <div id="score-title" title="Double-tap to edit">Untitled Score</div>
