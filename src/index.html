@@ -108,7 +108,7 @@
   <span id="play-pos" title="Playback position">0:00</span>
   <button id="btn-metronome" class="btn-util" data-action="toggleMetronome" aria-label="Toggle metronome" title="Toggle metronome">Metronome</button>
   <button id="btn-countin" class="btn-util" data-action="toggleCountIn" aria-label="Toggle count-in" title="Count-in (1 measure before playback)">Count-in</button>
-  <select id="met-subdivision" data-action="setMetronomeSubdivision" title="Metronome subdivision" style="background:transparent;border:1px solid rgba(204,24,69,0.2);border-radius:5px;color:#4a5568;font-size:11px;padding:6px 4px;min-height:44px;cursor:pointer;margin-left:-2px">
+  <select id="met-subdivision" data-action="setMetronomeSubdivision" title="Metronome subdivision" style="background:transparent;border:1px solid var(--border-subtle);border-radius:7px;color:var(--text-status);font-size:11px;padding:6px 4px;min-height:44px;cursor:pointer">
     <option value="quarter">♩</option>
     <option value="eighth">♪</option>
     <option value="triplet">♩³</option>
@@ -300,10 +300,10 @@
     <span id="oct-display" class="oct-display">Octave 4</span>
     <span style="display:flex;gap:6px;align-items:center">
       <button id="btn-note-labels" class="note-labels-btn" data-action="toggleNoteLabels"><span id="note-labels-dot" class="note-labels-dot"></span><span id="note-labels-text">Note Names</span></button>
-      <button data-action="insertMeasure" class="btn-action-sm green">
+      <button data-action="insertMeasure" class="btn-action-sm">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="6" y1="1" x2="6" y2="11"/><line x1="1" y1="6" x2="11" y2="6"/></svg>
         Measure</button>
-      <button data-action="deleteMeasure" class="btn-action-sm red">
+      <button data-action="deleteMeasure" class="btn-action-sm">
         <svg width="12" height="12" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 4 L11 4 L10.5 14 L3.5 14 L3 4 Z"/>
           <line x1="1" y1="4" x2="13" y2="4"/>
@@ -312,7 +312,7 @@
           <line x1="8" y1="7" x2="8" y2="11"/>
         </svg>
         Measure</button>
-      <button id="btn-linebreak" class="btn-action-sm orange" data-action="toggleLineBreak">
+      <button id="btn-linebreak" class="btn-action-sm" data-action="toggleLineBreak">
         <svg width="12" height="12" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M1 7 L7 7 L7 1"/>
           <path d="M15 7 L9 7 L9 13"/>
@@ -320,7 +320,7 @@
           <line x1="15" y1="1" x2="15" y2="13"/>
         </svg>
         Line Break</button>
-      <button id="btn-continuous" class="btn-action-sm orange" data-action="toggleContinuousView">
+      <button id="btn-continuous" class="btn-action-sm" data-action="toggleContinuousView">
         <svg width="14" height="10" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
           <line x1="1" y1="3" x2="17" y2="3"/>
           <line x1="1" y1="9" x2="17" y2="9"/>
@@ -397,7 +397,7 @@
   <div class="panel-page" id="panel-search">
     <div class="panel-title">Search Palette</div>
     <div style="margin:6px 0 8px">
-      <input id="search-input" type="text" placeholder="Search notation elements…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid rgba(204,24,69,0.30);background:rgba(204,24,69,0.06);color:#718096;font-size:13px;outline:none;-webkit-appearance:none">
+      <input id="search-input" type="text" placeholder="Search notation elements…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:7px;border:1px solid var(--border-subtle);color:var(--text-btn);font-size:13px;outline:none">
     </div>
     <div id="search-results" style="display:flex;flex-direction:column;gap:4px;max-height:400px;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
   </div>
@@ -465,7 +465,7 @@
       <button class="panel-btn" aria-label="Fingering middle" data-action="applyFingering" data-f="3"><span class="panel-sym" style="font-size:14px;font-weight:700">3</span><span class="panel-lbl">Middle</span></button>
       <button class="panel-btn" aria-label="Fingering ring" data-action="applyFingering" data-f="4"><span class="panel-sym" style="font-size:14px;font-weight:700">4</span><span class="panel-lbl">Ring</span></button>
       <button class="panel-btn" aria-label="Fingering pinky" data-action="applyFingering" data-f="5"><span class="panel-sym" style="font-size:14px;font-weight:700">5</span><span class="panel-lbl">Pinky</span></button>
-      <button class="panel-btn" aria-label="Remove fingering" data-action="applyFingering" data-f="" style="background:rgba(240,120,96,0.10);border-color:rgba(240,120,96,0.30);color:#f07860">
+      <button class="panel-btn" aria-label="Remove fingering" data-action="applyFingering" data-f="">
         <span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Remove</span>
       </button>
     </div>
@@ -520,7 +520,7 @@
         </span>
         <span class="panel-lbl">Percussion</span>
       </button>
-      <button class="panel-btn" aria-label="Remove clef" data-action="applyClefChange" data-type="" style="background:rgba(224,112,96,0.1);border-color:rgba(224,112,96,0.3);color:#e07060">
+      <button class="panel-btn" aria-label="Remove clef" data-action="applyClefChange" data-type="">
         <span class="panel-sym" style="font-size:11px">✕</span>
         <span class="panel-lbl">Remove</span>
       </button>
@@ -536,7 +536,7 @@
       <button class="panel-btn" aria-label="Key of D major 2 sharps" data-action="applyKeySig" data-ks="2"><span class="panel-sym" style="font-size:13px;font-weight:700">D</span><span class="panel-lbl">2♯</span></button>
       <button class="panel-btn" aria-label="Key of A major 3 sharps" data-action="applyKeySig" data-ks="3"><span class="panel-sym" style="font-size:13px;font-weight:700">A</span><span class="panel-lbl">3♯</span></button>
       <button class="panel-btn" aria-label="Key of E major 4 sharps" data-action="applyKeySig" data-ks="4"><span class="panel-sym" style="font-size:13px;font-weight:700">E</span><span class="panel-lbl">4♯</span></button>
-      <button class="panel-btn" aria-label="More key signatures" data-action="showKeySigDialog" style="background:rgba(212,152,74,0.1);border-color:rgba(212,152,74,0.3);color:#d4984a">
+      <button class="panel-btn" aria-label="More key signatures" data-action="showKeySigDialog">
         <span class="panel-sym" style="font-size:11px">⋯</span><span class="panel-lbl">More</span>
       </button>
     </div>
@@ -584,7 +584,7 @@
           <text x="11" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">8</text>
         </svg>
       </span><span class="panel-lbl">6/8</span></button>
-      <button class="panel-btn" aria-label="More time signatures" data-action="showTimeSigDialog" style="background:rgba(212,152,74,0.1);border-color:rgba(212,152,74,0.3);color:#d4984a">
+      <button class="panel-btn" aria-label="More time signatures" data-action="showTimeSigDialog">
         <span class="panel-sym" style="font-size:11px">⋯</span><span class="panel-lbl">More</span>
       </button>
     </div>
@@ -613,7 +613,7 @@
   <div class="panel-page" id="panel-tempo">
     <div class="panel-title">Tempo</div>
     <button class="panel-btn-wide" id="btn-tempo-toggle" data-action="toggleTempoDisplay"
-      style="margin-bottom:6px;background:rgba(212,152,74,0.12);border-color:rgba(212,152,74,0.45);color:#d4984a">
+      style="margin-bottom:6px">
       ✓ Show on score
     </button>
     <div class="panel-section-label">Slow</div>
@@ -650,7 +650,7 @@
       <button class="panel-btn" aria-label="Rehearsal mark letter" data-action="addRehearsalMark" data-type="letter"><span class="panel-sym" style="font-size:13px;font-weight:700">A</span><span class="panel-lbl">Letter</span></button>
       <button class="panel-btn" aria-label="Rehearsal mark number" data-action="addRehearsalMark" data-type="number"><span class="panel-sym" style="font-size:13px;font-weight:700">1</span><span class="panel-lbl">Number</span></button>
       <button class="panel-btn" aria-label="Custom rehearsal mark" data-action="editRehearsalMark"><span class="panel-sym" style="font-size:11px">✎</span><span class="panel-lbl">Custom</span></button>
-      <button class="panel-btn" aria-label="Remove rehearsal mark" data-action="clearRehearsalMark" style="background:rgba(224,112,96,0.1);border-color:rgba(224,112,96,0.3);color:#e07060"><span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Remove</span></button>
+      <button class="panel-btn" aria-label="Remove rehearsal mark" data-action="clearRehearsalMark"><span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Remove</span></button>
     </div>
     <div class="panel-section-label">Navigation Markers</div>
     <div class="panel-grid">
@@ -665,7 +665,7 @@
       <button class="panel-btn" aria-label="Fine marker" data-action="applyMarker" data-type="fine"><span class="panel-sym" style="font-size:11px;font-style:italic;font-weight:bold">Fine</span><span class="panel-lbl">Fine</span></button>
       <button class="panel-btn" aria-label="Da Capo" data-action="applyMarker" data-type="dc"><span class="panel-sym" style="font-size:12px;font-style:italic;font-weight:bold">D.C.</span><span class="panel-lbl">Da Capo</span></button>
       <button class="panel-btn" aria-label="Dal Segno" data-action="applyMarker" data-type="ds"><span class="panel-sym" style="font-size:12px;font-style:italic;font-weight:bold">D.S.</span><span class="panel-lbl">Dal Segno</span></button>
-      <button class="panel-btn" aria-label="Clear navigation markers" data-action="clearMarker" style="background:rgba(224,112,96,0.1);border-color:rgba(224,112,96,0.3);color:#e07060"><span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Clear</span></button>
+      <button class="panel-btn" aria-label="Clear navigation markers" data-action="clearMarker"><span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Clear</span></button>
     </div>
     <div class="panel-section-label" style="margin-top:8px">Lyrics</div>
     <button class="panel-btn-wide" aria-label="Edit lyrics" data-action="editLyric">✎ Edit Lyric</button>
@@ -690,7 +690,7 @@
       <button class="panel-btn" id="btn-lyric-bold"   data-action="toggleLyricStyle" data-style="bold"   style="flex:1;font-weight:700">B</button>
       <button class="panel-btn" id="btn-lyric-italic" data-action="toggleLyricStyle" data-style="italic" style="flex:1;font-style:italic">I</button>
     </div>
-    <p style="color:rgba(200,192,176,0.4);font-size:10px;margin-top:8px;line-height:1.4;text-align:center">
+    <p style="color:var(--pal-label);font-size:10px;margin-top:8px;line-height:1.4;text-align:center">
       Select a note, tap Edit Lyric.<br>
       Dash (–) → next syllable<br>
       Space → next word
@@ -699,7 +699,5 @@
 
   <!-- CSS_INJECT -->
   <!-- JS_INJECT -->
-
-  <footer class="app-version">Pauta · Notation Editor</footer>
 </body>
 </html>

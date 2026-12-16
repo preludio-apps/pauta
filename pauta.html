@@ -108,7 +108,7 @@
   <span id="play-pos" title="Playback position">0:00</span>
   <button id="btn-metronome" class="btn-util" data-action="toggleMetronome" aria-label="Toggle metronome" title="Toggle metronome">Metronome</button>
   <button id="btn-countin" class="btn-util" data-action="toggleCountIn" aria-label="Toggle count-in" title="Count-in (1 measure before playback)">Count-in</button>
-  <select id="met-subdivision" data-action="setMetronomeSubdivision" title="Metronome subdivision" style="background:transparent;border:1px solid rgba(204,24,69,0.2);border-radius:5px;color:#4a5568;font-size:11px;padding:6px 4px;min-height:44px;cursor:pointer;margin-left:-2px">
+  <select id="met-subdivision" data-action="setMetronomeSubdivision" title="Metronome subdivision" style="background:transparent;border:1px solid var(--border-subtle);border-radius:7px;color:var(--text-status);font-size:11px;padding:6px 4px;min-height:44px;cursor:pointer">
     <option value="quarter">♩</option>
     <option value="eighth">♪</option>
     <option value="triplet">♩³</option>
@@ -300,10 +300,10 @@
     <span id="oct-display" class="oct-display">Octave 4</span>
     <span style="display:flex;gap:6px;align-items:center">
       <button id="btn-note-labels" class="note-labels-btn" data-action="toggleNoteLabels"><span id="note-labels-dot" class="note-labels-dot"></span><span id="note-labels-text">Note Names</span></button>
-      <button data-action="insertMeasure" class="btn-action-sm green">
+      <button data-action="insertMeasure" class="btn-action-sm">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="6" y1="1" x2="6" y2="11"/><line x1="1" y1="6" x2="11" y2="6"/></svg>
         Measure</button>
-      <button data-action="deleteMeasure" class="btn-action-sm red">
+      <button data-action="deleteMeasure" class="btn-action-sm">
         <svg width="12" height="12" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 4 L11 4 L10.5 14 L3.5 14 L3 4 Z"/>
           <line x1="1" y1="4" x2="13" y2="4"/>
@@ -312,7 +312,7 @@
           <line x1="8" y1="7" x2="8" y2="11"/>
         </svg>
         Measure</button>
-      <button id="btn-linebreak" class="btn-action-sm orange" data-action="toggleLineBreak">
+      <button id="btn-linebreak" class="btn-action-sm" data-action="toggleLineBreak">
         <svg width="12" height="12" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M1 7 L7 7 L7 1"/>
           <path d="M15 7 L9 7 L9 13"/>
@@ -320,7 +320,7 @@
           <line x1="15" y1="1" x2="15" y2="13"/>
         </svg>
         Line Break</button>
-      <button id="btn-continuous" class="btn-action-sm orange" data-action="toggleContinuousView">
+      <button id="btn-continuous" class="btn-action-sm" data-action="toggleContinuousView">
         <svg width="14" height="10" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
           <line x1="1" y1="3" x2="17" y2="3"/>
           <line x1="1" y1="9" x2="17" y2="9"/>
@@ -397,7 +397,7 @@
   <div class="panel-page" id="panel-search">
     <div class="panel-title">Search Palette</div>
     <div style="margin:6px 0 8px">
-      <input id="search-input" type="text" placeholder="Search notation elements…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid rgba(204,24,69,0.30);background:rgba(204,24,69,0.06);color:#718096;font-size:13px;outline:none;-webkit-appearance:none">
+      <input id="search-input" type="text" placeholder="Search notation elements…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:7px;border:1px solid var(--border-subtle);color:var(--text-btn);font-size:13px;outline:none">
     </div>
     <div id="search-results" style="display:flex;flex-direction:column;gap:4px;max-height:400px;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
   </div>
@@ -465,7 +465,7 @@
       <button class="panel-btn" aria-label="Fingering middle" data-action="applyFingering" data-f="3"><span class="panel-sym" style="font-size:14px;font-weight:700">3</span><span class="panel-lbl">Middle</span></button>
       <button class="panel-btn" aria-label="Fingering ring" data-action="applyFingering" data-f="4"><span class="panel-sym" style="font-size:14px;font-weight:700">4</span><span class="panel-lbl">Ring</span></button>
       <button class="panel-btn" aria-label="Fingering pinky" data-action="applyFingering" data-f="5"><span class="panel-sym" style="font-size:14px;font-weight:700">5</span><span class="panel-lbl">Pinky</span></button>
-      <button class="panel-btn" aria-label="Remove fingering" data-action="applyFingering" data-f="" style="background:rgba(240,120,96,0.10);border-color:rgba(240,120,96,0.30);color:#f07860">
+      <button class="panel-btn" aria-label="Remove fingering" data-action="applyFingering" data-f="">
         <span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Remove</span>
       </button>
     </div>
@@ -520,7 +520,7 @@
         </span>
         <span class="panel-lbl">Percussion</span>
       </button>
-      <button class="panel-btn" aria-label="Remove clef" data-action="applyClefChange" data-type="" style="background:rgba(224,112,96,0.1);border-color:rgba(224,112,96,0.3);color:#e07060">
+      <button class="panel-btn" aria-label="Remove clef" data-action="applyClefChange" data-type="">
         <span class="panel-sym" style="font-size:11px">✕</span>
         <span class="panel-lbl">Remove</span>
       </button>
@@ -536,7 +536,7 @@
       <button class="panel-btn" aria-label="Key of D major 2 sharps" data-action="applyKeySig" data-ks="2"><span class="panel-sym" style="font-size:13px;font-weight:700">D</span><span class="panel-lbl">2♯</span></button>
       <button class="panel-btn" aria-label="Key of A major 3 sharps" data-action="applyKeySig" data-ks="3"><span class="panel-sym" style="font-size:13px;font-weight:700">A</span><span class="panel-lbl">3♯</span></button>
       <button class="panel-btn" aria-label="Key of E major 4 sharps" data-action="applyKeySig" data-ks="4"><span class="panel-sym" style="font-size:13px;font-weight:700">E</span><span class="panel-lbl">4♯</span></button>
-      <button class="panel-btn" aria-label="More key signatures" data-action="showKeySigDialog" style="background:rgba(212,152,74,0.1);border-color:rgba(212,152,74,0.3);color:#d4984a">
+      <button class="panel-btn" aria-label="More key signatures" data-action="showKeySigDialog">
         <span class="panel-sym" style="font-size:11px">⋯</span><span class="panel-lbl">More</span>
       </button>
     </div>
@@ -584,7 +584,7 @@
           <text x="11" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">8</text>
         </svg>
       </span><span class="panel-lbl">6/8</span></button>
-      <button class="panel-btn" aria-label="More time signatures" data-action="showTimeSigDialog" style="background:rgba(212,152,74,0.1);border-color:rgba(212,152,74,0.3);color:#d4984a">
+      <button class="panel-btn" aria-label="More time signatures" data-action="showTimeSigDialog">
         <span class="panel-sym" style="font-size:11px">⋯</span><span class="panel-lbl">More</span>
       </button>
     </div>
@@ -613,7 +613,7 @@
   <div class="panel-page" id="panel-tempo">
     <div class="panel-title">Tempo</div>
     <button class="panel-btn-wide" id="btn-tempo-toggle" data-action="toggleTempoDisplay"
-      style="margin-bottom:6px;background:rgba(212,152,74,0.12);border-color:rgba(212,152,74,0.45);color:#d4984a">
+      style="margin-bottom:6px">
       ✓ Show on score
     </button>
     <div class="panel-section-label">Slow</div>
@@ -650,7 +650,7 @@
       <button class="panel-btn" aria-label="Rehearsal mark letter" data-action="addRehearsalMark" data-type="letter"><span class="panel-sym" style="font-size:13px;font-weight:700">A</span><span class="panel-lbl">Letter</span></button>
       <button class="panel-btn" aria-label="Rehearsal mark number" data-action="addRehearsalMark" data-type="number"><span class="panel-sym" style="font-size:13px;font-weight:700">1</span><span class="panel-lbl">Number</span></button>
       <button class="panel-btn" aria-label="Custom rehearsal mark" data-action="editRehearsalMark"><span class="panel-sym" style="font-size:11px">✎</span><span class="panel-lbl">Custom</span></button>
-      <button class="panel-btn" aria-label="Remove rehearsal mark" data-action="clearRehearsalMark" style="background:rgba(224,112,96,0.1);border-color:rgba(224,112,96,0.3);color:#e07060"><span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Remove</span></button>
+      <button class="panel-btn" aria-label="Remove rehearsal mark" data-action="clearRehearsalMark"><span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Remove</span></button>
     </div>
     <div class="panel-section-label">Navigation Markers</div>
     <div class="panel-grid">
@@ -665,7 +665,7 @@
       <button class="panel-btn" aria-label="Fine marker" data-action="applyMarker" data-type="fine"><span class="panel-sym" style="font-size:11px;font-style:italic;font-weight:bold">Fine</span><span class="panel-lbl">Fine</span></button>
       <button class="panel-btn" aria-label="Da Capo" data-action="applyMarker" data-type="dc"><span class="panel-sym" style="font-size:12px;font-style:italic;font-weight:bold">D.C.</span><span class="panel-lbl">Da Capo</span></button>
       <button class="panel-btn" aria-label="Dal Segno" data-action="applyMarker" data-type="ds"><span class="panel-sym" style="font-size:12px;font-style:italic;font-weight:bold">D.S.</span><span class="panel-lbl">Dal Segno</span></button>
-      <button class="panel-btn" aria-label="Clear navigation markers" data-action="clearMarker" style="background:rgba(224,112,96,0.1);border-color:rgba(224,112,96,0.3);color:#e07060"><span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Clear</span></button>
+      <button class="panel-btn" aria-label="Clear navigation markers" data-action="clearMarker"><span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Clear</span></button>
     </div>
     <div class="panel-section-label" style="margin-top:8px">Lyrics</div>
     <button class="panel-btn-wide" aria-label="Edit lyrics" data-action="editLyric">✎ Edit Lyric</button>
@@ -690,7 +690,7 @@
       <button class="panel-btn" id="btn-lyric-bold"   data-action="toggleLyricStyle" data-style="bold"   style="flex:1;font-weight:700">B</button>
       <button class="panel-btn" id="btn-lyric-italic" data-action="toggleLyricStyle" data-style="italic" style="flex:1;font-style:italic">I</button>
     </div>
-    <p style="color:rgba(200,192,176,0.4);font-size:10px;margin-top:8px;line-height:1.4;text-align:center">
+    <p style="color:var(--pal-label);font-size:10px;margin-top:8px;line-height:1.4;text-align:center">
       Select a note, tap Edit Lyric.<br>
       Dash (–) → next syllable<br>
       Space → next word
@@ -854,9 +854,9 @@ body{
 [data-instr-type] { transition: none; }
 .vf-stavenote.play-highlight path,
 .vf-stavenote.play-highlight ellipse,
-.vf-stavenote.play-highlight circle { fill: #e53935 !important; stroke: #e53935 !important; }
-.vf-stavenote.play-highlight .vf-stem { stroke: #e53935 !important; }
-.vf-stavenote.play-highlight .vf-notehead { fill: #e53935 !important; }
+.vf-stavenote.play-highlight circle { fill: var(--danger) !important; stroke: var(--danger) !important; }
+.vf-stavenote.play-highlight .vf-stem { stroke: var(--danger) !important; }
+.vf-stavenote.play-highlight .vf-notehead { fill: var(--danger) !important; }
 
 /* ── Status Bar ── */
 #status-bar{
@@ -941,7 +941,7 @@ body{
 #palette.compact .pal-btn{width:38px;min-width:38px;height:38px}
 #palette.full{height:58px}
 .palette-row{display:flex;gap:3px;align-items:center;flex-shrink:0;}
-.pal-label{color:rgba(74,85,104,0.60);font-size:10px;width:44px;flex-shrink:0;letter-spacing:0.3px;text-transform:uppercase;font-weight:600}
+.pal-label{color:var(--text-status);font-size:10px;width:44px;flex-shrink:0;letter-spacing:0.3px;text-transform:uppercase;font-weight:600}
 .pal-btn{
   flex:none;
   width:44px;
@@ -965,8 +965,8 @@ body{
 }
 .pal-btn:active{opacity:0.6;transform:scale(0.95)}
 .pal-btn.active{background:rgba(0,122,255,0.15);border-color:rgba(0,122,255,0.60);color:#007AFF;font-weight:600;box-shadow:0 0 0 1px rgba(0,122,255,0.20)}
-#btn-flat.active{background:rgba(90,158,224,0.22)!important;border-color:rgba(90,158,224,0.50)!important;color:#5a9ee0!important}
-#btn-nat.active{background:rgba(100,200,140,0.20)!important;border-color:rgba(100,200,140,0.50)!important;color:#64c88c!important}
+#btn-flat.active{background:var(--accent-bg)!important;border-color:var(--accent-border)!important;color:var(--accent)!important}
+#btn-nat.active{background:var(--accent-bg)!important;border-color:var(--accent-border)!important;color:var(--accent)!important}
 .note-key{background:rgba(0,122,255,0.06)!important;border-color:rgba(255,255,255,0.12)!important;flex:1.2!important}
 .note-key .pal-sym{font-size:20px!important;font-weight:700!important;letter-spacing:0.5px}
 .note-key:active{background:rgba(0,122,255,0.20)!important}
@@ -984,15 +984,15 @@ body{
   line-height:1.3;
   letter-spacing:0.3px;
   border-radius:4px;
-  background:rgba(74,85,104,0.08);
-  color:rgba(74,85,104,0.55);
-  box-shadow:inset 0 0 0 1px rgba(74,85,104,0.10);
+  background:rgba(0,0,0,0.06);
+  color:var(--text-status);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,0.10);
   pointer-events:none;
   user-select:none;
   -webkit-user-select:none;
 }
 .pal-btn.active .pal-kbd{
-  color:rgba(156,66,33,0.9);
+  color:var(--accent);
   background:rgba(255,255,255,0.6);
   box-shadow:inset 0 0 0 1px rgba(0,122,255,0.25);
 }
@@ -1135,12 +1135,12 @@ body{
   transform:translateY(-50%) translateX(-20px);
 }
 .panel-title{
-  font-size:13px;font-weight:600;color:#2d3748;
+  font-size:13px;font-weight:600;color:var(--text-title);
   margin-bottom:10px;letter-spacing:0.2px;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 .panel-section-label{
-  font-size:9.5px;color:rgba(74,85,104,0.50);
+  font-size:9.5px;color:var(--text-status);
   text-transform:uppercase;letter-spacing:0.4px;
   margin:8px 0 4px;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -1153,7 +1153,7 @@ body{
   background:var(--pal-btn-bg);
   border:1px solid var(--pal-btn-border);
   border-radius:5px;
-  color:#718096;
+  color:var(--text-status);
   padding:8px 4px;
   font-size:11px;
   cursor:pointer;
@@ -1177,7 +1177,7 @@ body{
   width:100%;padding:9px;
   background:rgba(0,122,255,0.06);
   border:1px solid rgba(0,122,255,0.18);
-  border-radius:8px;color:#718096;
+  border-radius:8px;color:var(--text-status);
   font-size:12px;cursor:pointer;
   text-align:center;margin-bottom:5px;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -1186,15 +1186,15 @@ body{
 .panel-btn-wide:active{opacity:0.6}
 .panel-btn-wide.active{background:rgba(0,122,255,0.18);border-color:rgba(0,122,255,0.50);color:#007AFF}
 .panel-btn-wide.danger-btn{
-  color:#ff453a;
-  border-color:rgba(224,112,96,0.3);
-  background:rgba(224,112,96,0.08);
+  color:var(--danger);
+  border-color:rgba(215,0,21,.28);
+  background:rgba(215,0,21,.05);
 }
 .panel-select{
   width:100%;padding:7px 8px;
   background:rgba(0,122,255,0.06);
   border:1px solid rgba(0,122,255,0.18);
-  border-radius:8px;color:#718096;
+  border-radius:8px;color:var(--text-status);
   font-size:12px;outline:none;
   -webkit-appearance:none;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -1353,7 +1353,7 @@ body{
   background:rgba(0,122,255,0.06);
   border:1px solid rgba(0,122,255,0.18);
   border-radius:10px;
-  color:#8de0c8;
+  color:var(--text-btn);
   padding:10px 4px;
   font-size:13px;
   font-weight:500;
@@ -1370,13 +1370,8 @@ body{
   color:#007AFF;
   font-weight:700;
 }
-.picker-btn.key-flat{ color:#f0c070; border-color:rgba(240,192,112,0.2); }
-.picker-btn.key-nat { color:#2d3748; }
-.picker-btn.key-sharp{ color:#80e0b0; border-color:rgba(128,224,176,0.2); }
-.picker-btn.key-flat.selected{ background:rgba(240,192,112,0.22); border-color:rgba(240,192,112,0.6); color:#f0c070; }
-.picker-btn.key-sharp.selected{ background:rgba(128,224,176,0.22); border-color:rgba(128,224,176,0.6); color:#80e0b0; }
 .picker-section-label{
-  color:rgba(74,85,104,0.50);
+  color:var(--text-status);
   font-size:10px;
   letter-spacing:0.4px;
   text-transform:uppercase;
@@ -1502,7 +1497,7 @@ body{
 /* ── Modals ── */
 .modal-overlay{
   position:fixed;inset:0;
-  background:rgba(45,55,72,0.60);
+  background:rgba(0,0,0,0.50);
   display:flex;align-items:center;justify-content:center;
   z-index:100;
   backdrop-filter:blur(4px);
@@ -1560,8 +1555,8 @@ body{
   outline:none;
   -webkit-appearance:none;
 }
-.modal input::placeholder{color:rgba(74,85,104,0.40)}
-.modal select option{background:#f7f3ed;color:#2d3748}
+.modal input::placeholder{color:var(--text-status)}
+.modal select option{background:var(--bg-modal-glass);color:var(--text-title)}
 .modal-btn{
   padding:12px 18px;
   border:1px solid transparent;
@@ -1575,7 +1570,7 @@ body{
 }
 .modal-btn:active{opacity:0.75;transform:scale(0.97)}
 .modal-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 14px rgba(0,122,255,0.22)}
-.modal-btn.danger{background:#ff453a;color:#fff;border-color:#ff453a}
+.modal-btn.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
 .modal-btn.secondary{background:rgba(0,122,255,0.06);color:var(--text-panel);border-color:var(--border-input)}
 
 
@@ -1617,22 +1612,9 @@ body{
   border:1px solid rgba(0,122,255,0.30);
   color:#007AFF;
 }
-.btn-danger-clef{
-  background:rgba(224,112,96,0.1);
-  border-color:rgba(224,112,96,0.3);
-  color:#ff453a;
-}
-.btn-blue{
-  background:rgba(55,120,200,0.10);
-  border-color:rgba(55,120,200,0.30);
-  color:#3778c8;
-}
-.btn-accent-more{
-  background:rgba(0,122,255,0.1);
-  border-color:rgba(0,122,255,0.3);
-  color:#007AFF;
-}
 .btn-action-sm{
+  background:var(--btn-bg);
+  border:1px solid var(--border-subtle);
   border-radius:8px;
   font-size:10px;
   padding:6px 10px;
@@ -1641,23 +1623,9 @@ body{
   letter-spacing:0.2px;
   min-height:44px;
   display:inline-flex;align-items:center;gap:3px;
+  color:var(--text-btn);
 }
-.btn-action-sm.green{
-  background:rgba(100,200,140,0.10);
-  border:1px solid rgba(100,200,140,0.30);
-  color:#64c88c;
-}
-.btn-action-sm.red{
-  background:rgba(0,122,255,0.10);
-  border:1px solid rgba(0,122,255,0.30);
-  color:#007AFF;
-}
-.btn-action-sm.orange{
-  background:rgba(0,122,255,0.14);
-  border:1px solid rgba(0,122,255,0.40);
-  color:#007AFF;
-}
-.btn-action-sm.orange.active{background:rgba(0,122,255,0.30);border-color:rgba(0,122,255,0.60)}
+.btn-action-sm.active{background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent)}
 .zoom-btn{
   width:36px;height:36px;
   border-radius:6px;
@@ -1676,25 +1644,25 @@ body{
 .zoom-btn.reset{
   border:1px solid rgba(0,122,255,0.15);
   background:transparent;
-  color:rgba(74,85,104,0.4);
+  color:var(--text-status);
   font-size:9px;
 }
 .zoom-pct{
-  color:rgba(74,85,104,0.6);
+  color:var(--text-status);
   font-size:11px;
   min-width:34px;
   text-align:center;
 }
 .bpm-label{opacity:0.5;font-size:9px}
 .dialog-hint{color:var(--pal-label);font-size:11px;margin-top:-6px}
-.dialog-hint-dark{color:rgba(74,85,104,0.60);font-size:11px;margin-top:-6px}
+.dialog-hint-dark{color:var(--text-status);font-size:11px;margin-top:-6px}
 .dialog-label{
-  color:rgba(74,85,104,0.70);font-size:10px;
+  color:var(--text-status);font-size:10px;
   text-transform:uppercase;letter-spacing:0.3px;
   font-weight:600;display:block;text-align:center;margin-bottom:4px;
 }
 .dialog-label-sm{
-  color:rgba(74,85,104,0.70);font-size:11px;
+  color:var(--text-status);font-size:11px;
   text-transform:uppercase;letter-spacing:0.3px;font-weight:600;
 }
 .dialog-select{
@@ -1702,13 +1670,13 @@ body{
   background:rgba(0,122,255,0.06);
   border:1px solid rgba(0,122,255,0.18);
   border-radius:8px;
-  color:#718096;
+  color:var(--text-status);
   font-size:13px;
   -webkit-appearance:none;
 }
 .dialog-inp{
   background:rgba(0,122,255,0.06);
-  color:#718096;
+  color:var(--text-status);
   border:1px solid rgba(0,122,255,0.30);
   border-radius:6px;
   padding:6px;
@@ -1720,10 +1688,10 @@ body{
 .oct-display{color:rgba(0,122,255,0.65);font-size:11px;letter-spacing:0.3px}
 .note-labels-btn{
   display:inline-block;
-  background:rgba(224,112,96,0.15);
-  border:1px solid rgba(224,112,96,0.40);
-  border-radius:8px;
-  color:#ff453a;
+  background:var(--btn-bg);
+  border:1px solid var(--border-subtle);
+  border-radius:5px;
+  color:var(--text-btn);
   font-size:10px;
   padding:6px 10px;
   cursor:pointer;
@@ -1734,11 +1702,11 @@ body{
 }
 .note-labels-dot{
   display:inline-block;width:8px;height:8px;
-  border-radius:50%;background:#ff453a;
+  border-radius:50%;background:var(--accent);
   margin-right:5px;vertical-align:middle;
 }
-.note-labels-btn.active{background:rgba(100,200,140,0.20);border-color:rgba(100,200,140,0.55);color:#64c88c}
-.note-labels-dot.active{background:#64c88c}
+.note-labels-btn.active{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
+.note-labels-dot.active{background:#007AFF}
 .nd-sel{background:rgba(0,122,255,0.18)!important;border-color:rgba(0,122,255,0.50)!important;color:#007AFF!important;font-weight:600!important}
 
 /* ── Toast ── */
@@ -1783,7 +1751,7 @@ body{
   animation:spin 0.9s linear infinite;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
-#loading p{color:rgba(74,85,104,0.60);font-size:13px;font-weight:500}
+#loading p{color:var(--text-status);font-size:13px;font-weight:500}
 
 /* ── Portrait / narrow-screen ── */
 @media (max-width: 600px) {
@@ -1900,235 +1868,6 @@ body.high-contrast .topbar, body.high-contrast .sidebar, body.high-contrast .tra
   background: #000 !important; border-bottom: 2px solid #fff !important;
 }
 
-/* Assignment mode UI */
-body.assignment-mode #score-title::after {
-  content: ' — ASSIGNMENT MODE';
-  color: #007AFF;
-  font-size: 11px;
-  margin-left: 6px;
-}
-body.assignment-mode .panel-btn { opacity: 0.4; pointer-events: none; }
-body.assignment-mode .panel-btn[data-action="startMarking"],
- /* assignment mode hides non-classroom interaction modes */
-
-/* Exercise mode UI */
-body.exercise-mode #score-title::after {
-  content: ' — EXERCISE';
-  color: #007AFF;
-  font-size: 11px;
-  margin-left: 6px;
-}
-body.exercise-mode .btn-top:not([data-action="togglePlayback"]):not([data-action="stopPlayback"]) { opacity: 0.5; pointer-events: none; }
-body.exercise-mode #side-tabs { opacity: 0.3; pointer-events: none; }
-
-/* Exercise score pill */
-#exercise-score {
-  background: rgba(247,243,237,0.96);
-  border: 1px solid rgba(0,122,255,0.15);
-  border-radius: 16px;
-  padding: 6px 14px;
-  font-size: 12px;
-  color: #4a5568;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.07);
-  min-width: 80px;
-  transition: transform 0.15s ease;
-}
-#exercise-score:hover { transform: scale(1.04); }
-
-#exercise-score .score-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-#exercise-score .score-progress-bar {
-  width: 60px;
-  height: 4px;
-  background: rgba(0,0,0,0.08);
-  border-radius: 2px;
-  overflow: hidden;
-}
-#exercise-score .score-progress-fill {
-  height: 100%;
-  border-radius: 2px;
-  background: linear-gradient(90deg,#007AFF,#F8B43C);
-  transition: width 0.4s ease;
-}
-#exercise-score .score-accuracy { font-weight: 700; }
-#exercise-score .score-streak {
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-/* Score pulse animation */
-@keyframes scorePulse {
-  0%   { transform: scale(1); }
-  40%  { transform: scale(1.15); }
-  100% { transform: scale(1); }
-}
-.exercise-score-pulse {
-  animation: scorePulse 0.35s ease-out;
-}
-
-/* Exercise card hover/active */
-.exercise-card {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  cursor: pointer;
-}
-.exercise-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(0,0,0,0.10);
-}
-.exercise-card:active {
-  transform: translateY(0);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-}
-
-/* ── Rhythm Worksheet Beat Grid ──────────────────────────────── */
-#rhythm-beat-grid {
-  position: fixed;
-  bottom: 48px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 200;
-  background: rgba(247,243,237,0.98);
-  border: 1px solid rgba(0,122,255,0.2);
-  border-radius: 8px;
-  padding: 12px 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #4a5568;
-  max-width: 92vw;
-  overflow-x: auto;
-}
-#rhythm-beat-grid .rg-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-#rhythm-beat-grid .rg-measure-label {
-  width: 24px;
-  text-align: center;
-  font-size: 10px;
-  color: rgba(74,85,104,0.5);
-  font-weight: 600;
-  flex-shrink: 0;
-}
-#rhythm-beat-grid .rg-beat {
-  width: 36px;
-  height: 36px;
-  border: 1.5px solid rgba(0,122,255,0.25);
-  border-radius: 6px;
-  background: rgba(247,243,237,0.6);
-  font-size: 16px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
-  user-select: none;
-  -webkit-user-select: none;
-  font-family: 'Bravura', 'Times New Roman', serif;
-}
-#rhythm-beat-grid .rg-beat:hover {
-  background: rgba(0,122,255,0.08);
-  border-color: rgba(0,122,255,0.4);
-}
-#rhythm-beat-grid .rg-beat.rg-note {
-  background: #e6ffed;
-  border-color: #22c55e;
-}
-#rhythm-beat-grid .rg-beat.rg-rest {
-  background: #fff5f0;
-  border-color: #F8B43C;
-}
-#rhythm-beat-grid .rg-beat.rg-correct {
-  border-color: #22c55e;
-  box-shadow: 0 0 0 2px rgba(34,197,94,0.25);
-}
-#rhythm-beat-grid .rg-beat.rg-incorrect {
-  border-color: #F8B43C;
-  box-shadow: 0 0 0 2px rgba(0,122,255,0.25);
-}
-
-/* Feedback overlay badge */
-.practice-badge {
-  position: absolute;
-  pointer-events: none;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  white-space: nowrap;
-  z-index: 10;
-  animation: practice-badge-fade 1.2s ease-out forwards;
-}
-.practice-badge.correct {
-  background: rgba(34,197,94,0.15);
-  color: #22c55e;
-  border: 1px solid rgba(34,197,94,0.3);
-}
-.practice-badge.wrong {
-  background: rgba(0,122,255,0.15);
-  color: #F8B43C;
-  border: 1px solid rgba(0,122,255,0.3);
-}
-.practice-badge.octave {
-  background: rgba(230,168,23,0.15);
-  color: #e6a817;
-  border: 1px solid rgba(230,168,23,0.3);
-}
-.practice-badge.near {
-  background: rgba(245,158,11,0.15);
-  color: #f59e0b;
-  border: 1px solid rgba(245,158,11,0.3);
-}
-@keyframes practice-badge-fade {
-  0% { opacity: 1; transform: translateY(0); }
-  70% { opacity: 1; transform: translateY(-8px); }
-  100% { opacity: 0; transform: translateY(-14px); }
-}
-
-#rhythm-beat-grid .rg-controls {
-  display: flex;
-  gap: 8px;
-  margin-top: 4px;
-}
-#rhythm-beat-grid .rg-score {
-  font-size: 14px;
-  font-weight: 700;
-  color: #007AFF;
-  margin-bottom: 4px;
-}
-#rhythm-beat-grid .rg-play-row {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 8px;
-}
-
-/* ── BUILD VERSION FOOTER ─────────────────────────────────────────────── */
-.app-version a { pointer-events: auto; color: inherit; text-decoration: underline; }
-.app-version {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 11px;
-  color: var(--text-status);
-  padding: 2px 0 calc(2px + env(safe-area-inset-bottom));
-  opacity: 0.7;
-  pointer-events: none;
-  z-index: 40;
-}
-
 /* ── PAUTA LOGO (loading screen) ─────────────────────────────────────── */
 .pauta-logo {
   height: 48px;
@@ -2173,10 +1912,10 @@ body.exercise-mode #side-tabs { opacity: 0.3; pointer-events: none; }
 }
 #debug-overlay.open { display: block; }
 #debug-overlay .dbg-section { margin-bottom: 8px; }
-#debug-overlay .dbg-section strong { color: #f0a070; }
-#debug-overlay .dbg-warn { color: #f0c070; }
-#debug-overlay .dbg-err  { color: #ff453a; }
-#debug-overlay .dbg-ok   { color: #70c070; }
+#debug-overlay .dbg-section strong { color: var(--text-title); }
+#debug-overlay .dbg-warn { color: var(--text-status); }
+#debug-overlay .dbg-err  { color: var(--danger); }
+#debug-overlay .dbg-ok   { color: var(--pauta-success); }
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -2199,19 +1938,6 @@ body.exercise-mode #side-tabs { opacity: 0.3; pointer-events: none; }
   --pauta-text: #1d1d1f;
   --pauta-text-muted: #6e6e73;
   --pauta-text-subtle: #86868b;
-
-  /* Keep category accents restrained and decorative only. */
-  --pauta-cat-rhythm: #C97A00;
-  --pauta-cat-pitch: #007AFF;
-  --pauta-cat-ear: #248A3D;
-  --pauta-cat-theory: #636366;
-
-  /* Legacy category palette retained for compatibility, not UI tinting. */
-  --pauta-kid-pink: #b96a8a;
-  --pauta-kid-blue: #5b8fa8;
-  --pauta-kid-lime: #8a9a60;
-  --pauta-kid-yellow: #c9a855;
-  --pauta-kid-purple: #9a7a9d;
 
   /* ── Spacing ────────────────────────────────────────────────── */
   --pauta-space-xs: 4px;
@@ -2966,17 +2692,7 @@ body.exercise-mode #side-tabs { opacity: 0.3; pointer-events: none; }
 /* ═══════════════════════════════════════════════════════════════════
    Mode Banner — colors driven by data-mode attribute (see ui.js)
    ═══════════════════════════════════════════════════════════════════ */
-#mode-banner[data-mode="practice"]          { background: rgba(34,197,94,0.15);  color: #16a34a; }
-#mode-banner[data-mode="exercise"]          { background: rgba(132,204,22,0.12); color: #65a30d; }
-#mode-banner[data-mode="assignment"]        { background: rgba(59,130,246,0.12);  color: #2563eb; }
-#mode-banner[data-mode="input"]             { background: rgba(0,122,255,0.12);   color: #007AFF; }
-#mode-banner[data-mode="chord"]             { background: rgba(236,72,153,0.12);  color: #db2777; }
-#mode-banner[data-mode="eraser"]            { background: rgba(239,68,68,0.12);   color: #dc2626; }
-#mode-banner[data-mode="marking"]           { background: rgba(168,85,247,0.12);  color: #9333ea; }
-#mode-banner[data-mode="composition-rhythm"]{ background: rgba(255,152,0,0.12);   color: #e65100; }
-#mode-banner[data-mode="composition-melody"]{ background: rgba(0,150,136,0.12);   color: #00695c; }
-#mode-banner .mode-banner-actions { display:inline-flex; gap:var(--pauta-space-xs); margin-left:var(--pauta-space-md); vertical-align:middle; }
-#mode-banner .mode-banner-actions .modal-btn { padding:var(--pauta-space-xs) var(--pauta-space-sm); font-size:var(--pauta-text-sm); }
+#mode-banner[data-mode] { background: var(--accent-bg); color: var(--accent); }
 
 /* ═══════════════════════════════════════════════════════════════════
    Dialog / Modal Utility Classes — replaces inline styles
@@ -2984,13 +2700,13 @@ body.exercise-mode #side-tabs { opacity: 0.3; pointer-events: none; }
 .pauta-dlg-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(0,122,255,0.08) }
 .pauta-dlg-label { font-size:13px; color:var(--pauta-text) }
 .pauta-dlg-value { font-size:14px; font-weight:600; min-width:60px; text-align:center; color:var(--pauta-primary) }
-.pauta-dlg-section { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:rgba(74,85,104,0.45); margin:12px 0 4px }
+.pauta-dlg-section { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--pauta-text-muted); margin:12px 0 4px }
 .pauta-dlg-grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:8px }
 .pauta-dlg-grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
 .pauta-dlg-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
 .pauta-dlg-input-group { display:flex; align-items:center; gap:8px }
 .pauta-dlg-input, .pauta-dlg-select { width:100%; padding:10px 13px; border:1px solid rgba(0,122,255,0.20); border-radius:var(--pauta-radius-sm); font-size:var(--pauta-text-lg); font-family:var(--pauta-font-sans); background:var(--pauta-bg-card); color:var(--pauta-text); -webkit-appearance:none; appearance:none }
-.pauta-dlg-select { background-image:url("data:image/svg+xml,%3Csvg width=12 height=8 viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23E3601A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:32px }
+.pauta-dlg-select { background-image:url("data:image/svg+xml,%3Csvg width=12 height=8 viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23007AFF' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:32px }
 .pauta-dlg-btn-sm { width:32px; height:32px; font-size:18px; padding:0; display:flex; align-items:center; justify-content:center; border:1px solid rgba(0,122,255,0.20); border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-primary); cursor:pointer; -webkit-tap-highlight-color:transparent }
 .pauta-dlg-btn-sm:active { background:rgba(0,122,255,0.08) }
 .pauta-dlg-toggle { min-width:60px; height:32px; font-size:12px; display:flex; align-items:center; justify-content:center; border:1px solid rgba(0,122,255,0.20); border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-text); cursor:pointer; font-family:var(--pauta-font-sans); -webkit-tap-highlight-color:transparent }
@@ -3041,9 +2757,9 @@ body.exercise-mode #side-tabs { opacity: 0.3; pointer-events: none; }
   line-height: 1.3;
   text-align: center;
   color: var(--pauta-text);
-  background: rgba(74,85,104,0.08);
+  background: rgba(0,0,0,0.06);
   border-radius: var(--pauta-radius-sm);
-  box-shadow: inset 0 0 0 1px rgba(74,85,104,0.14);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.10);
 }
 .shortcut-desc {
   flex: 1;
@@ -15912,7 +15628,5 @@ window.UI = UI;
 
 </script>
 
-
-  <footer class="app-version">Pauta · Notation Editor</footer>
 </body>
 </html>
