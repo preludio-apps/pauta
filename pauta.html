@@ -58,7 +58,7 @@
   <div id="score-title" title="Double-tap to edit">Untitled Score</div>
 
   <div class="toolbar-cluster toolbar-end">
-    <button class="btn-top" id="btn-input-mode" data-action="toggleInputMode" aria-label="Toggle input mode" title="Toggle note-input mode">
+    <button class="btn-top" id="btn-input-mode" data-action="toggleInputMode" aria-label="Toggle input mode" title="Toggle note-input mode (I or Enter)">
       <svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M13 2 L16 5 L7 14 L3 15 L4 11 Z"/>
         <line x1="11" y1="4" x2="14" y2="7"/>
@@ -134,7 +134,7 @@
   <div id="palette-body">
   <!-- Row 1: Noteheads, accidentals, specials -->
   <div class="palette-row">
-    <button class="pal-btn" id="btn-dot"  data-action="toggleDot">
+    <button class="pal-btn" id="btn-dot"  data-action="toggleDot" title="Augmentation dot (.)">
       <span class="pal-sym pal-sym-0">
         <svg width="16" height="16" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="3.5"/></svg>
       </span>
@@ -143,7 +143,7 @@
     <button class="pal-btn" id="btn-sharp" data-action="setAcc" data-acc="#"><span class="pal-sym">♯</span><span class="pal-lbl">Sharp</span></button>
     <button class="pal-btn" id="btn-flat"  data-action="setAcc" data-acc="b"><span class="pal-sym">♭</span><span class="pal-lbl">Flat</span></button>
     <button class="pal-btn" id="btn-nat"   data-action="setAcc" data-acc="n"><span class="pal-sym">♮</span><span class="pal-lbl">Natural</span></button>
-    <button class="pal-btn" id="btn-triplet" data-action="toggleTuplet" data-num="3" data-den="2">
+    <button class="pal-btn" id="btn-triplet" data-action="toggleTuplet" data-num="3" data-den="2" title="Triplet (T)">
       <span class="pal-sym pal-sym-0">
         <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
           <ellipse cx="4" cy="12" rx="2.5" ry="1.8" fill="currentColor" stroke="none" transform="rotate(-15 4 12)"/>
@@ -164,7 +164,7 @@
   <!-- Row 2: Durations -->
   <div class="palette-row">
     <!-- Whole: wide flat open notehead, no stem, evenodd hole -->
-    <button class="pal-btn" data-dur="w" data-action="selectDur">
+    <button class="pal-btn" data-dur="w" data-action="selectDur" title="Whole note (1)">
       <span class="pal-kbd" aria-hidden="true">1</span>
       <span class="pal-sym">
         <svg width="20" height="11" viewBox="0 0 20 11">
@@ -177,7 +177,7 @@
       <span class="pal-lbl">Whole</span>
     </button>
     <!-- Half: open notehead + tall stem -->
-    <button class="pal-btn" data-dur="h" data-action="selectDur">
+    <button class="pal-btn" data-dur="h" data-action="selectDur" title="Half note (2)">
       <span class="pal-kbd" aria-hidden="true">2</span>
       <span class="pal-sym">
         <svg width="15" height="30" viewBox="0 0 15 30">
@@ -191,7 +191,7 @@
       <span class="pal-lbl">Half</span>
     </button>
     <!-- Quarter: solid notehead + tall stem -->
-    <button class="pal-btn active" data-dur="q" data-action="selectDur">
+    <button class="pal-btn active" data-dur="q" data-action="selectDur" title="Quarter note (3)">
       <span class="pal-kbd" aria-hidden="true">3</span>
       <span class="pal-sym">
         <svg width="15" height="30" viewBox="0 0 15 30">
@@ -202,7 +202,7 @@
       <span class="pal-lbl">Quarter</span>
     </button>
     <!-- 8th: solid notehead + tall stem + one flag -->
-    <button class="pal-btn" data-dur="8" data-action="selectDur">
+    <button class="pal-btn" data-dur="8" data-action="selectDur" title="Eighth note (4)">
       <span class="pal-kbd" aria-hidden="true">4</span>
       <span class="pal-sym">
         <svg width="18" height="30" viewBox="0 0 18 30">
@@ -214,7 +214,7 @@
       <span class="pal-lbl">8th</span>
     </button>
     <!-- 16th: solid notehead + tall stem + two flags -->
-    <button class="pal-btn" data-dur="16" data-action="selectDur">
+    <button class="pal-btn" data-dur="16" data-action="selectDur" title="Sixteenth note (5)">
       <span class="pal-kbd" aria-hidden="true">5</span>
       <span class="pal-sym">
         <svg width="18" height="30" viewBox="0 0 18 30">
@@ -227,7 +227,7 @@
       <span class="pal-lbl">16th</span>
     </button>
     <!-- 32nd: solid notehead + tall stem + three flags -->
-    <button class="pal-btn" data-dur="32" data-action="selectDur">
+    <button class="pal-btn" data-dur="32" data-action="selectDur" title="Thirty-second note (6)">
       <span class="pal-kbd" aria-hidden="true">6</span>
       <span class="pal-sym">
         <svg width="18" height="32" viewBox="0 0 18 32">
@@ -241,7 +241,7 @@
       <span class="pal-lbl">32nd</span>
     </button>
     <!-- 64th: solid notehead + tall stem + four flags -->
-    <button class="pal-btn" data-dur="64" data-action="selectDur">
+    <button class="pal-btn" data-dur="64" data-action="selectDur" title="Sixty-fourth note (7)">
       <span class="pal-kbd" aria-hidden="true">7</span>
       <span class="pal-sym">
         <svg width="18" height="34" viewBox="0 0 18 34">
@@ -267,13 +267,13 @@
       </span>
       <span class="pal-lbl">Oct ↓</span>
     </button>
-    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="C"><span class="pal-kbd" aria-hidden="true">C</span><span class="pal-sym pal-sym-key">C</span></button>
-    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="D"><span class="pal-kbd" aria-hidden="true">D</span><span class="pal-sym pal-sym-key">D</span></button>
-    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="E"><span class="pal-kbd" aria-hidden="true">E</span><span class="pal-sym pal-sym-key">E</span></button>
-    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="F"><span class="pal-kbd" aria-hidden="true">F</span><span class="pal-sym pal-sym-key">F</span></button>
-    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="G"><span class="pal-kbd" aria-hidden="true">G</span><span class="pal-sym pal-sym-key">G</span></button>
-    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="A"><span class="pal-kbd" aria-hidden="true">A</span><span class="pal-sym pal-sym-key">A</span></button>
-    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="B"><span class="pal-kbd" aria-hidden="true">B</span><span class="pal-sym pal-sym-key">B</span></button>
+    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="C" title="C (C)"><span class="pal-kbd" aria-hidden="true">C</span><span class="pal-sym pal-sym-key">C</span></button>
+    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="D" title="D (D)"><span class="pal-kbd" aria-hidden="true">D</span><span class="pal-sym pal-sym-key">D</span></button>
+    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="E" title="E (E)"><span class="pal-kbd" aria-hidden="true">E</span><span class="pal-sym pal-sym-key">E</span></button>
+    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="F" title="F (F)"><span class="pal-kbd" aria-hidden="true">F</span><span class="pal-sym pal-sym-key">F</span></button>
+    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="G" title="G (G)"><span class="pal-kbd" aria-hidden="true">G</span><span class="pal-sym pal-sym-key">G</span></button>
+    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="A" title="A (A)"><span class="pal-kbd" aria-hidden="true">A</span><span class="pal-sym pal-sym-key">A</span></button>
+    <button class="pal-btn note-key" data-action="insertNoteByName" data-name="B" title="B (B)"><span class="pal-kbd" aria-hidden="true">B</span><span class="pal-sym pal-sym-key">B</span></button>
     <button class="pal-btn" id="btn-oct-up" data-action="changeOctave" data-delta="1">
       <span class="pal-sym pal-sym-0">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -283,7 +283,7 @@
       </span>
       <span class="pal-lbl">Oct ↑</span>
     </button>
-    <button class="pal-btn" data-action="insertRest" style="min-width:48px"><span class="pal-sym pal-sym-0">
+    <button class="pal-btn" data-action="insertRest" title="Rest (0)" style="min-width:48px"><span class="pal-sym pal-sym-0">
       <svg viewBox="0 0 10 18" width="13" height="23" fill="currentColor">
         <g transform="translate(-482.02112,-143.61753)">
           <g transform="matrix(1.8,0,0,1.8,-471.40868,9.4615275)" stroke="none">
@@ -342,6 +342,7 @@
     <button class="zoom-btn primary" data-action="zoomIn" aria-label="Zoom in">+</button>
     <button class="zoom-btn reset" data-action="zoomReset" aria-label="Reset zoom">⟲</button>
   </div>
+  <div id="shortcut-hint" class="status-item shortcut-hint" title="Keyboard: I input · C–B note · 1–7 duration · 0 rest · . dot · T triplet">I Input · C–B Note · 1–7 Duration · 0 Rest</div>
   <div id="st-mode" class="status-item">Select</div>
   <span id="st-badge-continuous" class="st-badge" style="display:none">↔</span>
 </div>
@@ -1005,8 +1006,27 @@ body{
 .pal-btn.active-v2{background:rgba(0,122,255,0.22);border-color:rgba(0,122,255,0.55);color:#007AFF}
 .pal-sym{font-size:17px;line-height:1}
 .pal-lbl{display:none}
-.pal-kbd{display:none}
+.pal-kbd{
+  display:block;
+  top:2px;
+  right:2px;
+  width:14px;
+  min-height:13px;
+  padding:0;
+  text-align:center;
+  border-radius:3px;
+  background:rgba(0,122,255,0.08);
+  color:var(--text-status);
+}
 #palette-body > div:last-child{display:none!important}
+.shortcut-hint{
+  margin-left:auto;
+  color:var(--text-status);
+  font-size:10px;
+  white-space:nowrap;
+  letter-spacing:0;
+}
+#st-mode{margin-left:0}
 
 /* ── Side Tab Strip (MuseScore-style left rail) ── */
 #side-tabs{
@@ -1514,6 +1534,7 @@ body{
     padding:0 6px; gap:3px;
   }
   .toolbar-mode-tabs,.toolbar-parts,.toolbar-notation { display:none; }
+  .shortcut-hint { display:none; }
   .btn-top {
     min-width:44px; min-height:44px; padding:4px 6px; font-size:0;
   }

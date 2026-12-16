@@ -308,8 +308,27 @@ body{
 .pal-btn.active-v2{background:rgba(0,122,255,0.22);border-color:rgba(0,122,255,0.55);color:#007AFF}
 .pal-sym{font-size:17px;line-height:1}
 .pal-lbl{display:none}
-.pal-kbd{display:none}
+.pal-kbd{
+  display:block;
+  top:2px;
+  right:2px;
+  width:14px;
+  min-height:13px;
+  padding:0;
+  text-align:center;
+  border-radius:3px;
+  background:rgba(0,122,255,0.08);
+  color:var(--text-status);
+}
 #palette-body > div:last-child{display:none!important}
+.shortcut-hint{
+  margin-left:auto;
+  color:var(--text-status);
+  font-size:10px;
+  white-space:nowrap;
+  letter-spacing:0;
+}
+#st-mode{margin-left:0}
 
 /* ── Side Tab Strip (MuseScore-style left rail) ── */
 #side-tabs{
@@ -817,6 +836,7 @@ body{
     padding:0 6px; gap:3px;
   }
   .toolbar-mode-tabs,.toolbar-parts,.toolbar-notation { display:none; }
+  .shortcut-hint { display:none; }
   .btn-top {
     min-width:44px; min-height:44px; padding:4px 6px; font-size:0;
   }
