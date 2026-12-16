@@ -456,14 +456,13 @@ function editRehearsalMark() {
   try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   const cur = APP.score.rehearsalMarks?.find(r => r.mi === APP.selectedMeasure)?.label || '';
   makeModal(`
-    <h2>Rehearsal Mark</h2>
-    <p class="dialog-hint">
-      Select a measure first, then type a letter or number</p>
-    <input id="rm-input" value="${cur}" placeholder="e.g. A, B, 1, Coda"
-      style="font-size:22px;font-weight:700;text-align:center;
-              font-family:var(--pauta-font-sans)" maxlength="6">
-    <button class="modal-btn primary" data-action="saveRehearsalMark">Apply</button>
-    <button class="modal-btn secondary" data-action="closeModal">Cancel</button>
+    <div class="compact-dialog">
+      <div class="dialog-header"><div><h2>Rehearsal Mark</h2><p>Enter a letter or number for the selected measure.</p></div><button class="dialog-close" data-action="closeModal" aria-label="Close">×</button></div>
+      <div class="compact-dialog-body">
+        <input id="rm-input" value="${cur}" placeholder="e.g. A, B, 1, Coda" maxlength="6" class="compact-dialog-large-input">
+      </div>
+      <div class="dialog-footer"><button class="modal-btn secondary" data-action="closeModal">Cancel</button><button class="modal-btn primary" data-action="saveRehearsalMark">Apply</button></div>
+    </div>
   `);
   setTimeout(() => { const el = document.getElementById('rm-input'); if(el){el.focus();el.select();} }, 60);
 }
@@ -842,28 +841,20 @@ function showPickupDialog() {
   const ts = resolvedTimeSig(0, 0);
   const maxPickup = Math.max(1, ts.num - 1);
   makeModal(`
-    <h2>Pickup Measure (Anacrusis)</h2>
-    <p class="dialog-hint">${isPickup ? `First measure is a pickup (<b>${firstM.pickup.num}/${firstM.pickup.den}</b>). Time signature shown at measure 2.` :
-      `First measure is full (<b>${ts.num}/${ts.den}</b>). Make it a pickup:`}</p>
-    ${!isPickup ? `
-      <div class="pauta-dlg-section">Pickup duration</div>
-      <div class="pauta-dlg-input-group" style="justify-content:center;margin-bottom:8px">
-        <select id="pu-num" class="pauta-dlg-select" style="width:auto;min-width:60px;text-align:center">
-          ${Array.from({length: maxPickup}, (_, i) => i + 1).map(n => `<option value="${n}">${n}</option>`).join('')}
-        </select>
-        <span style="color:rgba(74,85,104,0.40);font-size:18px">/</span>
-        <select id="pu-den" class="pauta-dlg-select" style="width:auto;min-width:60px;text-align:center">
-          <option value="4">4</option>
-          <option value="8">8</option>
-        </select>
-        <span style="font-size:11px;color:var(--pauta-text-muted)">beats</span>
+    <div class="compact-dialog">
+      <div class="dialog-header"><div><h2>Pickup Measure</h2><p>${isPickup ? `First measure is a pickup (${firstM.pickup.num}/${firstM.pickup.den}).` : `First measure is currently ${ts.num}/${ts.den}.`}</p></div><button class="dialog-close" data-action="closeModal" aria-label="Close">×</button></div>
+      <div class="compact-dialog-body pickup-dialog-body">
+        ${!isPickup ? `
+          <div class="dialog-field-label">Pickup duration</div>
+          <div class="pickup-duration-control">
+            <select id="pu-num">${Array.from({length:maxPickup},(_,i)=>i+1).map(n=>`<option value="${n}">${n}</option>`).join('')}</select>
+            <span>/</span>
+            <select id="pu-den"><option value="4">4</option><option value="8">8</option></select>
+          </div>
+        ` : `<button class="modal-btn secondary danger-dialog-action" data-action="removePickupMeasure">Remove Pickup</button>`}
       </div>
-      <button class="modal-btn primary" data-action="setPickupMeasure">Set Pickup</button>
-    ` : `
-      <button class="modal-btn secondary" data-action="removePickupMeasure" style="color:var(--pauta-error);border-color:rgba(224,112,96,0.35)">Remove Pickup</button>
-    `}
-    <div class="modal-sep"></div>
-    <button class="modal-btn secondary" data-action="closeModal">Cancel</button>
+      <div class="dialog-footer"><button class="modal-btn secondary" data-action="closeModal">Cancel</button>${!isPickup ? '<button class="modal-btn primary" data-action="setPickupMeasure">Set Pickup</button>' : ''}</div>
+    </div>
   `);
 }
 
@@ -920,15 +911,10 @@ function showTransposeDialog() {
   try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
   if (!APP.score) { showToast('Open or create a score first'); return; }
   makeModal(`
-    <h2>Transpose</h2>
-    <p class="dialog-hint">Shift every note by a number of semitones.</p>
-    <div class="pauta-dlg-grid2">
-      ${[-12,-7,-5,-2,2,5,7,12].map(n =>
-        `<button class="modal-btn secondary" data-action="transposeScore" data-semitones="${n}">${n > 0 ? '+' : ''}${n}</button>`
-      ).join('')}
-    </div>
-    <div style="margin-top:12px">
-      <button class="modal-btn secondary block" data-action="closeModal">Cancel</button>
+    <div class="compact-dialog">
+      <div class="dialog-header"><div><h2>Transpose</h2><p>Shift every note by a number of semitones.</p></div><button class="dialog-close" data-action="closeModal" aria-label="Close">×</button></div>
+      <div class="compact-dialog-body"><div class="transpose-grid">${[-12,-7,-5,-2,2,5,7,12].map(n => `<button class="modal-btn secondary" data-action="transposeScore" data-semitones="${n}">${n > 0 ? '+' : ''}${n}</button>`).join('')}</div></div>
+      <div class="dialog-footer"><button class="modal-btn secondary" data-action="closeModal">Cancel</button></div>
     </div>
   `);
 }
@@ -1347,33 +1333,20 @@ function showTimeSigDialog() {
   const DEN_NAMES = {2:'Half note',4:'Quarter note',8:'Eighth note',16:'16th note'};
 
   makeModal(`
-    <h2>Time Signature</h2>
-    <p class="dialog-hint">From measure ${APP.selectedMeasure + 1} onward</p>
-
-    <div class="pauta-dlg-input-group" style="justify-content:center;margin:4px 0 8px">
-      <div style="text-align:center;min-width:60px">
-        <div id="ts-preview-num" style="font-size:42px;font-weight:700;color:var(--pauta-text);font-family:var(--pauta-font-sans);line-height:1">${curNum}</div>
-        <div id="ts-preview-den" style="font-size:42px;font-weight:700;color:var(--pauta-text);font-family:var(--pauta-font-sans);line-height:1">${curDen}</div>
+    <div class="compact-dialog">
+      <div class="dialog-header"><div><h2>Time Signature</h2><p>From measure ${APP.selectedMeasure + 1} onward</p></div><button class="dialog-close" data-action="closeModal" aria-label="Close">×</button></div>
+      <div class="compact-dialog-body time-signature-body">
+        <div class="time-signature-preview"><span id="ts-preview-num">${curNum}</span><i></i><span id="ts-preview-den">${curDen}</span></div>
+        <div class="time-signature-controls">
+          <label>Beats per measure <b id="ts-num-val">${curNum}</b></label>
+          <input type="range" id="ts-num" min="2" max="15" step="1" value="${curNum}" data-action="tsSliderChange">
+          <label>Beat unit <b id="ts-den-val">${curDen} (${DEN_NAMES[curDen]})</b></label>
+          <input type="range" id="ts-den" min="0" max="3" step="1" value="${denIdx}" data-action="tsSliderChange">
+          <div class="dialog-hint" id="ts-beat-label">${beatDescLabel(curNum,curDen)}</div>
+        </div>
       </div>
-      <div style="color:rgba(74,85,104,0.4);font-size:12px;margin-left:10px" id="ts-beat-label">
-        ${beatDescLabel(curNum, curDen)}
-      </div>
+      <div class="dialog-footer"><button class="modal-btn secondary" data-action="closeModal">Cancel</button><button class="modal-btn primary" data-action="tsApplyFromSliders">Apply</button></div>
     </div>
-
-    <div class="modal-sep"></div>
-
-    <label class="pauta-dlg-section" style="margin:0 0 2px">
-      Beats per measure: <b style="color:var(--pauta-text)">${curNum}</b>
-    </label>
-    <input type="range" id="ts-num" min="2" max="15" step="1" value="${curNum}" style="width:100%;margin:0 0 8px" data-action="tsSliderChange">
-
-    <label class="pauta-dlg-section" style="margin:0 0 2px">
-      Beat unit: <b style="color:var(--pauta-text)">${curDen} (${DEN_NAMES[curDen]})</b>
-    </label>
-    <input type="range" id="ts-den" min="0" max="3" step="1" value="${denIdx}" style="width:100%;margin:0 0 8px" data-action="tsSliderChange">
-
-    <button class="modal-btn primary" data-action="tsApplyFromSliders">Apply</button>
-    <button class="modal-btn secondary" data-action="closeModal">Cancel</button>
   `);
 }
 
@@ -1459,11 +1432,11 @@ function showKeySigDialog() {
   }).join('');
 
   makeModal(`
-    <h2>Key Signature</h2>
-    <p class="dialog-hint">
-      From measure ${APP.selectedMeasure + 1} onward · minor keys shown below</p>
-    <div class="picker-grid cols-4 pauta-scroll-y" style="max-height:60vh">${btns}</div>
-    <button class="modal-btn secondary" data-action="closeModal">Cancel</button>
+    <div class="compact-dialog key-signature-dialog">
+      <div class="dialog-header"><div><h2>Key Signature</h2><p>From measure ${APP.selectedMeasure + 1} onward · Minor keys are listed beneath each major key.</p></div><button class="dialog-close" data-action="closeModal" aria-label="Close">×</button></div>
+      <div class="compact-dialog-body"><div class="picker-grid cols-5 key-signature-grid">${btns}</div></div>
+      <div class="dialog-footer"><button class="modal-btn secondary" data-action="closeModal">Done</button></div>
+    </div>
   `);
 }
 
@@ -1493,11 +1466,14 @@ function showFileMenu(btn) {
 
 function showPrintExportDialog() {
   makeModal(`
-    <h2>Print or Export PDF</h2>
-    <p class="dialog-hint">Choose how you want to share this score.</p>
-    <button class="modal-btn primary" data-action="printScore">Print / Save as PDF</button>
-    <button class="modal-btn secondary" data-action="showExportPDFDialog">Export high-resolution PDF</button>
-    <button class="modal-btn secondary" data-action="closeModal">Cancel</button>
+    <div class="compact-dialog">
+      <div class="dialog-header"><div><h2>Print or Export PDF</h2><p>Choose how to share this score.</p></div><button class="dialog-close" data-action="closeModal" aria-label="Close">×</button></div>
+      <div class="compact-dialog-body export-dialog-options">
+        <button class="export-option primary" data-action="printScore"><strong>Print / Save as PDF</strong><span>Use the system print dialog</span></button>
+        <button class="export-option" data-action="showExportPDFDialog"><strong>High-resolution PDF</strong><span>Export a print-ready file</span></button>
+      </div>
+      <div class="dialog-footer"><button class="modal-btn secondary" data-action="closeModal">Cancel</button></div>
+    </div>
   `);
 }
 

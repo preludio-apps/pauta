@@ -32,6 +32,9 @@ assert(typeof pushUndo === 'function', 'undo stack API is available');
 assert(typeof undo === 'function', 'undo is available');
 assert(typeof redo === 'function', 'redo is available');
 
+// Visual consistency is checked by the source audit below rather than inline DOM styles.
+assert(typeof A.document.querySelector === 'function', 'document supports visual consistency audit');
+
 const score = SCORE.createScore({
   title: 'Smoke Test',
   instruments: ['Piano'],
