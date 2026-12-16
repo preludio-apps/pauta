@@ -924,7 +924,7 @@ function updateNoteLabelsButton() {
   const dot = document.getElementById('note-labels-dot');
   if (dot) dot.classList.toggle('active', on);
   const txt = document.getElementById('note-labels-text');
-  if (txt) txt.textContent = on ? (APP.noteLabelMode === 'solfege' ? '𝅘 Solfège' : '𝅘 Names') : '𝅘 Solfege';
+  if (txt) txt.textContent = on ? (APP.noteLabelMode === 'solfege' ? 'Solfège' : 'Letter Names') : 'Note Names';
 }
 
 

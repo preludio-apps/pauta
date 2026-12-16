@@ -895,6 +895,44 @@ function showEditMenu(btn) {
   ]);
 }
 
+function showTransposeDialog() {
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
+  if (!APP.score) { showToast('Open or create a score first'); return; }
+  makeModal(`
+    <h2>Transpose</h2>
+    <p class="dialog-hint">Shift every note by a number of semitones.</p>
+    <div class="pauta-dlg-grid2">
+      ${[-12,-7,-5,-2,2,5,7,12].map(n =>
+        `<button class="modal-btn secondary" data-action="transposeScore" data-semitones="${n}">${n > 0 ? '+' : ''}${n}</button>`
+      ).join('')}
+    </div>
+    <div style="margin-top:12px">
+      <button class="modal-btn secondary block" data-action="closeModal">Cancel</button>
+    </div>
+  `);
+}
+
+function transposeScore(semitones) {
+  if (!Number.isFinite(semitones) || semitones === 0) return;
+  try { _require({ forbid: ['marking'] }); } catch(e) { showToast(e.message); return; }
+  SCORE.commitChange(score => {
+    for (const part of score.parts || []) {
+      for (const stave of part.staves || []) {
+        for (const measure of stave.measures || []) {
+          for (const note of measure.notes || []) {
+            if (Number.isFinite(note.pitch)) note.pitch = Math.max(12, Math.min(120, note.pitch + semitones));
+            if (Array.isArray(note.extraPitches)) {
+              for (const extra of note.extraPitches) {
+                if (Number.isFinite(extra.pitch)) extra.pitch = Math.max(12, Math.min(120, extra.pitch + semitones));
+              }
+            }
+          }
+        }
+      }
+    }
+  }, { toast: `Transposed ${semitones > 0 ? '+' : ''}${semitones} semitone${Math.abs(semitones) === 1 ? '' : 's'}` });
+}
+
 function showScoreMenu(btn) {
   const mi = APP.selectedMeasure + 1;
   const items = [
