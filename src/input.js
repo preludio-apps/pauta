@@ -141,7 +141,7 @@ scoreEl.addEventListener('pointermove', e => {
   STROKE.points.push({x: pos.x, y: pos.y, t: Date.now()});
   const spanX = Math.abs(pos.x - STROKE.startX);
   const spanY = Math.abs(pos.y - STROKE.startY);
-  if (!APP.inputMode && !APP.chordMode && !STROKE.dragNote && spanX > 24 && spanX > spanY * 1.25) {
+  if (!APP.inputMode && !APP.chordMode && spanX > 24 && spanX > spanY * 1.25) {
     const startLayout = findStaveLayoutAt(STROKE.startX, STROKE.startY);
     const endLayout = findStaveLayoutAt(pos.x, pos.y);
     if (startLayout && endLayout && startLayout.si === endLayout.si) {
@@ -149,6 +149,8 @@ scoreEl.addEventListener('pointermove', e => {
       const endIdx = findNearestNoteIndex(pos.x, endLayout);
       if (startIdx >= 0 && endIdx >= 0) {
         STROKE.rangeSelection = { mi:startLayout.mi, si:startLayout.si, start:startIdx, end:endIdx };
+        STROKE.dragNote = null;
+        STROKE.dragPitch = null;
         APP.selectedMeasure = startLayout.mi;
         APP.selectedStaff = startLayout.si;
         APP.selStartIdx = startIdx;
