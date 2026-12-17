@@ -10176,10 +10176,15 @@ scoreEl.addEventListener('pointerdown', e => {
     }
     if (bestNote) {
       STROKE.dragNote = bestNote;
-      APP.selectedMeasure = bestNote.mi;
-      APP.selectedStaff = bestNote.si;
-      APP.selectedNoteIdx = bestNote.ni;
-      APP.selStartIdx = -1;
+      if (e.shiftKey && APP.selectedMeasure === bestNote.mi && APP.selectedStaff === bestNote.si && APP.selectedNoteIdx >= 0) {
+        if (APP.selStartIdx < 0) APP.selStartIdx = APP.selectedNoteIdx;
+        APP.selectedNoteIdx = bestNote.ni;
+      } else {
+        APP.selectedMeasure = bestNote.mi;
+        APP.selectedStaff = bestNote.si;
+        APP.selectedNoteIdx = bestNote.ni;
+        APP.selStartIdx = -1;
+      }
       RENDER.renderSelection();
     }
   }
@@ -10491,10 +10496,15 @@ function handleScoreTap(e) {
         return;
       }
       // Check if we're completing an ottava span
-      APP.selectedMeasure = bestNote.mi;
-      APP.selectedStaff   = bestNote.si;
-      APP.selectedNoteIdx = bestNote.ni;
-      APP.selStartIdx = -1;
+      if (e.shiftKey && APP.selectedMeasure === bestNote.mi && APP.selectedStaff === bestNote.si && APP.selectedNoteIdx >= 0) {
+        if (APP.selStartIdx < 0) APP.selStartIdx = APP.selectedNoteIdx;
+        APP.selectedNoteIdx = bestNote.ni;
+      } else {
+        APP.selectedMeasure = bestNote.mi;
+        APP.selectedStaff   = bestNote.si;
+        APP.selectedNoteIdx = bestNote.ni;
+        APP.selStartIdx = -1;
+      }
       RENDER.renderSelection();
       RENDER.scrollToSelectedMeasure();
       const _stave = getStaveBySI(bestNote.si);
