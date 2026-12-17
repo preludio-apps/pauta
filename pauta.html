@@ -11544,6 +11544,7 @@ function deleteSelected() {
     }
     if (!m.notes.length) m.notes.push(SCORE.mkRest('w'));
     APP.selectedNoteIdx = -1;
+    APP.selStartIdx = -1;
   }, { toast: 'Deleted' });
 }
 
@@ -11595,23 +11596,21 @@ function pasteClipboard() {
   const si = APP.selectedStaff;
   SCORE.commitChange(score => {
     APP.selStartIdx = -1;
-    if (clipType === 'note') {
+    if (clipType === 'note' || clipType === 'notes') {
       const m = getMeasureBySI(si, mi);
       if (!m) return;
       const ni = APP.selectedNoteIdx;
-      if (ni >= 0) {
-        m.notes.splice(ni + 1, 0, clipData);
-        APP.selectedNoteIdx = ni + 1;
-      } else {
-        m.notes.push(clipData);
-        APP.selectedNoteIdx = m.notes.length - 1;
-      }
+      const insertAt = ni >= 0 ? ni + 1 : m.notes.length;
+      const insertData = clipType === 'notes' ? clipData : [clipData];
+      m.notes.splice(insertAt, 0, ...insertData);
+      APP.selectedNoteIdx = insertAt + insertData.length - 1;
+      APP.selStartIdx = insertAt;
     } else if (clipType === 'measure') {
       score.parts.forEach(p => p.staves.forEach(s => {
         if (s.measures[mi]) s.measures[mi] = JSON.parse(JSON.stringify(clipData));
       }));
     }
-  }, { toast: clipType === 'note' ? 'Note pasted' : 'Measure pasted' });
+  }, { toast: clipType === 'notes' ? 'Notes pasted' : clipType === 'note' ? 'Note pasted' : 'Measure pasted' });
 }
 
 // ── Selection helpers ────────────────────────────────────────────
