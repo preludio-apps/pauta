@@ -96,7 +96,10 @@ body{
   order:-2;
   height:44px;display:flex;align-items:center;
   padding:0 8px;gap:6px;flex-shrink:0;z-index:10;
+  overflow:hidden;
 }
+#topbar .toolbar-cluster{min-width:0}
+#topbar .btn-top{flex-shrink:0}
 .toolbar-cluster{
   display:flex;align-items:center;gap:2px;flex-shrink:0;
 }
@@ -146,9 +149,10 @@ body{
   order:1;
   flex:1;overflow-y:auto;overflow-x:auto;
   -webkit-overflow-scrolling:touch;position:relative;
+  min-height:0;
 }
-#score-canvas-container{padding:12px;min-height:100%;}
-#score-svg{width:100%;border-radius:6px;touch-action:manipulation;box-shadow:0 2px 16px rgba(0,0,0,0.12);}
+#score-canvas-container{padding:12px;min-height:100%;box-sizing:border-box;}
+#score-svg{width:100%;max-width:1600px;margin-inline:auto;border-radius:6px;touch-action:manipulation;box-shadow:0 2px 16px rgba(0,0,0,0.12);}
 #score-svg svg{display:block;max-width:none}
 [data-instr-type] { transition: none; }
 .vf-stavenote.play-highlight path,
@@ -174,15 +178,17 @@ body{
 
 /* ── Transport Bar ── */
 #transport-bar{
-  height:38px;
+  height:44px;
   background:var(--bg-transport-glass);
   backdrop-filter:saturate(180%) blur(20px);
   -webkit-backdrop-filter:saturate(180%) blur(20px);
   border-bottom:1px solid var(--border-subtle);
   display:flex;align-items:center;
-  padding:0 14px;gap:10px;flex-shrink:0;
+  padding:0 10px;gap:8px;flex-shrink:0;
   order:-3;
 }
+#transport-bar .btn-circle{width:32px;height:32px;border-radius:16px}
+#transport-bar .btn-util{height:32px;min-height:32px;padding-block:4px}
 .btn-circle{
   width:44px;height:44px;
   border-radius:50%;
@@ -1074,18 +1080,23 @@ body{
   .toolbar-mode-tabs { display:none; }
   .toolbar-history,.toolbar-notation,.toolbar-parts,.toolbar-end { padding-left:4px; }
   .toolbar-notation .btn-top { padding-inline:6px; }
+  .toolbar-parts .btn-top { padding-inline:6px; }
   #score-title { max-width:180px; }
   #transport-bar { padding-inline:8px; gap:6px; }
   #transport-bar #btn-metronome,
   #transport-bar #btn-countin { padding-inline:7px; }
+  #transport-bar .tempo-wrap { max-width:150px; }
 }
 
 @media (max-width: 820px) {
   .toolbar-parts { display:none; }
   .toolbar-notation .btn-top:not(#btn-input-mode) { display:none; }
+  .toolbar-history .btn-top span { display:none; }
   #score-title { max-width:140px; }
   #transport-bar #btn-mixer,
   #transport-bar #met-subdivision { display:none; }
+  #transport-bar .tempo-wrap { max-width:120px; }
+  #play-pos { margin-left:4px; }
 }
 
 /* ── Portrait / narrow-screen ── */
@@ -1118,9 +1129,11 @@ body{
   #score-title { font-size:11px; min-width:60px; }
   #topbar>div:last-child { font-size:18px; padding-right:2px; }
   #transport-bar {
-    padding:0 6px; gap:5px;
+    height:44px;padding:0 6px; gap:4px;
   }
-  .btn-circle { width:44px; height:44px; }
+  #transport-bar .btn-circle { width:44px; height:44px; }
+  #transport-bar .tempo-wrap { max-width:88px; }
+  #transport-bar #tempo-input { max-width:44px; }
   .tempo-wrap { max-width:100px; }
   #tempo-label { display:none; }
   #palette { padding:4px 6px; gap:3px; }

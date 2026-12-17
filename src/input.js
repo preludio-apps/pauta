@@ -74,6 +74,9 @@ const STROKE = {
   points: [],
   startX: 0, startY: 0,
   pointerType: 'touch',
+  dragNote: null,
+  dragPitch: null,
+  rangeSelection: null,
   lastHandledAt: 0,   // timestamp of last handled stroke — used to debounce click/touchend
 };
 
@@ -101,6 +104,28 @@ scoreEl.addEventListener('pointerdown', e => {
   STROKE.startX      = pos.x;
   STROKE.startY      = pos.y;
   STROKE.pointerType = e.pointerType;
+  STROKE.dragNote = null;
+  STROKE.dragPitch = null;
+  STROKE.rangeSelection = null;
+
+  if (!APP.inputMode && !APP.chordMode && !APP.markingMode && !APP.eraserMode) {
+    let bestNote = null;
+    let bestDist = 18;
+    for (const nl of APP.noteLayout) {
+      const dx = pos.x - nl.x;
+      const dy = pos.y - nl.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < bestDist) { bestDist = dist; bestNote = nl; }
+    }
+    if (bestNote) {
+      STROKE.dragNote = bestNote;
+      APP.selectedMeasure = bestNote.mi;
+      APP.selectedStaff = bestNote.si;
+      APP.selectedNoteIdx = bestNote.ni;
+      APP.selStartIdx = -1;
+      RENDER.renderSelection();
+    }
+  }
 
   if (APP.inputMode || APP.chordMode) {
     e.preventDefault();
@@ -114,7 +139,35 @@ scoreEl.addEventListener('pointermove', e => {
   const pos = getEventXY(e);
   if (!pos) return;
   STROKE.points.push({x: pos.x, y: pos.y, t: Date.now()});
-  if (APP.inputMode || APP.chordMode) {
+  const spanX = Math.abs(pos.x - STROKE.startX);
+  const spanY = Math.abs(pos.y - STROKE.startY);
+  if (!APP.inputMode && !APP.chordMode && !STROKE.dragNote && spanX > 24 && spanX > spanY * 1.25) {
+    const startLayout = findStaveLayoutAt(STROKE.startX, STROKE.startY);
+    const endLayout = findStaveLayoutAt(pos.x, pos.y);
+    if (startLayout && endLayout && startLayout.si === endLayout.si) {
+      const startIdx = findNearestNoteIndex(STROKE.startX, startLayout);
+      const endIdx = findNearestNoteIndex(pos.x, endLayout);
+      if (startIdx >= 0 && endIdx >= 0) {
+        STROKE.rangeSelection = { mi:startLayout.mi, si:startLayout.si, start:startIdx, end:endIdx };
+        APP.selectedMeasure = startLayout.mi;
+        APP.selectedStaff = startLayout.si;
+        APP.selStartIdx = startIdx;
+        APP.selectedNoteIdx = endIdx;
+        RENDER.renderSelection();
+        e.preventDefault();
+      }
+    }
+  } else if (!APP.inputMode && !APP.chordMode && STROKE.dragNote) {
+    const sl = APP.staveLayout.find(s => s.mi === STROKE.dragNote.mi && s.si === STROKE.dragNote.si);
+    if (sl) {
+      const moved = Math.abs(pos.y - STROKE.startY) > 4;
+      if (moved) {
+        e.preventDefault();
+        STROKE.dragPitch = yToPitchAccurate(pos.y, sl);
+        _showStrokeDot(pos.x, pos.y);
+      }
+    }
+  } else if (APP.inputMode || APP.chordMode) {
     e.preventDefault();
     _showStrokeDot(pos.x, pos.y);
   }
@@ -126,6 +179,31 @@ scoreEl.addEventListener('pointerup', e => {
   _clearStrokeDot();
   const pos = getEventXY(e);
   if (pos) STROKE.points.push({x: pos.x, y: pos.y, t: Date.now()});
+
+  if (STROKE.dragNote && STROKE.dragPitch !== null) {
+    const drag = STROKE.dragNote;
+    const measure = getMeasureBySI(drag.si, drag.mi);
+    const note = measure?.notes?.[drag.ni];
+    if (note && note.type === 'note' && note.pitch !== STROKE.dragPitch) {
+      const pc = STROKE.dragPitch % 12;
+      SCORE.commitChange(score => {
+        note.pitch = STROKE.dragPitch;
+        note.accidental = DIATONIC_PCS.has(pc)
+          ? null
+          : (getResolvedKeySig(drag.mi, drag.si) < 0 ? 'b' : '#');
+      }, { toast: 'Pitch changed' });
+      STROKE.lastHandledAt = Date.now();
+    }
+  }
+
+  STROKE.dragNote = null;
+  STROKE.dragPitch = null;
+
+  if (STROKE.rangeSelection) {
+    STROKE.lastHandledAt = Date.now();
+    STROKE.rangeSelection = null;
+    return;
+  }
 
   const pts = STROKE.points;
   const xs    = pts.map(p => p.x);
@@ -150,8 +228,41 @@ scoreEl.addEventListener('pointerup', e => {
 
 scoreEl.addEventListener('pointercancel', () => {
   STROKE.active = false;
+  STROKE.dragNote = null;
+  STROKE.dragPitch = null;
+  STROKE.rangeSelection = null;
   _clearStrokeDot();
 });
+
+function findStaveLayoutAt(x, y) {
+  let best = null;
+  let bestDist = Infinity;
+  for (const sl of APP.staveLayout) {
+    const top = (sl.topLineY || sl.y) - 36;
+    const bot = sl.bottomY + 36;
+    if (y < top || y > bot) continue;
+    if (x < sl.x || x > sl.x + sl.w) continue;
+    const mid = ((sl.topLineY || sl.y) + sl.bottomY) / 2;
+    const dist = Math.abs(y - mid);
+    if (dist < bestDist) { bestDist = dist; best = sl; }
+  }
+  return best;
+}
+
+function findNearestNoteIndex(x, sl) {
+  const measure = getMeasureBySI(sl.si, sl.mi);
+  if (!measure?.notes?.length) return -1;
+  let bestIdx = -1;
+  let bestDist = Infinity;
+  APP.noteLayout.forEach(nl => {
+    if (nl.mi !== sl.mi || nl.si !== sl.si) return;
+    const dist = Math.abs(nl.x - x);
+    if (dist < bestDist) { bestDist = dist; bestIdx = nl.ni; }
+  });
+  if (bestIdx >= 0) return bestIdx;
+  return Math.max(0, Math.min(measure.notes.length - 1,
+    measure.notes.findIndex(n => n.type === 'rest')));
+}
 
 function _showStrokeDot(x, y) {
   const svgEl = scoreEl.querySelector('svg');
@@ -161,7 +272,7 @@ function _showStrokeDot(x, y) {
     dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
     dot.setAttribute('id','stroke-dot');
     dot.setAttribute('r','5');
-    dot.setAttribute('fill','rgba(204,24,69,0.50)');
+    dot.setAttribute('fill','rgba(0,122,255,0.50)');
     dot.setAttribute('pointer-events','none');
     svgEl.appendChild(dot);
   }
