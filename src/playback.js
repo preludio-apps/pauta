@@ -25,8 +25,11 @@ function navigateNote(direction, extend) {
   const m  = getMeasureBySI(si, mi);
   if (!m) return;
 
-  if (!extend) APP.selStartIdx = -1;
-  else if (APP.selStartIdx < 0) APP.selStartIdx = APP.selectedNoteIdx;
+  if (!extend) {
+    APP.selStartIdx = -1;
+  } else if (APP.selStartIdx < 0) {
+    APP.selStartIdx = APP.selectedNoteIdx >= 0 ? APP.selectedNoteIdx : 0;
+  }
 
   // Filter notes for current voice
   const voiceNotes = m.notes.map((n,i) => ({n,i}))
@@ -42,11 +45,14 @@ function navigateNote(direction, extend) {
       const nextMi = mi + 1;
       const nM = firstStave(APP.score)?.measures.length || 0;
       if (nextMi < nM) {
-        APP.selectedMeasure = nextMi;
-        const nextM = getMeasureBySI(si, nextMi);
-        const nextVN = (nextM?.notes || []).map((n,i)=>({n,i})).filter(({n})=>(n.voice||1)===APP.curVoice);
-        APP.selectedNoteIdx = nextVN.length ? nextVN[0].i : 0;
-        if (extend) APP.selStartIdx = -1;
+        if (!extend) {
+          APP.selectedMeasure = nextMi;
+          const nextM = getMeasureBySI(si, nextMi);
+          const nextVN = (nextM?.notes || []).map((n,i)=>({n,i})).filter(({n})=>(n.voice||1)===APP.curVoice);
+          APP.selectedNoteIdx = nextVN.length ? nextVN[0].i : 0;
+        }
+        // Current range model is measure-local. Keep an active range stable
+        // rather than silently losing it at a measure boundary.
       }
     }
   } else {
@@ -56,11 +62,14 @@ function navigateNote(direction, extend) {
       APP.selectedNoteIdx = voiceNotes[cur - 1].i;
     } else if (mi > 0) {
       // Move to previous measure, last note
-      APP.selectedMeasure = mi - 1;
-      const prevM = getMeasureBySI(si, mi - 1);
-      const prevVN = (prevM?.notes || []).map((n,i)=>({n,i})).filter(({n})=>(n.voice||1)===APP.curVoice);
-      APP.selectedNoteIdx = prevVN.length ? prevVN[prevVN.length - 1].i : 0;
-      if (extend) APP.selStartIdx = -1;
+      if (!extend) {
+        APP.selectedMeasure = mi - 1;
+        const prevM = getMeasureBySI(si, mi - 1);
+        const prevVN = (prevM?.notes || []).map((n,i)=>({n,i})).filter(({n})=>(n.voice||1)===APP.curVoice);
+        APP.selectedNoteIdx = prevVN.length ? prevVN[prevVN.length - 1].i : 0;
+      }
+      // Current range model is measure-local. Keep an active range stable
+      // rather than silently losing it at a measure boundary.
     }
   }
   RENDER.renderSelection();
