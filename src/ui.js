@@ -2367,7 +2367,12 @@ function toggleDebugOverlay() {
   lines.push('SCORE  parts=' + (score?.parts?.length || 0) + '  staves=' + totalStaves + '  measures=' + mCount + '  notes=' + nStavesTotal);
   lines.push('');
 
-  lines.push('SELECTION  measure=' + APP.selectedMeasure + '/' + (mCount - 1) + '  staff=' + APP.selectedStaff + '/' + (totalStaves - 1) + '  note=' + APP.selectedNoteIdx + '  selStart=' + APP.selStartIdx);
+  const rangeCount = APP.selStartIdx >= 0 && APP.selectedNoteIdx >= 0
+    ? Math.abs(APP.selectedNoteIdx - APP.selStartIdx) + 1
+    : 0;
+  lines.push(rangeCount > 0
+    ? `SELECTION  ${rangeCount} ${rangeCount === 1 ? 'event' : 'events'}  measure=${APP.selectedMeasure + 1}`
+    : 'SELECTION  measure=' + (APP.selectedMeasure + 1) + '/' + mCount + '  staff=' + (APP.selectedStaff + 1) + '/' + totalStaves + '  note=' + (APP.selectedNoteIdx + 1));
   lines.push('');
 
   lines.push('MODES');
