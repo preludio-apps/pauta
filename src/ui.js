@@ -16,6 +16,14 @@ function initListeners() {
     if (e.key === 'Escape') {
       if (document.querySelector('.modal-overlay') || document.querySelector('.dropdown-overlay')) {
         closeModal(); closeDropdown(); e.preventDefault();
+        return;
+      }
+      if (APP.selStartIdx >= 0 || APP.selectedNoteIdx >= 0) {
+        APP.selStartIdx = -1;
+        APP.selectedNoteIdx = -1;
+        RENDER.renderSelection();
+        UI.showToast('Selection cleared');
+        e.preventDefault();
       }
       return;
     }

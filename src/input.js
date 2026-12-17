@@ -1537,6 +1537,7 @@ function pasteClipboard() {
   const mi = APP.selectedMeasure;
   const si = APP.selectedStaff;
   SCORE.commitChange(score => {
+    APP.selStartIdx = -1;
     if (clipType === 'note') {
       const m = getMeasureBySI(si, mi);
       if (!m) return;
