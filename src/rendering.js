@@ -921,15 +921,25 @@ function _renderSelectionBody() {
     if (APP.selStartIdx >= 0) {
       const lo = Math.min(APP.selStartIdx, APP.selectedNoteIdx);
       const hi = Math.max(APP.selStartIdx, APP.selectedNoteIdx);
-      APP.noteLayout.forEach(nl => {
-        if (nl.mi !== APP.selectedMeasure || nl.si !== (APP.selectedStaff || 0)) return;
-        if (nl.ni < lo || nl.ni > hi) return;
+      const rangeLayouts = APP.noteLayout.filter(nl =>
+        nl.mi === APP.selectedMeasure && nl.si === (APP.selectedStaff || 0) && nl.ni >= lo && nl.ni <= hi);
+      if (sl && rangeLayouts.length) {
+        const xs = rangeLayouts.map(nl => nl.x);
+        const left = Math.min(...xs) - 10;
+        const right = Math.max(...xs) + 10;
         svgRect(svgEl, {
-          x:nl.x - 8, y:nl.y - 8, w:16, h:16, rx:4,
-          fill:'rgba(0,122,255,0.20)', stroke:'rgba(0,122,255,0.55)',
+          x:left, y:sl.topLineY - 8, w:Math.max(18, right-left), h:sl.bottomY-sl.topLineY+16,
+          rx:6, fill:'rgba(0,122,255,0.10)', stroke:'rgba(0,122,255,0.72)',
           strokeWidth:1.2, cls:'sel-note'
         });
-      });
+        rangeLayouts.forEach(nl => {
+          svgCircle(svgEl, {
+            cx:nl.x, cy:nl.y, r:4,
+            fill:'rgba(0,122,255,0.55)', stroke:'#007AFF', strokeWidth:1,
+            cls:'sel-note'
+          });
+        });
+      }
     } else {
       const nl = APP.noteLayout.find(l =>
         l.mi === APP.selectedMeasure && l.si === (APP.selectedStaff || 0) && l.ni === APP.selectedNoteIdx);
