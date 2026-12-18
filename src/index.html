@@ -122,7 +122,7 @@
 <div id="mode-banner" style="display:none"></div>
 
 <!-- Score Area -->
-<div id="score-area" tabindex="0">
+<div id="score-area" tabindex="0" role="region" aria-label="Notation score canvas">
   <div id="score-canvas-container">
     <div id="score-svg"></div>
     <div id="debug-overlay"></div>
@@ -335,7 +335,7 @@
   <div class="panel-page" id="panel-search">
     <div class="panel-title">Search Palette</div>
     <div style="margin:6px 0 8px">
-      <input id="search-input" type="text" placeholder="Search notation elements…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:var(--pauta-radius-sm,6px);border:1px solid var(--border-subtle);color:var(--text-btn);font-size:13px;outline:none">
+      <input id="search-input" type="text" aria-label="Search notation elements" placeholder="Search notation elements…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:var(--pauta-radius-sm,6px);border:1px solid var(--border-subtle);color:var(--text-btn);font-size:13px;outline:none">
     </div>
     <div id="search-results" style="display:flex;flex-direction:column;gap:4px;max-height:400px;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
   </div>

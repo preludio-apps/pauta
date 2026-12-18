@@ -224,6 +224,11 @@ assert(/@media \(max-width: 600px\)[\s\S]*\.new-score-categories,[\s\S]*display:
 const indexSource = _rf(new URL('./src/index.html', import.meta.url), 'utf8');
 assert(!indexSource.includes('border-radius:7px'), 'editor markup has no inline 7px radius');
 assert((indexSource.match(/border-radius:var\(--pauta-radius-sm,6px\)/g) || []).length >= 2, 'visible editor controls use the 6px radius token');
+assert(indexSource.includes('role="region" aria-label="Notation score canvas"'), 'score canvas is a labeled region');
+assert(indexSource.includes('aria-label="Search notation elements"'), 'notation search has an accessible label');
+
+const uiAccessibilitySource = _rf(new URL('./src/ui.js', import.meta.url), 'utf8');
+assert(uiAccessibilitySource.includes('aria-label="Search instruments"'), 'New Score instrument search has an accessible label');
 
 const paletteBody = document.getElementById('palette-body');
 const scrollLeftBtn = document.getElementById('palette-scroll-left');

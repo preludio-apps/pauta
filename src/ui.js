@@ -1781,7 +1781,7 @@ function _renderNewScoreDialog(restoreScroll) {
 
         <section class="new-score-instrument-list">
           <div class="new-score-search-wrap">
-            <input id="nd-search" class="new-score-search" type="search" placeholder="Search instruments" value="${escHtml(_ndSearch)}">
+            <input id="nd-search" class="new-score-search" type="search" aria-label="Search instruments" placeholder="Search instruments" value="${escHtml(_ndSearch)}">
           </div>
           <div class="new-score-instrument-results">
             ${instrumentRows || '<div class="new-score-empty">No instruments found.</div>'}
