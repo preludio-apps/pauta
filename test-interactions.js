@@ -218,6 +218,8 @@ assert(typeof _ACTION_MAP.scrollPaletteRight === 'function', 'right palette scro
 assert(/\.palette-scroll\[hidden\]/.test(mainCss), 'palette scroll controls have explicit hidden styling');
 assert(/#palette\.collapsed \.palette-scroll/.test(mainCss), 'palette scroll controls hide when palette is collapsed');
 assert(/@media \(max-width: 600px\)[\s\S]*\.palette-scroll \{[\s\S]*width:32px/.test(mainCss), 'narrow palette scroll controls expand for touch');
+assert(/@media \(max-width: 600px\)[\s\S]*\.new-score-setup \{[\s\S]*grid-template-columns:0 minmax\(0,1fr\) 0/.test(mainCss), 'narrow New Score wizard uses a single instrument column');
+assert(/@media \(max-width: 600px\)[\s\S]*\.new-score-categories,[\s\S]*display:none/.test(mainCss), 'narrow New Score hides secondary category rail');
 
 const paletteBody = document.getElementById('palette-body');
 const scrollLeftBtn = document.getElementById('palette-scroll-left');
