@@ -453,7 +453,7 @@ function renderScore() {
       if (DEBUG) console.warn('[Pauta] renderScore skipped (no VexFlow):', err.message);
       return;
     }
-    console.error('[Pauta] renderScore failed:', err);
+    if (DEBUG) console.error('[Pauta] renderScore failed:', err);
     // Never leave the user with a dead canvas: if page view failed, fall
     // back to continuous view once (which is known to render) instead of
     // showing "Could not draw the score".
@@ -467,7 +467,7 @@ function renderScore() {
         UI.showToast('Switched to Continuous View (page view failed to render).');
         return;
       } catch (retryErr) {
-        console.error('[Pauta] continuous fallback failed:', retryErr);
+        if (DEBUG) console.error('[Pauta] continuous fallback failed:', retryErr);
       }
       APP.continuousView = false;
     }

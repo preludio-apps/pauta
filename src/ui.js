@@ -1560,7 +1560,7 @@ function openFile() {
       const xmlStr = await extractScoreXML(file);
       loadScoreFromXML(xmlStr, file.name);
     } catch(err) {
-      console.error(err);
+      if (DEBUG) console.error(err);
       showToast(err.message === NO_ARCHIVE_SCORE ? err.message : 'Error: ' + err.message);
     }
   };
@@ -1580,7 +1580,7 @@ function loadScoreFromXML(xmlStr, filename) {
     RENDER.renderScore();
     showToast('Loaded: ' + APP.score.title);
   } catch(err) {
-    console.error(err);
+    if (DEBUG) console.error(err);
     showToast('Parse error: ' + err.message);
   }
 }
@@ -2015,7 +2015,7 @@ function createNewScore() {
     showToast(`New score — ${staveCount} stave${staveCount > 1 ? 's' : ''}`);
   } catch(e) {
     showToast('Error creating score: ' + e.message);
-    console.error('createNewScore error:', e);
+    if (DEBUG) console.error('createNewScore error:', e);
   }
 }
 

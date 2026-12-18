@@ -4577,7 +4577,7 @@ const BOOMWHACKER_COLORS = {
   11: '#FF69B4', // B  — pink
 };
 function boomwhackerColor(pitch) {
-  return BOOMWHACKER_COLORS[pitch % 12] || '#333';
+  return BOOMWHACKER_COLORS[pitch % 12] || 'var(--pauta-text)';
 }
 
 // Detect if a global stave index belongs to a Boomwhacker part
@@ -5498,7 +5498,7 @@ function commitChange(mutator, opts = {}) {
     // Roll back: restore pre-mutation score and remove any spurious undo entry
     APP.score = preSnapshot;
     if (APP.undoStack.length > preStackLen) APP.undoStack.pop();
-    console.error('[Pauta] commitChange failed:', err);
+    if (DEBUG) console.error('[Pauta] commitChange failed:', err);
     UI.showToast('Could not apply change');
     return false;
   }
@@ -7275,7 +7275,7 @@ function renderScore() {
       if (DEBUG) console.warn('[Pauta] renderScore skipped (no VexFlow):', err.message);
       return;
     }
-    console.error('[Pauta] renderScore failed:', err);
+    if (DEBUG) console.error('[Pauta] renderScore failed:', err);
     // Never leave the user with a dead canvas: if page view failed, fall
     // back to continuous view once (which is known to render) instead of
     // showing "Could not draw the score".
@@ -7289,7 +7289,7 @@ function renderScore() {
         UI.showToast('Switched to Continuous View (page view failed to render).');
         return;
       } catch (retryErr) {
-        console.error('[Pauta] continuous fallback failed:', retryErr);
+        if (DEBUG) console.error('[Pauta] continuous fallback failed:', retryErr);
       }
       APP.continuousView = false;
     }
@@ -12068,7 +12068,7 @@ function _renderAudio(format, bpm) {
       UI.showToast('Audio exported');
     }
   }).catch(err => {
-    console.error(err);
+    if (DEBUG) console.error(err);
     UI.showToast('Export failed: ' + err.message);
   });
 }
@@ -12144,7 +12144,7 @@ function _encodeMP3(buffer, name) {
     UI.dlBlob(blob, `${name}.mp3`);
     UI.showToast('MP3 exported');
   } catch (err) {
-    console.error(err);
+    if (DEBUG) console.error(err);
     UI.showToast('MP3 export failed, falling back to WAV: ' + err.message);
     const wav = audioBufferToWav(buffer);
     UI.dlBlob(wav, `${name}.wav`);
@@ -14591,7 +14591,7 @@ function openFile() {
       const xmlStr = await extractScoreXML(file);
       loadScoreFromXML(xmlStr, file.name);
     } catch(err) {
-      console.error(err);
+      if (DEBUG) console.error(err);
       showToast(err.message === NO_ARCHIVE_SCORE ? err.message : 'Error: ' + err.message);
     }
   };
@@ -14611,7 +14611,7 @@ function loadScoreFromXML(xmlStr, filename) {
     RENDER.renderScore();
     showToast('Loaded: ' + APP.score.title);
   } catch(err) {
-    console.error(err);
+    if (DEBUG) console.error(err);
     showToast('Parse error: ' + err.message);
   }
 }
@@ -15046,7 +15046,7 @@ function createNewScore() {
     showToast(`New score — ${staveCount} stave${staveCount > 1 ? 's' : ''}`);
   } catch(e) {
     showToast('Error creating score: ' + e.message);
-    console.error('createNewScore error:', e);
+    if (DEBUG) console.error('createNewScore error:', e);
   }
 }
 

@@ -909,7 +909,7 @@ function commitChange(mutator, opts = {}) {
     // Roll back: restore pre-mutation score and remove any spurious undo entry
     APP.score = preSnapshot;
     if (APP.undoStack.length > preStackLen) APP.undoStack.pop();
-    console.error('[Pauta] commitChange failed:', err);
+    if (DEBUG) console.error('[Pauta] commitChange failed:', err);
     UI.showToast('Could not apply change');
     return false;
   }

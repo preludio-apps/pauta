@@ -334,7 +334,7 @@ const BOOMWHACKER_COLORS = {
   11: '#FF69B4', // B  — pink
 };
 function boomwhackerColor(pitch) {
-  return BOOMWHACKER_COLORS[pitch % 12] || '#333';
+  return BOOMWHACKER_COLORS[pitch % 12] || 'var(--pauta-text)';
 }
 
 // Detect if a global stave index belongs to a Boomwhacker part

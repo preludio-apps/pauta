@@ -316,7 +316,7 @@ function _renderAudio(format, bpm) {
       UI.showToast('Audio exported');
     }
   }).catch(err => {
-    console.error(err);
+    if (DEBUG) console.error(err);
     UI.showToast('Export failed: ' + err.message);
   });
 }
@@ -392,7 +392,7 @@ function _encodeMP3(buffer, name) {
     UI.dlBlob(blob, `${name}.mp3`);
     UI.showToast('MP3 exported');
   } catch (err) {
-    console.error(err);
+    if (DEBUG) console.error(err);
     UI.showToast('MP3 export failed, falling back to WAV: ' + err.message);
     const wav = audioBufferToWav(buffer);
     UI.dlBlob(wav, `${name}.wav`);

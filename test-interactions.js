@@ -173,6 +173,19 @@ const unguardedWarnings = buildMods.flatMap(name => {
 });
 assertEq(unguardedWarnings.length, 0, 'all console warnings are DEBUG-guarded');
 
+const diagnosticPatterns = ['console.error', 'console.warn'];
+const unguardedDiagnostics = buildMods.flatMap(name => {
+  const source = _rf(new URL(`./src/${name}`, import.meta.url), 'utf8');
+  return source.split('\n').filter(line =>
+    diagnosticPatterns.some(pattern => line.includes(pattern)) &&
+    !line.includes('DEBUG')
+  );
+});
+assertEq(unguardedDiagnostics.length, 0, 'all console diagnostics are DEBUG-guarded');
+
+const instrumentsCssSource = _rf(new URL('./src/instruments.js', import.meta.url), 'utf8');
+assert(instrumentsCssSource.includes("|| 'var(--pauta-text)'"), 'Boomwhacker fallback uses a design token');
+
 // Overflowing palette controls stay discoverable via explicit scroll affordances.
 assert(document.getElementById('palette-scroll-left')?.dataset.action === 'scrollPaletteLeft', 'palette has left scroll control');
 assert(document.getElementById('palette-scroll-right')?.dataset.action === 'scrollPaletteRight', 'palette has right scroll control');
