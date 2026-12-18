@@ -117,7 +117,7 @@ export const APP_MODULES = [
 // that a rename in src/ fails the suite instead of silently yielding
 // undefined — that silent case is exactly how the mirror drifted.
 const APP_EXPORT_NAMES = [
-  'APP', 'SCORE', 'AUDIO', 'UI', 'I18N', 'THEORY', 'INSTRUMENTS', 'MODE_RULES',
+  'APP', 'SCORE', 'RENDER', 'AUDIO', 'UI', 'I18N', 'THEORY', 'INSTRUMENTS', 'MODE_RULES',
   'VALID_DURATIONS', 'NOTE_NAMES', 'CHROMATIC', 'PC_TO_DIA', 'DUR_BEATS',
   'SCORE_MEASURE_REF_RULES', 'SCORE_STAFF_REF_KEYS',
   'durBeats', '_require', '_validateModeState', 'commitLyric', 'commitChord',

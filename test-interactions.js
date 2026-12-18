@@ -21,10 +21,11 @@ assertEq(APP_MODULES.length, buildMods.length, 'harness loads the same module co
 APP_MODULES.forEach((module, i) => assertEq(module, buildMods[i], `harness module ${i} matches build.js`));
 
 const A = loadApp();
-const { APP, SCORE, _require, pushUndo, undo, redo, _ACTION_MAP } = A;
+const { APP, SCORE, RENDER, AUDIO, UI, _require, pushUndo, undo, redo, _ACTION_MAP } = A;
 
 globalThis.window = A.window;
 globalThis.document = A.document;
+globalThis.localStorage = A.window.localStorage;
 
 assert(APP && SCORE, 'app and score model load');
 assert(typeof _ACTION_MAP === 'object', 'action registry is available');
@@ -70,6 +71,48 @@ assertEq(APP.undoStack.length, 1, 'undo captures a score change');
 undo();
 redo();
 assert(APP.score != null, 'undo/redo leaves a valid score');
+
+// Startup modal / blank-canvas regressions.
+const realRenderScore = RENDER.renderScore;
+let renderCalls = 0;
+RENDER.renderScore = () => { renderCalls++; };
+
+assert(document.getElementById('btn-rest')?.dataset.action === 'insertRest', 'rest button has btn-rest id');
+
+localStorage.removeItem('pauta_welcome_seen');
+UI.makeModal('<div id="existing-modal">Existing dialog</div>');
+AUDIO.showWelcomeModal();
+assert(!!document.getElementById('existing-modal'), 'welcome does not clobber an existing modal');
+assert(!document.getElementById('pauta-welcome-name'), 'welcome does not stack over an existing modal');
+UI.closeModal();
+
+localStorage.removeItem('pauta_welcome_seen');
+AUDIO.showWelcomeModal();
+const welcomeInput = document.getElementById('pauta-welcome-name');
+const welcomeStart = document.getElementById('pauta-welcome-go');
+assert(!!welcomeInput && !!welcomeStart, 'welcome modal renders name field and Start button');
+if (welcomeInput) welcomeInput.value = '';
+welcomeStart?.click();
+assertEq(localStorage.getItem('pauta_welcome_seen'), '1', 'dismissing welcome with empty name marks it seen');
+assert(!document.querySelector('.modal-overlay'), 'welcome closes after Start');
+
+renderCalls = 0;
+UI.makeModal('<div id="temp-modal">Temporary dialog</div>');
+UI.closeModal();
+assertEq(renderCalls, 1, 'closing a modal renders the default score when no score SVG exists');
+
+const scoreSvg = document.getElementById('score-svg');
+const fakeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+scoreSvg?.appendChild(fakeSvg);
+UI.makeModal('<div id="temp-modal-2">Temporary dialog 2</div>');
+UI.closeModal();
+assertEq(renderCalls, 1, 'closing a modal does not re-render when score SVG already exists');
+fakeSvg.remove();
+
+const mainCss = _rf(new URL('./src/styles/main.css', import.meta.url), 'utf8');
+assert(!/#palette-body\s*>\s*div:last-child/.test(mainCss), 'palette action row is not hidden by CSS');
+
+RENDER.renderScore = realRenderScore;
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
