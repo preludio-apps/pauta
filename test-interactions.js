@@ -207,6 +207,9 @@ const renderingSource = _rf(new URL('./src/rendering.js', import.meta.url), 'utf
 assert(renderingSource.includes('class="modal-btn primary"'), 'render failure reload uses a standard primary button');
 assert(!renderingSource.includes('border-radius:8px'), 'render failure has no 8px anti-pattern radius');
 
+const uiSource = _rf(new URL('./src/ui.js', import.meta.url), 'utf8');
+assert(uiSource.includes('class="modal-btn primary" style="margin-top:18px">Retry'), 'library retry uses a standard primary button');
+
 // Overflowing palette controls stay discoverable via explicit scroll affordances.
 assert(document.getElementById('palette-scroll-left')?.dataset.action === 'scrollPaletteLeft', 'palette has left scroll control');
 assert(document.getElementById('palette-scroll-right')?.dataset.action === 'scrollPaletteRight', 'palette has right scroll control');
