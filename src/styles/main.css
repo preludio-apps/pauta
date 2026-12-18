@@ -132,7 +132,7 @@ body{
 /* Language selector — compact native <select>, keyboard/screen-reader friendly */
 .lang-select-wrap{
   display:flex;align-items:center;gap:var(--pauta-space-xs);flex-shrink:0;
-  min-height:50px;padding:0 var(--pauta-space-sm);
+  min-height:32px;padding:0 var(--pauta-space-sm);
   background:var(--btn-bg);border:1.5px solid var(--border-input);
   border-radius:var(--pauta-radius-sm);color:var(--text-btn);
 }
@@ -141,7 +141,7 @@ body{
   appearance:none;-webkit-appearance:none;
   background:transparent;border:0;outline:none;cursor:pointer;
   color:var(--text-btn);font:inherit;font-size:var(--pauta-text-lg);font-weight:600;
-  min-height:44px;padding:0;max-width:52px;
+  min-height:28px;padding:0;max-width:52px;
 }
 .lang-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--pauta-radius-sm);}
 .lang-select option{color:var(--text-btn);background:var(--bg-palette);}
@@ -835,7 +835,8 @@ body{
 .pauta-range{accent-color:var(--accent)}
 
 /* ── Command palette ── */
-.command-palette{width:min(680px,88vw);display:flex;flex-direction:column}
+.pauta-modal:has(.command-palette){width:min(680px,92vw)!important;max-width:680px!important;padding:0!important}
+.command-palette{width:100%;display:flex;flex-direction:column}
 .command-palette-search{height:48px;display:flex;align-items:center;gap:10px;padding:0 var(--pauta-space-md);border-bottom:1px solid var(--border-subtle)}
 .command-palette-search>span{font-size:var(--pauta-text-2xl);color:var(--accent);font-weight:700}
 .command-palette-search input{flex:1;height:38px;border:0;outline:none;background:transparent;font:inherit;font-size:var(--pauta-text-2xl);color:var(--text-title)}
@@ -984,8 +985,8 @@ body{
 }
 .btn-action-sm.active{background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent)}
 .zoom-btn{
-  width:36px;height:36px;
-  border-radius:var(--pauta-radius-md);
+  width:20px;height:20px;
+  border-radius:var(--pauta-radius-sm);
   cursor:pointer;
   display:flex;
   align-items:center;
@@ -996,7 +997,7 @@ body{
   border:1px solid #aeb0b3;
   background:#e5e5e5;
   color:#5f6368;
-  font-size:var(--pauta-text-xl);
+  font-size:var(--pauta-text-md);
 }
 .zoom-btn.reset{
   border:1px solid #aeb0b3;
