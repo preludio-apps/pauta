@@ -671,7 +671,7 @@ function _renderStaveMeasure(rc, sm) {
     const lineTop = vfStave.getYForLine(0);
     const lineBot = vfStave.getYForLine(4);
     svgRect(svgEl2, {x: mx, y: lineTop - 2, w: mWidth, h: lineBot - lineTop + 4, rx: 4,
-      fill: 'rgba(0,122,255,0.18)', stroke: 'rgba(0,122,255,0.55)', strokeWidth: 2, cls: 'sel-overlay'});
+      fill: '#e5e5e5', stroke: '#aeb0b3', strokeWidth: 2, cls: 'sel-overlay'});
   }
 
   const measure = stave.measures[mi];
@@ -913,7 +913,7 @@ function _renderSelectionBody() {
   if (sl && APP.selectedMeasure >= 0) {
     svgRect(svgEl, {
       x: sl.x, y: sl.topLineY - 2, w: sl.w, h: sl.bottomY - sl.topLineY + 4, rx: 4,
-      fill: 'rgba(0,122,255,0.18)', stroke: 'rgba(0,122,255,0.55)', strokeWidth: 2, cls: 'sel-overlay'
+      fill: '#e5e5e5', stroke: '#aeb0b3', strokeWidth: 2, cls: 'sel-overlay'
     });
   }
 
@@ -929,13 +929,13 @@ function _renderSelectionBody() {
         const right = Math.max(...xs) + 10;
         svgRect(svgEl, {
           x:left, y:sl.topLineY - 8, w:Math.max(18, right-left), h:sl.bottomY-sl.topLineY+16,
-          rx:6, fill:'rgba(0,122,255,0.10)', stroke:'rgba(0,122,255,0.72)',
+          rx:6, fill:'#e5e5e5', stroke:'#aeb0b3',
           strokeWidth:1.2, cls:'sel-note'
         });
         rangeLayouts.forEach(nl => {
           svgCircle(svgEl, {
             cx:nl.x, cy:nl.y, r:4,
-            fill:'rgba(0,122,255,0.55)', stroke:'#007AFF', strokeWidth:1,
+            fill:'#e5e5e5', stroke:'#5f6368', strokeWidth:1,
             cls:'sel-note'
           });
         });
@@ -946,7 +946,7 @@ function _renderSelectionBody() {
       if (nl) {
         svgCircle(svgEl, {
           cx: nl.x, cy: nl.y, r: 6,
-          fill: 'rgba(0,122,255,0.45)', stroke: 'var(--pauta-primary)', strokeWidth: 1.2, cls: 'sel-note'
+          fill: '#e5e5e5', stroke: 'var(--pauta-primary)', strokeWidth: 1.2, cls: 'sel-note'
         });
       }
     }
@@ -1664,7 +1664,7 @@ function buildVFNotes(notes, clef, mi, si, dirs, isBW, isBR=false) {
       if (isNoteSelected(mi, si, ni)) {
         vfNote.setStyle({ fillStyle: 'var(--pauta-primary)', strokeStyle: 'var(--pauta-primary)' });
       } else if ((note.voice||1) === 2) {
-        vfNote.setStyle({ fillStyle: '#007AFF', strokeStyle: '#007AFF' });
+        vfNote.setStyle({ fillStyle: '#5f6368', strokeStyle: '#5f6368' });
       } else if (isBW && note.type === 'note') {
         const col = boomwhackerColor(note.pitch);
         vfNote.setStyle({ fillStyle: col, strokeStyle: '#000', lineWidth: 1.5 });

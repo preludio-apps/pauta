@@ -4,9 +4,9 @@
 
 :root {
   /* ── macOS document-editor palette ───────────────────────────── */
-  --pauta-primary: #007AFF;
-  --pauta-primary-light: #64A8FF;
-  --pauta-primary-dark: #005FCC;
+  --pauta-primary: #5f6368;
+  --pauta-primary-light: #777b80;
+  --pauta-primary-dark: #44484d;
 
   --pauta-success: #248A3D;
   --pauta-warning: #A15C00;
@@ -92,7 +92,7 @@
   position: absolute;
   top: var(--pauta-space-md);
   right: var(--pauta-space-md);
-  background: rgba(255,255,255,0.2);
+  background: #f2f2f2;
   padding: var(--pauta-space-xs) var(--pauta-space-md);
   border-radius: var(--pauta-radius-pill);
   font-size: var(--pauta-text-sm);
@@ -295,10 +295,10 @@
   border-color: transparent;
 }
 .pauta-btn.ghost:hover:not(:disabled) {
-  background: rgba(0,0,0,0.06);
+  background: #eeeeee;
 }
 .pauta-btn.ghost:active:not(:disabled) {
-  background: rgba(0,0,0,0.1);
+  background: #e8e8e8;
 }
 
 /* Size variants */
@@ -430,7 +430,7 @@
 .pauta-textarea:focus {
   outline: none;
   border-color: var(--pauta-primary);
-  box-shadow: 0 0 0 3px rgba(0,122,255,0.15);
+  box-shadow: 0 0 0 3px #d1d1d1;
 }
 .pauta-input::placeholder {
   color: var(--pauta-text-subtle);
@@ -658,13 +658,13 @@
   cursor: pointer;
   background: linear-gradient(135deg, var(--pauta-primary), var(--pauta-primary-light));
   color: #fff;
-  box-shadow: 0 4px 16px rgba(0,122,255,0.3);
+  box-shadow: 0 4px 16px #d1d1d1;
   transition: var(--pauta-transition-bounce);
   font-family: var(--pauta-font-sans);
 }
 .pauta-btn-start:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(0,122,255,0.4);
+  box-shadow: 0 6px 24px #d1d1d1;
 }
 .pauta-btn-start:active {
   transform: scale(0.97);
@@ -705,7 +705,7 @@
   font-size: var(--pauta-text-lg);
   min-width: 44px;
   min-height: 44px;
-  border: 1.5px solid rgba(0,122,255,0.2);
+  border: 1.5px solid #aeb0b3;
   border-radius: var(--pauta-radius-sm);
   background: var(--pauta-bg-card);
   color: var(--pauta-primary);
@@ -715,7 +715,7 @@
   -webkit-tap-highlight-color: transparent;
   transition: var(--pauta-transition);
 }
-.pauta-bar-choice-btn:active { background: rgba(0,122,255,0.08); transform: scale(0.97); }
+.pauta-bar-choice-btn:active { background: #e5e5e5; transform: scale(0.97); }
 .pauta-bar-choice-btn.selected { background: var(--pauta-primary); color: #fff; border-color: var(--pauta-primary); }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -757,8 +757,8 @@
 /* ═══════════════════════════════════════════════════════════════════
    Visual Utilities
    ═══════════════════════════════════════════════════════════════════ */
-.pauta-subtle-box  { background:rgba(0,122,255,0.04); border:1px solid rgba(0,122,255,0.12); border-radius:8px; padding:4px; text-align:center; }
-.pauta-subtle-card { background:rgba(0,122,255,0.03); border-radius:6px; padding:8px; }
+.pauta-subtle-box  { background:#e5e5e5; border:1px solid #aeb0b3; border-radius:8px; padding:4px; text-align:center; }
+.pauta-subtle-card { background:#e5e5e5; border-radius:6px; padding:8px; }
 .pauta-scroll-y    { flex-shrink:0; overflow-y:auto; }
 .pauta-inline-flex { display:inline-flex; align-items:center; gap:4px; }
 .pauta-block { display:block; }
@@ -777,7 +777,7 @@
 /* ═══════════════════════════════════════════════════════════════════
    Dialog / Modal Utility Classes — replaces inline styles
    ═══════════════════════════════════════════════════════════════════ */
-.pauta-dlg-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(0,122,255,0.08) }
+.pauta-dlg-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #aeb0b3 }
 .pauta-dlg-label { font-size:13px; color:var(--pauta-text) }
 .pauta-dlg-value { font-size:14px; font-weight:600; min-width:60px; text-align:center; color:var(--pauta-primary) }
 .pauta-dlg-section { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--pauta-text-muted); margin:12px 0 4px }
@@ -785,16 +785,16 @@
 .pauta-dlg-grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
 .pauta-dlg-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
 .pauta-dlg-input-group { display:flex; align-items:center; gap:8px }
-.pauta-dlg-input, .pauta-dlg-select { width:100%; padding:10px 13px; border:1px solid rgba(0,122,255,0.20); border-radius:var(--pauta-radius-sm); font-size:var(--pauta-text-lg); font-family:var(--pauta-font-sans); background:var(--pauta-bg-card); color:var(--pauta-text); -webkit-appearance:none; appearance:none }
-.pauta-dlg-select { background-image:url("data:image/svg+xml,%3Csvg width=12 height=8 viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23007AFF' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:32px }
-.pauta-dlg-btn-sm { width:32px; height:32px; font-size:18px; padding:0; display:flex; align-items:center; justify-content:center; border:1px solid rgba(0,122,255,0.20); border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-primary); cursor:pointer; -webkit-tap-highlight-color:transparent }
-.pauta-dlg-btn-sm:active { background:rgba(0,122,255,0.08) }
-.pauta-dlg-toggle { min-width:60px; height:32px; font-size:12px; display:flex; align-items:center; justify-content:center; border:1px solid rgba(0,122,255,0.20); border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-text); cursor:pointer; font-family:var(--pauta-font-sans); -webkit-tap-highlight-color:transparent }
-.pauta-dlg-toggle:active { background:rgba(0,122,255,0.08) }
+.pauta-dlg-input, .pauta-dlg-select { width:100%; padding:10px 13px; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); font-size:var(--pauta-text-lg); font-family:var(--pauta-font-sans); background:var(--pauta-bg-card); color:var(--pauta-text); -webkit-appearance:none; appearance:none }
+.pauta-dlg-select { background-image:url("data:image/svg+xml,%3Csvg width=12 height=8 viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%235F6368' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:32px }
+.pauta-dlg-btn-sm { width:32px; height:32px; font-size:18px; padding:0; display:flex; align-items:center; justify-content:center; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-primary); cursor:pointer; -webkit-tap-highlight-color:transparent }
+.pauta-dlg-btn-sm:active { background:#e5e5e5 }
+.pauta-dlg-toggle { min-width:60px; height:32px; font-size:12px; display:flex; align-items:center; justify-content:center; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-text); cursor:pointer; font-family:var(--pauta-font-sans); -webkit-tap-highlight-color:transparent }
+.pauta-dlg-toggle:active { background:#e5e5e5 }
 .pauta-dlg-toggle.on { background:var(--pauta-primary); color:#fff; border-color:var(--pauta-primary) }
-.pauta-dlg-card { border:1px solid rgba(0,122,255,0.15); border-radius:var(--pauta-radius-lg); padding:12px; background:var(--pauta-bg-card); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:border-color 0.12s, transform 0.12s }
+.pauta-dlg-card { border:1px solid #aeb0b3; border-radius:var(--pauta-radius-lg); padding:12px; background:var(--pauta-bg-card); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:border-color 0.12s, transform 0.12s }
 .pauta-dlg-card:active { border-color:var(--pauta-primary); transform:scale(0.97) }
-.pauta-dlg-card.selected { border-color:var(--pauta-primary); border-width:2px; background:rgba(0,122,255,0.04) }
+.pauta-dlg-card.selected { border-color:var(--pauta-primary); border-width:2px; background:#e5e5e5 }
 .pauta-dlg-feedback-correct { display:inline-block; background:#dcfce7; color:#16a34a; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600 }
 .pauta-dlg-feedback-wrong { display:inline-block; background:#fef2f2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600 }
 .pauta-dlg-feedback-hint { display:inline-block; background:#fffbeb; color:#b45309; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600 }
@@ -837,7 +837,7 @@
   line-height: 1.3;
   text-align: center;
   color: var(--pauta-text);
-  background: rgba(0,0,0,0.06);
+  background: #eeeeee;
   border-radius: var(--pauta-radius-sm);
   box-shadow: inset 0 0 0 1px rgba(0,0,0,0.10);
 }
