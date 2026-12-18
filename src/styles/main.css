@@ -323,9 +323,9 @@ body{
 .pal-btn.active-v2{background:var(--accent-bg);border-color:var(--accent-border);color:var(--pauta-primary-light)}
 .pal-sym{font-size:17px;line-height:1}
 .pal-music-glyph{font-family:'Bravura',serif;font-size:30px;font-weight:400;line-height:1;letter-spacing:0;white-space:nowrap}
-.duration-glyph{font-size:22px;transform:translateY(4px)}
+.duration-glyph{font-size:22px;transform:translateY(6px)}
 #palette [data-dur="32"] .duration-glyph,
-#palette [data-dur="64"] .duration-glyph{transform:translateY(7px)}
+#palette [data-dur="64"] .duration-glyph{transform:translateY(9px)}
 #palette [data-dur] .pal-kbd,#btn-dot .pal-kbd,#btn-triplet .pal-kbd{left:2px;right:auto}
 .tuplet-glyph{transform:translateY(3px)}
 .pal-accidental{font-size:30px}
