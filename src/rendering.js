@@ -402,7 +402,7 @@ function renderPartBrackets(container, activeParts, system, siOffset, ns, vfStav
           brace.setType(VF.StaveConnector.type.BRACE);
           brace.setContext(ctx).draw();
         }
-      } catch (e) { console.warn('[Pauta]', e.message); }
+      } catch (e) { if (DEBUG) console.warn('[Pauta]', e.message); }
     }
     flatIdx += nStaves;
   });
@@ -774,7 +774,7 @@ function _renderStaveMeasure(rc, sm) {
       const tups1 = buildTuplets(vfNotes1, v1Notes);
       const tups2 = buildTuplets(vfNotes2, v2Notes);
       [...tups1, ...tups2].forEach(t => vfSafe(() => t.setContext(ctx).draw(), 'tuplet'));
-    } catch(e) { console.warn('Render measure', mi, e.message); }
+    } catch(e) { if (DEBUG) console.warn('Render measure', mi, e.message); }
   }
 
   if (isSingleLine) _hideNonMiddleStaffLines(container, vfStave);
@@ -1623,7 +1623,7 @@ function buildVFNotes(notes, clef, mi, si, dirs, isBW, isBR=false) {
                 art.setPosition(VF.Modifier.Position.ABOVE);
               }
               vfNote.addArticulation(0, art);
-            } catch(e) { console.warn('VF.Articulation:', e.message); }
+            } catch(e) { if (DEBUG) console.warn('VF.Articulation:', e.message); }
           });
         }
 
@@ -1679,7 +1679,7 @@ function buildVFNotes(notes, clef, mi, si, dirs, isBW, isBR=false) {
       }
 
       arr.push(vfNote);
-    } catch(e) { console.warn('Note err:', note, e.message); }
+    } catch(e) { if (DEBUG) console.warn('Note err:', note, e.message); }
     return arr;
   }, []);
 }
@@ -1753,7 +1753,7 @@ function buildTuplets(vfNotes, notes) {
         location:  VF.Tuplet.LOCATION_TOP,
       });
       result.push(t);
-    } catch(e) { console.warn('Tuplet err:', e.message); }
+    } catch(e) { if (DEBUG) console.warn('Tuplet err:', e.message); }
   });
   return result;
 }
@@ -1981,7 +1981,7 @@ function renderLyricClickHandlers() {
     if (!content) return;
 
     let bbox;
-    try { bbox = el.getBBox(); } catch(e) { console.warn('[Pauta]', e.message); return; }
+    try { bbox = el.getBBox(); } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); return; }
     const cx = bbox.x + bbox.width / 2;
     const cy = bbox.y + bbox.height / 2;
 
@@ -3159,7 +3159,7 @@ function renderBWNoteheads() {
   const eligiblePaths = [];
   svgEl.querySelectorAll('path').forEach(path => {
     let bbox;
-    try { bbox = path.getBBox(); } catch(e) { console.warn('[Pauta]', e.message); return; }
+    try { bbox = path.getBBox(); } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); return; }
     if (bbox.width < 4 || bbox.height < 3) return;
     if (bbox.width / bbox.height > 3 || bbox.height / bbox.width > 3) return;
     eligiblePaths.push({

@@ -2454,7 +2454,7 @@ function bootApp() {
     LS.removeItem('pauta_ui_profile');
     LS.removeItem('pauta_kit');
     LS.removeItem('pauta_kit_level');
-  } catch(e) { console.warn('[Pauta]', e.message); }
+  } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); }
 
   // Restore palette layout and visibility.
   try {
@@ -2464,7 +2464,7 @@ function bootApp() {
     } else if (LS.getItem('pauta_palette_collapsed')) {
       setPaletteLayout('hidden');
     }
-  } catch(e) { console.warn('[Pauta]', e.message); }
+  } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); }
 
   // Teaching kits are no longer restored — the app always starts unlocked.
 

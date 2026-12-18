@@ -146,7 +146,7 @@ function _validateModeState() {
   for (const rule of MODE_RULES) {
     const result = rule();
     if (result && !result.ok) {
-      console.warn('[Pauta Mode]', result.msg);
+      if (DEBUG) console.warn('[Pauta Mode]', result.msg);
     }
   }
 }
@@ -298,7 +298,7 @@ function togglePalette() {
   const lbl = document.getElementById('palette-toggle-label');
   if (lbl) lbl.textContent = collapsed ? 'Show' : 'Palette';
   updatePaletteScroll();
-  try { LS.setItem('pauta_palette_collapsed', collapsed ? '1' : ''); } catch(e) { console.warn('[Pauta]', e.message); }
+  try { LS.setItem('pauta_palette_collapsed', collapsed ? '1' : ''); } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); }
 }
 
 function setPaletteLayout(layout) {
@@ -315,7 +315,7 @@ function setPaletteLayout(layout) {
   try {
     LS.setItem('pauta_palette_layout', layout);
     LS.setItem('pauta_palette_collapsed', layout === 'hidden' ? '1' : '');
-  } catch(e) { console.warn('[Pauta]', e.message); }
+  } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); }
 }
 
 function showPaletteMenu(btn) {

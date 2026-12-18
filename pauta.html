@@ -2933,7 +2933,7 @@ function _validateModeState() {
   for (const rule of MODE_RULES) {
     const result = rule();
     if (result && !result.ok) {
-      console.warn('[Pauta Mode]', result.msg);
+      if (DEBUG) console.warn('[Pauta Mode]', result.msg);
     }
   }
 }
@@ -3085,7 +3085,7 @@ function togglePalette() {
   const lbl = document.getElementById('palette-toggle-label');
   if (lbl) lbl.textContent = collapsed ? 'Show' : 'Palette';
   updatePaletteScroll();
-  try { LS.setItem('pauta_palette_collapsed', collapsed ? '1' : ''); } catch(e) { console.warn('[Pauta]', e.message); }
+  try { LS.setItem('pauta_palette_collapsed', collapsed ? '1' : ''); } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); }
 }
 
 function setPaletteLayout(layout) {
@@ -3102,7 +3102,7 @@ function setPaletteLayout(layout) {
   try {
     LS.setItem('pauta_palette_layout', layout);
     LS.setItem('pauta_palette_collapsed', layout === 'hidden' ? '1' : '');
-  } catch(e) { console.warn('[Pauta]', e.message); }
+  } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); }
 }
 
 function showPaletteMenu(btn) {
@@ -5338,7 +5338,7 @@ function _checkInvariants(score) {
     warnings.push(`APP.selectedStaff=${APP.selectedStaff} out of range [0,${totalStaves - 1}]`);
   }
 
-  for (const w of warnings) console.warn('[Pauta Invariant]', w);
+  if (DEBUG) for (const w of warnings) console.warn('[Pauta Invariant]', w);
 }
 
 /** Get a stave by global staff index from a score object (not APP). @param {Score} score @param {number} si @returns {Stave|null} */
@@ -5463,8 +5463,8 @@ function _auditAnnotationsAfterEdit(score, editType, editArg) {
     }
   }
 
-  if (repairs.length) console.warn('[Pauta Audit] Repaired:', repairs.join('; '));
-  if (warnings.length) console.warn('[Pauta Audit] Warnings:', warnings.join('; '));
+  if (DEBUG && repairs.length) console.warn('[Pauta Audit] Repaired:', repairs.join('; '));
+  if (DEBUG && warnings.length) console.warn('[Pauta Audit] Warnings:', warnings.join('; '));
 }
 
 /**
@@ -7224,7 +7224,7 @@ function renderPartBrackets(container, activeParts, system, siOffset, ns, vfStav
           brace.setType(VF.StaveConnector.type.BRACE);
           brace.setContext(ctx).draw();
         }
-      } catch (e) { console.warn('[Pauta]', e.message); }
+      } catch (e) { if (DEBUG) console.warn('[Pauta]', e.message); }
     }
     flatIdx += nStaves;
   });
@@ -7596,7 +7596,7 @@ function _renderStaveMeasure(rc, sm) {
       const tups1 = buildTuplets(vfNotes1, v1Notes);
       const tups2 = buildTuplets(vfNotes2, v2Notes);
       [...tups1, ...tups2].forEach(t => vfSafe(() => t.setContext(ctx).draw(), 'tuplet'));
-    } catch(e) { console.warn('Render measure', mi, e.message); }
+    } catch(e) { if (DEBUG) console.warn('Render measure', mi, e.message); }
   }
 
   if (isSingleLine) _hideNonMiddleStaffLines(container, vfStave);
@@ -8445,7 +8445,7 @@ function buildVFNotes(notes, clef, mi, si, dirs, isBW, isBR=false) {
                 art.setPosition(VF.Modifier.Position.ABOVE);
               }
               vfNote.addArticulation(0, art);
-            } catch(e) { console.warn('VF.Articulation:', e.message); }
+            } catch(e) { if (DEBUG) console.warn('VF.Articulation:', e.message); }
           });
         }
 
@@ -8501,7 +8501,7 @@ function buildVFNotes(notes, clef, mi, si, dirs, isBW, isBR=false) {
       }
 
       arr.push(vfNote);
-    } catch(e) { console.warn('Note err:', note, e.message); }
+    } catch(e) { if (DEBUG) console.warn('Note err:', note, e.message); }
     return arr;
   }, []);
 }
@@ -8575,7 +8575,7 @@ function buildTuplets(vfNotes, notes) {
         location:  VF.Tuplet.LOCATION_TOP,
       });
       result.push(t);
-    } catch(e) { console.warn('Tuplet err:', e.message); }
+    } catch(e) { if (DEBUG) console.warn('Tuplet err:', e.message); }
   });
   return result;
 }
@@ -8803,7 +8803,7 @@ function renderLyricClickHandlers() {
     if (!content) return;
 
     let bbox;
-    try { bbox = el.getBBox(); } catch(e) { console.warn('[Pauta]', e.message); return; }
+    try { bbox = el.getBBox(); } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); return; }
     const cx = bbox.x + bbox.width / 2;
     const cy = bbox.y + bbox.height / 2;
 
@@ -9981,7 +9981,7 @@ function renderBWNoteheads() {
   const eligiblePaths = [];
   svgEl.querySelectorAll('path').forEach(path => {
     let bbox;
-    try { bbox = path.getBBox(); } catch(e) { console.warn('[Pauta]', e.message); return; }
+    try { bbox = path.getBBox(); } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); return; }
     if (bbox.width < 4 || bbox.height < 3) return;
     if (bbox.width / bbox.height > 3 || bbox.height / bbox.width > 3) return;
     eligiblePaths.push({
@@ -15485,7 +15485,7 @@ function bootApp() {
     LS.removeItem('pauta_ui_profile');
     LS.removeItem('pauta_kit');
     LS.removeItem('pauta_kit_level');
-  } catch(e) { console.warn('[Pauta]', e.message); }
+  } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); }
 
   // Restore palette layout and visibility.
   try {
@@ -15495,7 +15495,7 @@ function bootApp() {
     } else if (LS.getItem('pauta_palette_collapsed')) {
       setPaletteLayout('hidden');
     }
-  } catch(e) { console.warn('[Pauta]', e.message); }
+  } catch(e) { if (DEBUG) console.warn('[Pauta]', e.message); }
 
   // Teaching kits are no longer restored — the app always starts unlocked.
 

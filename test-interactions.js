@@ -112,6 +112,12 @@ fakeSvg.remove();
 const mainCss = _rf(new URL('./src/styles/main.css', import.meta.url), 'utf8');
 assert(!/#palette-body\s*>\s*div:last-child/.test(mainCss), 'palette action row is not hidden by CSS');
 
+const unguardedWarnings = buildMods.flatMap(name => {
+  const source = _rf(new URL(`./src/${name}`, import.meta.url), 'utf8');
+  return source.split('\n').filter(line => line.includes('console.warn') && !line.includes('DEBUG'));
+});
+assertEq(unguardedWarnings.length, 0, 'all console warnings are DEBUG-guarded');
+
 // Overflowing palette controls stay discoverable via explicit scroll affordances.
 assert(document.getElementById('palette-scroll-left')?.dataset.action === 'scrollPaletteLeft', 'palette has left scroll control');
 assert(document.getElementById('palette-scroll-right')?.dataset.action === 'scrollPaletteRight', 'palette has right scroll control');

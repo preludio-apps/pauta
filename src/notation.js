@@ -749,7 +749,7 @@ function _checkInvariants(score) {
     warnings.push(`APP.selectedStaff=${APP.selectedStaff} out of range [0,${totalStaves - 1}]`);
   }
 
-  for (const w of warnings) console.warn('[Pauta Invariant]', w);
+  if (DEBUG) for (const w of warnings) console.warn('[Pauta Invariant]', w);
 }
 
 /** Get a stave by global staff index from a score object (not APP). @param {Score} score @param {number} si @returns {Stave|null} */
@@ -874,8 +874,8 @@ function _auditAnnotationsAfterEdit(score, editType, editArg) {
     }
   }
 
-  if (repairs.length) console.warn('[Pauta Audit] Repaired:', repairs.join('; '));
-  if (warnings.length) console.warn('[Pauta Audit] Warnings:', warnings.join('; '));
+  if (DEBUG && repairs.length) console.warn('[Pauta Audit] Repaired:', repairs.join('; '));
+  if (DEBUG && warnings.length) console.warn('[Pauta Audit] Warnings:', warnings.join('; '));
 }
 
 /**
