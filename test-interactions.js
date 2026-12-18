@@ -203,6 +203,10 @@ assertEq(unguardedDiagnostics.length, 0, 'all console diagnostics are DEBUG-guar
 const instrumentsCssSource = _rf(new URL('./src/instruments.js', import.meta.url), 'utf8');
 assert(instrumentsCssSource.includes("|| 'var(--pauta-text)'"), 'Boomwhacker fallback uses a design token');
 
+const renderingSource = _rf(new URL('./src/rendering.js', import.meta.url), 'utf8');
+assert(renderingSource.includes('class="modal-btn primary"'), 'render failure reload uses a standard primary button');
+assert(!renderingSource.includes('border-radius:8px'), 'render failure has no 8px anti-pattern radius');
+
 // Overflowing palette controls stay discoverable via explicit scroll affordances.
 assert(document.getElementById('palette-scroll-left')?.dataset.action === 'scrollPaletteLeft', 'palette has left scroll control');
 assert(document.getElementById('palette-scroll-right')?.dataset.action === 'scrollPaletteRight', 'palette has right scroll control');

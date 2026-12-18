@@ -436,7 +436,7 @@ function _showRenderFailure(err) {
        `<div style="padding:32px;text-align:center;color:var(--pauta-text-muted);max-width:360px;margin:0 auto">
          <p style="font-size:15px;font-weight:600;margin-bottom:8px">Could not draw the score</p>
          <p style="font-size:13px;color:rgba(74,85,104,0.75);margin-bottom:16px;line-height:1.5">${UI.escHtml(msg)}</p>
-         <button data-action="reload" style="padding:10px 20px;background:var(--pauta-primary);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px">Reload Pauta</button>
+         <button data-action="reload" class="modal-btn primary">Reload Pauta</button>
        </div>`;
   }
   UI.showToast('Score display error');
