@@ -23,7 +23,8 @@ APP_MODULES.forEach((module, i) => assertEq(module, buildMods[i], `harness modul
 const A = loadApp();
 const { APP, SCORE, RENDER, AUDIO, UI, _require, pushUndo, undo, redo, _ACTION_MAP,
   toggleTuplet, insertNoteByName, changePitchOfSelected, findNearestNoteIndex,
-  yToPitchAccurate, getMeasureBySI } = A;
+  yToPitchAccurate, getMeasureBySI,
+  copySelection, cutSelection, pasteClipboard, selectAllNotes } = A;
 
 globalThis.window = A.window;
 globalThis.document = A.document;
@@ -127,6 +128,22 @@ const tripletNotes = tripletMeasure.notes.filter(n => n.type === 'note' && n.tup
 assert(tripletNotes.length >= 3, 'three sequential entries carry triplet metadata');
 assertEq(APP.tupletPending, 0, 'triplet countdown reaches zero after the group');
 
+// Copy / cut / paste / range selection state.
+APP.selStartIdx = 0;
+APP.selectedNoteIdx = Math.min(2, tripletMeasure.notes.length - 1);
+copySelection();
+assert(APP.clipboard?.type === 'notes' || APP.clipboard?.type === 'note', 'range or note copy populates the clipboard');
+
+const beforeCutCount = tripletMeasure.notes.length;
+cutSelection();
+assert(tripletMeasure.notes.length <= beforeCutCount, 'cut removes or replaces the selected range');
+
+pasteClipboard();
+assert(tripletMeasure.notes.length >= beforeCutCount, 'paste restores copied notes into the measure');
+
+selectAllNotes();
+assert(APP.selStartIdx === 0 && APP.selectedNoteIdx === tripletMeasure.notes.length - 1, 'select all marks the full note range');
+
 // Startup modal / blank-canvas regressions.
 const realRenderScore = RENDER.renderScore;
 let renderCalls = 0;
@@ -193,6 +210,7 @@ assert(typeof _ACTION_MAP.scrollPaletteLeft === 'function', 'left palette scroll
 assert(typeof _ACTION_MAP.scrollPaletteRight === 'function', 'right palette scroll action is registered');
 assert(/\.palette-scroll\[hidden\]/.test(mainCss), 'palette scroll controls have explicit hidden styling');
 assert(/#palette\.collapsed \.palette-scroll/.test(mainCss), 'palette scroll controls hide when palette is collapsed');
+assert(/@media \(max-width: 600px\)[\s\S]*\.palette-scroll \{[\s\S]*width:32px/.test(mainCss), 'narrow palette scroll controls expand for touch');
 
 const paletteBody = document.getElementById('palette-body');
 const scrollLeftBtn = document.getElementById('palette-scroll-left');

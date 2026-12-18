@@ -131,7 +131,8 @@ const APP_EXPORT_NAMES = [
   'stemDir', 'calcStemDirections', '_percussionLinePos', 'noteLetter',
   '_getSubdivisionInfo', '_findNoteAtPlaybackTime', 'audioBufferToWav', '_ACTION_MAP',
   'toggleTuplet', 'insertNoteByName', 'changePitchOfSelected', 'findNearestNoteIndex',
-  'getEventXY', 'yToPitchAccurate', 'getMeasureBySI'
+  'getEventXY', 'yToPitchAccurate', 'getMeasureBySI',
+  'copySelection', 'cutSelection', 'pasteClipboard', 'selectAllNotes'
 ];
 
 /**
