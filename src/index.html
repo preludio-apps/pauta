@@ -109,7 +109,7 @@
   <span id="play-pos" title="Playback position">0:00</span>
   <button id="btn-metronome" class="btn-util" data-action="toggleMetronome" aria-label="Toggle metronome" title="Toggle metronome">Metronome</button>
   <button id="btn-countin" class="btn-util" data-action="toggleCountIn" aria-label="Toggle count-in" title="Count-in (1 measure before playback)">Count-in</button>
-  <select id="met-subdivision" data-action="setMetronomeSubdivision" title="Metronome subdivision" style="background:transparent;border:1px solid var(--border-subtle);border-radius:7px;color:var(--text-status);font-size:11px;padding:6px 4px;min-height:44px;cursor:pointer">
+  <select id="met-subdivision" data-action="setMetronomeSubdivision" title="Metronome subdivision" style="background:transparent;border:1px solid var(--border-subtle);border-radius:var(--pauta-radius-sm,6px);color:var(--text-status);font-size:11px;padding:6px 4px;min-height:44px;cursor:pointer">
     <option value="quarter">♩</option>
     <option value="eighth">♪</option>
     <option value="triplet">♩³</option>
@@ -335,7 +335,7 @@
   <div class="panel-page" id="panel-search">
     <div class="panel-title">Search Palette</div>
     <div style="margin:6px 0 8px">
-      <input id="search-input" type="text" placeholder="Search notation elements…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:7px;border:1px solid var(--border-subtle);color:var(--text-btn);font-size:13px;outline:none">
+      <input id="search-input" type="text" placeholder="Search notation elements…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:var(--pauta-radius-sm,6px);border:1px solid var(--border-subtle);color:var(--text-btn);font-size:13px;outline:none">
     </div>
     <div id="search-results" style="display:flex;flex-direction:column;gap:4px;max-height:400px;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
   </div>

@@ -221,6 +221,10 @@ assert(/@media \(max-width: 600px\)[\s\S]*\.palette-scroll \{[\s\S]*width:32px/.
 assert(/@media \(max-width: 600px\)[\s\S]*\.new-score-setup \{[\s\S]*grid-template-columns:0 minmax\(0,1fr\) 0/.test(mainCss), 'narrow New Score wizard uses a single instrument column');
 assert(/@media \(max-width: 600px\)[\s\S]*\.new-score-categories,[\s\S]*display:none/.test(mainCss), 'narrow New Score hides secondary category rail');
 
+const indexSource = _rf(new URL('./src/index.html', import.meta.url), 'utf8');
+assert(!indexSource.includes('border-radius:7px'), 'editor markup has no inline 7px radius');
+assert((indexSource.match(/border-radius:var\(--pauta-radius-sm,6px\)/g) || []).length >= 2, 'visible editor controls use the 6px radius token');
+
 const paletteBody = document.getElementById('palette-body');
 const scrollLeftBtn = document.getElementById('palette-scroll-left');
 const scrollRightBtn = document.getElementById('palette-scroll-right');
