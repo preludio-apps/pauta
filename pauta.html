@@ -133,6 +133,7 @@
 <div id="palette">
   <button id="palette-toggle" data-action="togglePalette" title="Hide or show note-input palette" aria-label="Hide or show note-input palette"><span class="toggle-arrow">▼</span><span id="palette-toggle-label">Palette</span></button>
   <button id="palette-gear" data-action="showPaletteMenu" title="Palette layout" aria-label="Palette layout">•••</button>
+  <button id="palette-scroll-left" class="palette-scroll" data-action="scrollPaletteLeft" title="More palette controls to the left" aria-label="Scroll palette left" hidden>‹</button>
   <div id="palette-body">
   <!-- Row 1: Noteheads, accidentals, specials -->
   <div class="palette-row">
@@ -267,6 +268,7 @@
     </span>
   </div>
 </div><!-- end #palette-body -->
+  <button id="palette-scroll-right" class="palette-scroll" data-action="scrollPaletteRight" title="More palette controls to the right" aria-label="Scroll palette right" hidden>›</button>
 </div><!-- end #palette -->
 
 <!-- Status Bar -->
@@ -875,6 +877,19 @@ body{
   background:transparent;color:var(--text-status);font-size:14px;letter-spacing:1px;cursor:pointer;
 }
 #palette-gear:hover{background:#e5e5e5;color:var(--accent)}
+.palette-scroll{
+  width:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  border:0;background:var(--bg-palette);color:var(--text-status);
+  font-size:19px;line-height:1;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background 150ms ease,color 150ms ease;
+}
+.palette-scroll[hidden]{display:none}
+.palette-scroll:hover{background:#e5e5e5;color:var(--accent)}
+.palette-scroll:active{opacity:0.6}
+#palette-scroll-left{border-right:1px solid var(--border-subtle)}
+#palette-scroll-right{border-left:1px solid var(--border-subtle)}
+#palette.collapsed .palette-scroll{display:none}
 #palette.collapsed #palette-toggle .toggle-arrow{transform:rotate(90deg);}
 #palette-body{padding:6px;display:flex;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;align-items:center;flex:1;}
 #palette.collapsed{height:30px;border-bottom:1px solid var(--border-subtle)}
@@ -3043,6 +3058,25 @@ const SCORE_MEASURE_REF_RULES = [
 const SCORE_STAFF_REF_KEYS = ['slurs', 'hairpins'];
 
 // ── UI Difficulty Profiles ────────────────────────────────────────
+function updatePaletteScroll() {
+  const body = document.getElementById('palette-body');
+  if (!body) return;
+  const max = Math.max(0, body.scrollWidth - body.clientWidth);
+  const left = document.getElementById('palette-scroll-left');
+  const right = document.getElementById('palette-scroll-right');
+  if (left) left.hidden = max <= 1 || body.scrollLeft <= 2;
+  if (right) right.hidden = max <= 1 || body.scrollLeft >= max - 2;
+}
+
+function scrollPalette(direction) {
+  const body = document.getElementById('palette-body');
+  if (!body) return;
+  const max = Math.max(0, body.scrollWidth - body.clientWidth);
+  const step = Math.max(220, Math.round(body.clientWidth * 0.8));
+  body.scrollLeft = Math.max(0, Math.min(max, body.scrollLeft + direction * step));
+  updatePaletteScroll();
+}
+
 function togglePalette() {
   const pal = document.getElementById('palette');
   if (!pal) return;
@@ -3050,6 +3084,7 @@ function togglePalette() {
   const collapsed = pal.classList.contains('collapsed');
   const lbl = document.getElementById('palette-toggle-label');
   if (lbl) lbl.textContent = collapsed ? 'Show' : 'Palette';
+  updatePaletteScroll();
   try { LS.setItem('pauta_palette_collapsed', collapsed ? '1' : ''); } catch(e) { console.warn('[Pauta]', e.message); }
 }
 
@@ -3063,6 +3098,7 @@ function setPaletteLayout(layout) {
   else pal.classList.remove('collapsed');
   const lbl = document.getElementById('palette-toggle-label');
   if (lbl) lbl.textContent = layout === 'hidden' ? 'Show' : 'Palette';
+  updatePaletteScroll();
   try {
     LS.setItem('pauta_palette_layout', layout);
     LS.setItem('pauta_palette_collapsed', layout === 'hidden' ? '1' : '');
@@ -12999,6 +13035,7 @@ function clearPlayCursor() {
  * UI helpers: modals, toasts, status bar, palette, export dialogs.
  * Provides: showToast, makeModal, closeModal, safeName, dlBlob,
  * escHtml, loadScript, updateStatusBar, togglePalette,
+ * updatePaletteScroll, scrollPalette,
  * renderRehearsalMarks, renderStaffTexts,
  * renderLyrics, _autosaveNow.
  */
@@ -13068,8 +13105,10 @@ function initListeners() {
   let _resizeT = null;
   window.addEventListener('resize', () => {
     clearTimeout(_resizeT);
+    updatePaletteScroll();
     _resizeT = setTimeout(renderScore, 220);
   });
+  document.getElementById('palette-body')?.addEventListener('scroll', updatePaletteScroll, { passive: true });
 
   // ── Action delegation (click/input/change) ────────────────────────
   document.addEventListener('click', (e) => {
@@ -15472,6 +15511,7 @@ function bootApp() {
 
   // Wire up all static DOM listeners (keyboard, resize, action delegation)
   initListeners();
+  updatePaletteScroll();
   updateModeBanner();
 
   // Offer to restore any autosaved score; opens New Score dialog if none found
@@ -15752,6 +15792,8 @@ _registerAction('toggleLyricStyle', (e) => toggleLyricStyle(e.target.closest('[d
 _registerAction('toggleMetronome', () => AUDIO.toggleMetronome());
 _registerAction('togglePalette', () => togglePalette());
 _registerAction('showPaletteMenu', (e) => showPaletteMenu(e.target));
+_registerAction('scrollPaletteLeft', () => scrollPalette(-1));
+_registerAction('scrollPaletteRight', () => scrollPalette(1));
 _registerAction('setMetronomeSubdivision', (e) => AUDIO.setMetronomeSubdivision(e.target.value));
 _registerAction('toggleNoteLabels', () => toggleNoteLabels());
 _registerAction('toggleHighContrast', () => toggleHighContrast());
@@ -15890,7 +15932,7 @@ function instrGridBtn(name, count = 0, {action = 'selectNDInstr'} = {}) {
 
 // ── Assign UI functions to UI namespace ─────────
  [showToast, makeModal, closeModal, safeName, dlBlob, escHtml, loadScript,
- updateStatusBar, togglePalette, updateModeBanner,
+ updateStatusBar, togglePalette, updatePaletteScroll, scrollPalette, updateModeBanner,
  renderRehearsalMarks, renderStaffTexts,
  renderLyrics, _autosaveNow
 ].forEach(fn => { UI[fn.name] = fn; });

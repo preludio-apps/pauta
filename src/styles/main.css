@@ -238,6 +238,19 @@ body{
   background:transparent;color:var(--text-status);font-size:14px;letter-spacing:1px;cursor:pointer;
 }
 #palette-gear:hover{background:#e5e5e5;color:var(--accent)}
+.palette-scroll{
+  width:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  border:0;background:var(--bg-palette);color:var(--text-status);
+  font-size:19px;line-height:1;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background 150ms ease,color 150ms ease;
+}
+.palette-scroll[hidden]{display:none}
+.palette-scroll:hover{background:#e5e5e5;color:var(--accent)}
+.palette-scroll:active{opacity:0.6}
+#palette-scroll-left{border-right:1px solid var(--border-subtle)}
+#palette-scroll-right{border-left:1px solid var(--border-subtle)}
+#palette.collapsed .palette-scroll{display:none}
 #palette.collapsed #palette-toggle .toggle-arrow{transform:rotate(90deg);}
 #palette-body{padding:6px;display:flex;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;align-items:center;flex:1;}
 #palette.collapsed{height:30px;border-bottom:1px solid var(--border-subtle)}

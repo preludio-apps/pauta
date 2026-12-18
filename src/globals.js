@@ -271,6 +271,25 @@ const SCORE_MEASURE_REF_RULES = [
 const SCORE_STAFF_REF_KEYS = ['slurs', 'hairpins'];
 
 // ── UI Difficulty Profiles ────────────────────────────────────────
+function updatePaletteScroll() {
+  const body = document.getElementById('palette-body');
+  if (!body) return;
+  const max = Math.max(0, body.scrollWidth - body.clientWidth);
+  const left = document.getElementById('palette-scroll-left');
+  const right = document.getElementById('palette-scroll-right');
+  if (left) left.hidden = max <= 1 || body.scrollLeft <= 2;
+  if (right) right.hidden = max <= 1 || body.scrollLeft >= max - 2;
+}
+
+function scrollPalette(direction) {
+  const body = document.getElementById('palette-body');
+  if (!body) return;
+  const max = Math.max(0, body.scrollWidth - body.clientWidth);
+  const step = Math.max(220, Math.round(body.clientWidth * 0.8));
+  body.scrollLeft = Math.max(0, Math.min(max, body.scrollLeft + direction * step));
+  updatePaletteScroll();
+}
+
 function togglePalette() {
   const pal = document.getElementById('palette');
   if (!pal) return;
@@ -278,6 +297,7 @@ function togglePalette() {
   const collapsed = pal.classList.contains('collapsed');
   const lbl = document.getElementById('palette-toggle-label');
   if (lbl) lbl.textContent = collapsed ? 'Show' : 'Palette';
+  updatePaletteScroll();
   try { LS.setItem('pauta_palette_collapsed', collapsed ? '1' : ''); } catch(e) { console.warn('[Pauta]', e.message); }
 }
 
@@ -291,6 +311,7 @@ function setPaletteLayout(layout) {
   else pal.classList.remove('collapsed');
   const lbl = document.getElementById('palette-toggle-label');
   if (lbl) lbl.textContent = layout === 'hidden' ? 'Show' : 'Palette';
+  updatePaletteScroll();
   try {
     LS.setItem('pauta_palette_layout', layout);
     LS.setItem('pauta_palette_collapsed', layout === 'hidden' ? '1' : '');

@@ -4,6 +4,7 @@
  * UI helpers: modals, toasts, status bar, palette, export dialogs.
  * Provides: showToast, makeModal, closeModal, safeName, dlBlob,
  * escHtml, loadScript, updateStatusBar, togglePalette,
+ * updatePaletteScroll, scrollPalette,
  * renderRehearsalMarks, renderStaffTexts,
  * renderLyrics, _autosaveNow.
  */
@@ -73,8 +74,10 @@ function initListeners() {
   let _resizeT = null;
   window.addEventListener('resize', () => {
     clearTimeout(_resizeT);
+    updatePaletteScroll();
     _resizeT = setTimeout(renderScore, 220);
   });
+  document.getElementById('palette-body')?.addEventListener('scroll', updatePaletteScroll, { passive: true });
 
   // ── Action delegation (click/input/change) ────────────────────────
   document.addEventListener('click', (e) => {
@@ -2477,6 +2480,7 @@ function bootApp() {
 
   // Wire up all static DOM listeners (keyboard, resize, action delegation)
   initListeners();
+  updatePaletteScroll();
   updateModeBanner();
 
   // Offer to restore any autosaved score; opens New Score dialog if none found
@@ -2757,6 +2761,8 @@ _registerAction('toggleLyricStyle', (e) => toggleLyricStyle(e.target.closest('[d
 _registerAction('toggleMetronome', () => AUDIO.toggleMetronome());
 _registerAction('togglePalette', () => togglePalette());
 _registerAction('showPaletteMenu', (e) => showPaletteMenu(e.target));
+_registerAction('scrollPaletteLeft', () => scrollPalette(-1));
+_registerAction('scrollPaletteRight', () => scrollPalette(1));
 _registerAction('setMetronomeSubdivision', (e) => AUDIO.setMetronomeSubdivision(e.target.value));
 _registerAction('toggleNoteLabels', () => toggleNoteLabels());
 _registerAction('toggleHighContrast', () => toggleHighContrast());
@@ -2895,7 +2901,7 @@ function instrGridBtn(name, count = 0, {action = 'selectNDInstr'} = {}) {
 
 // ── Assign UI functions to UI namespace ─────────
  [showToast, makeModal, closeModal, safeName, dlBlob, escHtml, loadScript,
- updateStatusBar, togglePalette, updateModeBanner,
+ updateStatusBar, togglePalette, updatePaletteScroll, scrollPalette, updateModeBanner,
  renderRehearsalMarks, renderStaffTexts,
  renderLyrics, _autosaveNow
 ].forEach(fn => { UI[fn.name] = fn; });

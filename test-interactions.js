@@ -112,6 +112,32 @@ fakeSvg.remove();
 const mainCss = _rf(new URL('./src/styles/main.css', import.meta.url), 'utf8');
 assert(!/#palette-body\s*>\s*div:last-child/.test(mainCss), 'palette action row is not hidden by CSS');
 
+// Overflowing palette controls stay discoverable via explicit scroll affordances.
+assert(document.getElementById('palette-scroll-left')?.dataset.action === 'scrollPaletteLeft', 'palette has left scroll control');
+assert(document.getElementById('palette-scroll-right')?.dataset.action === 'scrollPaletteRight', 'palette has right scroll control');
+assert(typeof _ACTION_MAP.scrollPaletteLeft === 'function', 'left palette scroll action is registered');
+assert(typeof _ACTION_MAP.scrollPaletteRight === 'function', 'right palette scroll action is registered');
+assert(/\.palette-scroll\[hidden\]/.test(mainCss), 'palette scroll controls have explicit hidden styling');
+assert(/#palette\.collapsed \.palette-scroll/.test(mainCss), 'palette scroll controls hide when palette is collapsed');
+
+const paletteBody = document.getElementById('palette-body');
+const scrollLeftBtn = document.getElementById('palette-scroll-left');
+const scrollRightBtn = document.getElementById('palette-scroll-right');
+Object.defineProperty(paletteBody, 'clientWidth', { configurable: true, value: 400 });
+Object.defineProperty(paletteBody, 'scrollWidth', { configurable: true, value: 1000 });
+paletteBody.scrollLeft = 0;
+UI.updatePaletteScroll();
+assert(scrollLeftBtn.hidden && !scrollRightBtn.hidden, 'palette shows only the forward scroll control at the start');
+paletteBody.scrollLeft = 600;
+UI.updatePaletteScroll();
+assert(!scrollLeftBtn.hidden && scrollRightBtn.hidden, 'palette shows only the back scroll control at the end');
+scrollLeftBtn.hidden = false;
+scrollRightBtn.hidden = false;
+paletteBody.scrollLeft = 0;
+_ACTION_MAP.scrollPaletteRight();
+assertEq(paletteBody.scrollLeft, 320, 'right scroll action advances one viewport');
+assert(!scrollLeftBtn.hidden && !scrollRightBtn.hidden, 'palette shows both scroll controls in the middle');
+
 RENDER.renderScore = realRenderScore;
 
 console.log(`${pass} passed, ${fail} failed`);
