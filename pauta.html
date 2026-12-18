@@ -725,19 +725,19 @@
   --text-btn:          #3a3a3c;
   --text-status:       #6e6e73;
   --text-status-b:     #1d1d1f;
-  --text-mode:         #5f6368;
+  --text-mode:         #a34249;
   --text-panel:        #5f5f64;
   --text-modal:        #1d1d1f;
-  --accent:            #5f6368;
-  --accent-bg:         #e5e5e5;
-  --accent-border:     #aeb0b3;
+  --accent:            #b84f57;
+  --accent-bg:         #f5e5e6;
+  --accent-border:     #d4a0a3;
   --pal-btn-bg:        #ffffff;
   --pal-btn-border:    #d6d6da;
   --pal-label:         #6e6e73;
   --score-shadow:      0 1px 4px rgba(0,0,0,0.10);
   --danger:            #d70015;
-  --v1-col:            #5f6368;
-  --v2-col:            #777b80;
+  --v1-col:            #1d1d1f;
+  --v2-col:            #c66a70;
 }
 
 /* ── Apply theme vars ── */
@@ -904,13 +904,13 @@ body{
   flex-shrink:0;
 }
 .btn-circle:active{transform:scale(0.90);opacity:0.85}
-#btn-play{background:#5f6368;color:#fff;box-shadow:0 2px 8px #d1d1d1}
+#btn-play{background:var(--accent);color:#fff;box-shadow:0 2px 8px #e1b4b7}
 #btn-stop{background:#6e6e73;color:#fff;font-size:12px}
-#btn-rewind{background:#e5e5e5;color:#5f6368;font-size:12px}
+#btn-rewind{background:var(--accent-bg);color:var(--accent);font-size:12px}
 .tempo-wrap{display:flex;align-items:center;gap:8px;flex:1;max-width:180px}
 #tempo-label{color:var(--text-status);font-size:11px;white-space:nowrap;font-weight:500}
 #tempo-slider{flex:1;-webkit-appearance:none;height:6px;background:#e5e5e5;border-radius:3px;outline:none}
-#tempo-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#5f6368;cursor:pointer;box-shadow:0 1px 4px #d1d1d1}
+#tempo-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 4px #e1b4b7}
 #tempo-val{color:var(--text-panel);font-size:13px;min-width:36px;text-align:right;font-weight:600}
 #play-pos{color:var(--text-status);font-size:12px;font-variant-numeric:tabular-nums;min-width:42px;text-align:center;margin-left:28px;font-weight:500}
 
@@ -971,12 +971,12 @@ body{
   padding:2px;
 }
 .pal-btn:active{opacity:0.6;transform:scale(0.95)}
-.pal-btn.active{background:#e5e5e5;border-color:#aeb0b3;color:#5f6368;font-weight:600;box-shadow:0 0 0 1px #d1d1d1}
+.pal-btn.active{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent-border)}
 #btn-flat.active{background:var(--accent-bg)!important;border-color:var(--accent-border)!important;color:var(--accent)!important}
 #btn-nat.active{background:var(--accent-bg)!important;border-color:var(--accent-border)!important;color:var(--accent)!important}
 .note-key{background:#e5e5e5!important;border-color:rgba(255,255,255,0.12)!important;flex:1.2!important}
 .note-key .pal-sym{font-size:20px!important;font-weight:700!important;letter-spacing:0.5px}
-.note-key:active{background:#e5e5e5!important}
+.note-key:active{background:var(--accent-bg)!important}
 /* Keyboard shortcut hint badges. Always visible rather than hover-revealed:
    touch surfaces have no hover, and this palette is the primary input on iPad.
    Sized to sit in the button corner without crowding the 48px tap target. */
@@ -1017,12 +1017,12 @@ body{
   text-align:center;
   border-radius:var(--pauta-radius-sm, 6px);
   background:#ffffff;
-  color:var(--pauta-primary, #5f6368);
+  color:var(--pauta-primary, #b84f57);
   box-shadow:inset 0 0 0 1px #d1d1d1;
   pointer-events:none;
 }
-.pal-btn.active-accent{background:#e5e5e5;border-color:#aeb0b3;color:var(--danger)}
-.pal-btn.active-v2{background:#e5e5e5;border-color:#aeb0b3;color:#5f6368}
+.pal-btn.active-accent{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
+.pal-btn.active-v2{background:var(--accent-bg);border-color:var(--accent-border);color:var(--pauta-primary-light)}
 .pal-sym{font-size:17px;line-height:1}
 .pal-lbl{display:none}
 .pal-kbd{
@@ -1174,9 +1174,9 @@ body{
 }
 .panel-btn:active{opacity:0.6}
 .panel-btn.active{
-  background:#e5e5e5;
-  border-color:#aeb0b3;
-  color:#5f6368;
+  background:var(--accent-bg);
+  border-color:var(--accent-border);
+  color:var(--accent);
 }
 .panel-sym{font-size:16px;line-height:1.2}
 .panel-lbl{font-size:9px;opacity:0.7}
@@ -1191,7 +1191,7 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 .panel-btn-wide:active{opacity:0.6}
-.panel-btn-wide.active{background:#e5e5e5;border-color:#aeb0b3;color:#5f6368}
+.panel-btn-wide.active{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
 .panel-btn-wide.danger-btn{
   color:var(--danger);
   border-color:#e1b4b4;
@@ -1290,7 +1290,7 @@ body{
   width:100%;height:30px;border:1px solid var(--border-input);border-radius:5px;
   padding:0 9px;background:#fff;color:var(--text-title);font:inherit;font-size:12px;
 }
-.new-score-search:focus{outline:2px solid #aeb0b3;border-color:var(--accent)}
+.new-score-search:focus{outline:2px solid var(--accent-border);border-color:var(--accent)}
 .new-score-instrument-results,
 .new-score-selected-list{overflow-y:auto;min-height:0}
 .new-score-instrument-results{flex:1;padding:4px 8px}
@@ -1372,9 +1372,9 @@ body{
 }
 .picker-btn:active{opacity:0.6}
 .picker-btn.selected{
-  background:#e5e5e5;
-  border-color:#aeb0b3;
-  color:#5f6368;
+  background:var(--accent-bg);
+  border-color:var(--accent-border);
+  color:var(--accent);
   font-weight:700;
 }
 .picker-section-label{
@@ -1616,7 +1616,7 @@ body{
   background:#e5e5e5;
   border:1px solid #aeb0b3;
   border-radius:8px;
-  color:#5f6368;
+  color:var(--text-btn);
   font-size:10px;
   padding:6px 10px;
   cursor:pointer;
@@ -1627,13 +1627,14 @@ body{
   min-height:32px;
 }
 .btn-util.active{
-  background:#e5e5e5;
-  border-color:#aeb0b3;
+  background:var(--accent-bg);
+  border-color:var(--accent-border);
+  color:var(--accent);
 }
 .btn-danger{
-  background:#e5e5e5;
-  border:1px solid #aeb0b3;
-  color:#5f6368;
+  background:#f5e5e6;
+  border:1px solid #d4a0a3;
+  color:#a34249;
 }
 .btn-action-sm{
   background:var(--btn-bg);
@@ -1708,7 +1709,7 @@ body{
 }
 .flex-row{display:flex;align-items:center;gap:6px}
 .flex-col{display:flex;flex-direction:column;align-items:center}
-.oct-display{color:#5f6368;font-size:11px;letter-spacing:0.3px}
+.oct-display{color:var(--accent);font-size:11px;letter-spacing:0.3px}
 .note-labels-btn{
   display:inline-block;
   background:var(--btn-bg);
@@ -1729,8 +1730,8 @@ body{
   margin-right:5px;vertical-align:middle;
 }
 .note-labels-btn.active{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
-.note-labels-dot.active{background:#5f6368}
-.nd-sel{background:#e5e5e5!important;border-color:#aeb0b3!important;color:#5f6368!important;font-weight:600!important}
+.note-labels-dot.active{background:var(--accent)}
+.nd-sel{background:var(--accent-bg)!important;border-color:var(--accent-border)!important;color:var(--accent)!important;font-weight:600!important}
 
 /* ── Toast ── */
 #toast{
@@ -1769,7 +1770,7 @@ body{
 .loading-spinner{
   width:36px;height:36px;
   border:3px solid #aeb0b3;
-  border-top-color:#5f6368;
+  border-top-color:var(--accent);
   border-radius:50%;
   animation:spin 0.9s linear infinite;
 }
@@ -1956,7 +1957,7 @@ body.high-contrast .topbar, body.high-contrast .sidebar, body.high-contrast .tra
   z-index: 999;
   max-height: 50%;
   overflow-y: auto;
-  border-bottom: 2px solid #5f6368;
+  border-bottom: 2px solid var(--accent);
   white-space: pre;
   pointer-events: auto;
 }
@@ -1974,9 +1975,9 @@ body.high-contrast .topbar, body.high-contrast .sidebar, body.high-contrast .tra
 
 :root {
   /* ── macOS document-editor palette ───────────────────────────── */
-  --pauta-primary: #5f6368;
-  --pauta-primary-light: #777b80;
-  --pauta-primary-dark: #44484d;
+  --pauta-primary: #b84f57;
+  --pauta-primary-light: #cf7379;
+  --pauta-primary-dark: #92383e;
 
   --pauta-success: #248A3D;
   --pauta-warning: #A15C00;
@@ -2400,7 +2401,7 @@ body.high-contrast .topbar, body.high-contrast .sidebar, body.high-contrast .tra
 .pauta-textarea:focus {
   outline: none;
   border-color: var(--pauta-primary);
-  box-shadow: 0 0 0 3px #d1d1d1;
+  box-shadow: 0 0 0 2px var(--pauta-primary-light);
 }
 .pauta-input::placeholder {
   color: var(--pauta-text-subtle);
@@ -2756,7 +2757,7 @@ body.high-contrast .topbar, body.high-contrast .sidebar, body.high-contrast .tra
 .pauta-dlg-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
 .pauta-dlg-input-group { display:flex; align-items:center; gap:8px }
 .pauta-dlg-input, .pauta-dlg-select { width:100%; padding:10px 13px; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); font-size:var(--pauta-text-lg); font-family:var(--pauta-font-sans); background:var(--pauta-bg-card); color:var(--pauta-text); -webkit-appearance:none; appearance:none }
-.pauta-dlg-select { background-image:url("data:image/svg+xml,%3Csvg width=12 height=8 viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%235F6368' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:32px }
+.pauta-dlg-select { background-image:url("data:image/svg+xml,%3Csvg width=12 height=8 viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23B84F57' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:32px }
 .pauta-dlg-btn-sm { width:32px; height:32px; font-size:18px; padding:0; display:flex; align-items:center; justify-content:center; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-primary); cursor:pointer; -webkit-tap-highlight-color:transparent }
 .pauta-dlg-btn-sm:active { background:#e5e5e5 }
 .pauta-dlg-toggle { min-width:60px; height:32px; font-size:12px; display:flex; align-items:center; justify-content:center; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-text); cursor:pointer; font-family:var(--pauta-font-sans); -webkit-tap-highlight-color:transparent }
@@ -2764,7 +2765,7 @@ body.high-contrast .topbar, body.high-contrast .sidebar, body.high-contrast .tra
 .pauta-dlg-toggle.on { background:var(--pauta-primary); color:#fff; border-color:var(--pauta-primary) }
 .pauta-dlg-card { border:1px solid #aeb0b3; border-radius:var(--pauta-radius-lg); padding:12px; background:var(--pauta-bg-card); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:border-color 0.12s, transform 0.12s }
 .pauta-dlg-card:active { border-color:var(--pauta-primary); transform:scale(0.97) }
-.pauta-dlg-card.selected { border-color:var(--pauta-primary); border-width:2px; background:#e5e5e5 }
+.pauta-dlg-card.selected { border-color:var(--pauta-primary); border-width:2px; background:#f5e5e6 }
 .pauta-dlg-feedback-correct { display:inline-block; background:#dcfce7; color:#16a34a; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600 }
 .pauta-dlg-feedback-wrong { display:inline-block; background:#fef2f2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600 }
 .pauta-dlg-feedback-hint { display:inline-block; background:#fffbeb; color:#b45309; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600 }
@@ -6856,7 +6857,7 @@ function noteNaturalWidth(dur, dots) {
 // Natural width of a measure's note content (excluding leading clef/key/time extras)
 function measureContentWidth(notes) {
   const noteScale = APP.continuousView ? 1 : 0.7;
-  if (isWholeRestPlaceholder(notes)) return Math.round(92 * noteScale);
+  if (isWholeRestPlaceholder(notes)) return Math.round(128 * noteScale);
   return notes.reduce((s, n) => s + noteNaturalWidth(n.duration, n.dots), 0)
        + Math.round(34 * noteScale);
 }
@@ -7510,7 +7511,7 @@ function _renderStaveMeasure(rc, sm) {
     const lineTop = vfStave.getYForLine(0);
     const lineBot = vfStave.getYForLine(4);
     svgRect(svgEl2, {x: mx, y: lineTop - 2, w: mWidth, h: lineBot - lineTop + 4, rx: 4,
-      fill: 'none', stroke: '#85898e', strokeWidth: 2, cls: 'sel-overlay'});
+      fill: 'none', stroke: 'var(--pauta-primary)', strokeWidth: 2, cls: 'sel-overlay'});
   }
 
   const measure = stave.measures[mi];
@@ -7752,7 +7753,7 @@ function _renderSelectionBody() {
   if (sl && APP.selectedMeasure >= 0) {
     svgRect(svgEl, {
       x: sl.x, y: sl.topLineY - 2, w: sl.w, h: sl.bottomY - sl.topLineY + 4, rx: 4,
-      fill: 'none', stroke: '#85898e', strokeWidth: 2, cls: 'sel-overlay'
+      fill: 'none', stroke: 'var(--pauta-primary)', strokeWidth: 2, cls: 'sel-overlay'
     });
   }
 
@@ -7768,13 +7769,13 @@ function _renderSelectionBody() {
         const right = Math.max(...xs) + 10;
         svgRect(svgEl, {
           x:left, y:sl.topLineY - 8, w:Math.max(18, right-left), h:sl.bottomY-sl.topLineY+16,
-          rx:6, fill:'none', stroke:'#5f6368',
+          rx:6, fill:'none', stroke:'var(--pauta-primary)',
           strokeWidth:1.5, cls:'sel-note'
         });
         rangeLayouts.forEach(nl => {
           svgCircle(svgEl, {
             cx:nl.x, cy:nl.y, r:4,
-            fill:'none', stroke:'#5f6368', strokeWidth:1.5,
+            fill:'none', stroke:'var(--pauta-primary)', strokeWidth:1.5,
             cls:'sel-note'
           });
         });
@@ -8503,7 +8504,7 @@ function buildVFNotes(notes, clef, mi, si, dirs, isBW, isBR=false) {
       if (isNoteSelected(mi, si, ni)) {
         vfNote.setStyle({ fillStyle: 'var(--pauta-primary)', strokeStyle: 'var(--pauta-primary)' });
       } else if ((note.voice||1) === 2) {
-        vfNote.setStyle({ fillStyle: '#5f6368', strokeStyle: '#5f6368' });
+        vfNote.setStyle({ fillStyle: '#cf7379', strokeStyle: '#cf7379' });
       } else if (isBW && note.type === 'note') {
         const col = boomwhackerColor(note.pitch);
         vfNote.setStyle({ fillStyle: col, strokeStyle: '#000', lineWidth: 1.5 });
@@ -10346,7 +10347,7 @@ function _showStrokeDot(x, y) {
     dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
     dot.setAttribute('id','stroke-dot');
     dot.setAttribute('r','5');
-    dot.setAttribute('fill','#e5e5e5');
+    dot.setAttribute('fill','#b84f57');
     dot.setAttribute('pointer-events','none');
     svgEl.appendChild(dot);
   }
@@ -13265,7 +13266,7 @@ function openInlineLyricEditor(mi, si, ni) {
     const b=document.createElement('button');
     b.textContent=lbl;
     let act=act0;
-    const upd=()=>{ b.style.background=act?'#e5e5e5':'transparent'; b.style.color=act?'var(--pauta-primary)':'var(--pauta-text-subtle)'; b.style.border=act?'1px solid #aeb0b3':'1px solid transparent'; };
+    const upd=()=>{ b.style.background=act?'var(--accent-bg)':'transparent'; b.style.color=act?'var(--accent)':'var(--pauta-text-subtle)'; b.style.border=act?'1px solid var(--accent-border)':'1px solid transparent'; };
     Object.assign(b.style,{borderRadius:'4px',fontSize:'11px',fontWeight:lbl==='B'?'700':'400',fontStyle:lbl==='I'?'italic':'normal',padding:'0 5px',cursor:'pointer',lineHeight:'18px'});
     upd();
     b.onmousedown=ev=>{ ev.preventDefault(); act=!act; onToggle(act); upd(); };
@@ -15047,7 +15048,8 @@ function createNewScore() {
       }
       document.getElementById('score-area').focus({ preventScroll: true });
     });
-    showToast(`New score — ${instrNames.length} stave${instrNames.length > 1 ? 's' : ''}`);
+    const staveCount = raw.parts.reduce((count, part) => count + part.staves.length, 0);
+    showToast(`New score — ${staveCount} stave${staveCount > 1 ? 's' : ''}`);
   } catch(e) {
     showToast('Error creating score: ' + e.message);
     console.error('createNewScore error:', e);
@@ -15822,8 +15824,8 @@ _registerAction('selectNDInstr', (e) => {
   }
   const sel = newCount > 0;
   btn.classList.toggle('nd-sel', sel);
-  btn.style.borderColor = sel ? '#aeb0b3' : '#aeb0b3';
-  btn.style.background = sel ? '#e5e5e5' : '#e5e5e5';
+  btn.style.borderColor = sel ? 'var(--accent-border)' : '#d1d1d6';
+  btn.style.background = sel ? 'var(--accent-bg)' : '#ffffff';
   btn.style.color = sel ? 'var(--pauta-primary)' : 'var(--pauta-text)';
   let countSpan = btn.querySelector('.nd-count');
   if (newCount > 0) {

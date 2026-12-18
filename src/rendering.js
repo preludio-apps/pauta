@@ -17,7 +17,7 @@ function noteNaturalWidth(dur, dots) {
 // Natural width of a measure's note content (excluding leading clef/key/time extras)
 function measureContentWidth(notes) {
   const noteScale = APP.continuousView ? 1 : 0.7;
-  if (isWholeRestPlaceholder(notes)) return Math.round(92 * noteScale);
+  if (isWholeRestPlaceholder(notes)) return Math.round(128 * noteScale);
   return notes.reduce((s, n) => s + noteNaturalWidth(n.duration, n.dots), 0)
        + Math.round(34 * noteScale);
 }
@@ -671,7 +671,7 @@ function _renderStaveMeasure(rc, sm) {
     const lineTop = vfStave.getYForLine(0);
     const lineBot = vfStave.getYForLine(4);
     svgRect(svgEl2, {x: mx, y: lineTop - 2, w: mWidth, h: lineBot - lineTop + 4, rx: 4,
-      fill: 'none', stroke: '#85898e', strokeWidth: 2, cls: 'sel-overlay'});
+      fill: 'none', stroke: 'var(--pauta-primary)', strokeWidth: 2, cls: 'sel-overlay'});
   }
 
   const measure = stave.measures[mi];
@@ -913,7 +913,7 @@ function _renderSelectionBody() {
   if (sl && APP.selectedMeasure >= 0) {
     svgRect(svgEl, {
       x: sl.x, y: sl.topLineY - 2, w: sl.w, h: sl.bottomY - sl.topLineY + 4, rx: 4,
-      fill: 'none', stroke: '#85898e', strokeWidth: 2, cls: 'sel-overlay'
+      fill: 'none', stroke: 'var(--pauta-primary)', strokeWidth: 2, cls: 'sel-overlay'
     });
   }
 
@@ -929,13 +929,13 @@ function _renderSelectionBody() {
         const right = Math.max(...xs) + 10;
         svgRect(svgEl, {
           x:left, y:sl.topLineY - 8, w:Math.max(18, right-left), h:sl.bottomY-sl.topLineY+16,
-          rx:6, fill:'none', stroke:'#5f6368',
+          rx:6, fill:'none', stroke:'var(--pauta-primary)',
           strokeWidth:1.5, cls:'sel-note'
         });
         rangeLayouts.forEach(nl => {
           svgCircle(svgEl, {
             cx:nl.x, cy:nl.y, r:4,
-            fill:'none', stroke:'#5f6368', strokeWidth:1.5,
+            fill:'none', stroke:'var(--pauta-primary)', strokeWidth:1.5,
             cls:'sel-note'
           });
         });
@@ -1664,7 +1664,7 @@ function buildVFNotes(notes, clef, mi, si, dirs, isBW, isBR=false) {
       if (isNoteSelected(mi, si, ni)) {
         vfNote.setStyle({ fillStyle: 'var(--pauta-primary)', strokeStyle: 'var(--pauta-primary)' });
       } else if ((note.voice||1) === 2) {
-        vfNote.setStyle({ fillStyle: '#5f6368', strokeStyle: '#5f6368' });
+        vfNote.setStyle({ fillStyle: '#cf7379', strokeStyle: '#cf7379' });
       } else if (isBW && note.type === 'note') {
         const col = boomwhackerColor(note.pitch);
         vfNote.setStyle({ fillStyle: col, strokeStyle: '#000', lineWidth: 1.5 });

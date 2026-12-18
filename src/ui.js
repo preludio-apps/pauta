@@ -226,7 +226,7 @@ function openInlineLyricEditor(mi, si, ni) {
     const b=document.createElement('button');
     b.textContent=lbl;
     let act=act0;
-    const upd=()=>{ b.style.background=act?'#e5e5e5':'transparent'; b.style.color=act?'var(--pauta-primary)':'var(--pauta-text-subtle)'; b.style.border=act?'1px solid #aeb0b3':'1px solid transparent'; };
+    const upd=()=>{ b.style.background=act?'var(--accent-bg)':'transparent'; b.style.color=act?'var(--accent)':'var(--pauta-text-subtle)'; b.style.border=act?'1px solid var(--accent-border)':'1px solid transparent'; };
     Object.assign(b.style,{borderRadius:'4px',fontSize:'11px',fontWeight:lbl==='B'?'700':'400',fontStyle:lbl==='I'?'italic':'normal',padding:'0 5px',cursor:'pointer',lineHeight:'18px'});
     upd();
     b.onmousedown=ev=>{ ev.preventDefault(); act=!act; onToggle(act); upd(); };
@@ -2008,7 +2008,8 @@ function createNewScore() {
       }
       document.getElementById('score-area').focus({ preventScroll: true });
     });
-    showToast(`New score — ${instrNames.length} stave${instrNames.length > 1 ? 's' : ''}`);
+    const staveCount = raw.parts.reduce((count, part) => count + part.staves.length, 0);
+    showToast(`New score — ${staveCount} stave${staveCount > 1 ? 's' : ''}`);
   } catch(e) {
     showToast('Error creating score: ' + e.message);
     console.error('createNewScore error:', e);
@@ -2783,8 +2784,8 @@ _registerAction('selectNDInstr', (e) => {
   }
   const sel = newCount > 0;
   btn.classList.toggle('nd-sel', sel);
-  btn.style.borderColor = sel ? '#aeb0b3' : '#aeb0b3';
-  btn.style.background = sel ? '#e5e5e5' : '#e5e5e5';
+  btn.style.borderColor = sel ? 'var(--accent-border)' : '#d1d1d6';
+  btn.style.background = sel ? 'var(--accent-bg)' : '#ffffff';
   btn.style.color = sel ? 'var(--pauta-primary)' : 'var(--pauta-text)';
   let countSpan = btn.querySelector('.nd-count');
   if (newCount > 0) {

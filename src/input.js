@@ -279,7 +279,7 @@ function _showStrokeDot(x, y) {
     dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
     dot.setAttribute('id','stroke-dot');
     dot.setAttribute('r','5');
-    dot.setAttribute('fill','#e5e5e5');
+    dot.setAttribute('fill','#b84f57');
     dot.setAttribute('pointer-events','none');
     svgEl.appendChild(dot);
   }
