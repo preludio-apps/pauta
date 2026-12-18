@@ -182,6 +182,7 @@ assertEq(renderCalls, 1, 'closing a modal does not re-render when score SVG alre
 fakeSvg.remove();
 
 const mainCss = _rf(new URL('./src/styles/main.css', import.meta.url), 'utf8');
+const designSystemCssSource = _rf(new URL('./src/design-system.css', import.meta.url), 'utf8');
 assert(!/#palette-body\s*>\s*div:last-child/.test(mainCss), 'palette action row is not hidden by CSS');
 
 const unguardedWarnings = buildMods.flatMap(name => {
@@ -204,6 +205,7 @@ const instrumentsCssSource = _rf(new URL('./src/instruments.js', import.meta.url
 assert(instrumentsCssSource.includes("|| 'var(--pauta-text)'"), 'Boomwhacker fallback uses a design token');
 
 const renderingSource = _rf(new URL('./src/rendering.js', import.meta.url), 'utf8');
+const playbackSource = _rf(new URL('./src/playback.js', import.meta.url), 'utf8');
 assert(renderingSource.includes('class="modal-btn primary"'), 'render failure reload uses a standard primary button');
 assert(!renderingSource.includes('border-radius:8px'), 'render failure has no 8px anti-pattern radius');
 
@@ -223,12 +225,27 @@ assert(/@media \(max-width: 600px\)[\s\S]*\.new-score-categories,[\s\S]*display:
 
 const indexSource = _rf(new URL('./src/index.html', import.meta.url), 'utf8');
 assert(!indexSource.includes('border-radius:7px'), 'editor markup has no inline 7px radius');
-assert((indexSource.match(/border-radius:var\(--pauta-radius-sm,6px\)/g) || []).length >= 2, 'visible editor controls use the 6px radius token');
+assert((indexSource.match(/border-radius:var\(--pauta-radius-sm\)/g) || []).length >= 2, 'visible editor controls use the radius token');
 assert(indexSource.includes('role="region" aria-label="Notation score canvas"'), 'score canvas is a labeled region');
 assert(indexSource.includes('aria-label="Search notation elements"'), 'notation search has an accessible label');
 
 const uiAccessibilitySource = _rf(new URL('./src/ui.js', import.meta.url), 'utf8');
 assert(uiAccessibilitySource.includes('aria-label="Search instruments"'), 'New Score instrument search has an accessible label');
+
+// All style-bearing sources use design tokens; raw anti-pattern values are gone.
+const antiPatternList = [
+  'border-radius:5px', 'border-radius:7px', 'border-radius:8px',
+  'padding:10px', 'font-size:13px',
+  'var(--pauta-radius-sm,6px)', 'var(--pauta-radius-sm, 6px)',
+  'var(--pauta-primary, #b84f57)', 'var(--danger,#d70015)',
+  'var(--pauta-border, #d0d5dd)', 'var(--bg-score-area, #e8e8e8)'
+];
+const styleSources = [mainCss, designSystemCssSource, indexSource, uiSource, playbackSource, renderingSource];
+for (const src of styleSources) {
+  for (const pat of antiPatternList) {
+    assert(!src.includes(pat), `no anti-pattern "${pat}" in style source`);
+  }
+}
 
 const paletteBody = document.getElementById('palette-body');
 const scrollLeftBtn = document.getElementById('palette-scroll-left');

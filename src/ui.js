@@ -162,14 +162,14 @@ function openInlineLyricEditor(mi, si, ni) {
     left:         (pageX - 60) + 'px',
     top:          (pageY - 12) + 'px',
     width:        '120px',
-    padding:      '3px 6px',
+    padding:      'var(--pauta-space-xs) var(--pauta-space-sm)',
     fontSize:     size + 'px',
     fontFamily:   font,
     fontWeight:   APP.lyricBold   ? 'bold'   : 'normal',
     fontStyle:    APP.lyricItalic ? 'italic' : 'normal',
     background:   '#fffff0',
     border: '2px solid var(--pauta-primary)',
-    borderRadius: '5px',
+    borderRadius: 'var(--pauta-radius-sm)',
     color:        '#111',
     zIndex:       '500',
     outline:      'none',
@@ -211,12 +211,12 @@ function openInlineLyricEditor(mi, si, ni) {
     position:'fixed', left:(Math.max(8,pageX-80))+'px', top:(pageY+22)+'px',
     display:'flex', gap:'4px', alignItems:'center',
     background:'#1a202c', border:'1px solid #aeb0b3',
-    borderRadius:'8px', padding:'4px 7px', zIndex:'501', boxShadow:'0 3px 12px rgba(0,0,0,0.4)',
+    borderRadius:'var(--pauta-radius-lg)', padding:'var(--pauta-space-xs) var(--pauta-space-sm)', zIndex:'501', boxShadow:'0 3px 12px rgba(0,0,0,0.4)',
   });
   const mkSel = (opts, cur, onChange) => {
     const s = document.createElement('select');
     opts.forEach(([v,l]) => { const o=document.createElement('option'); o.value=v; o.textContent=l; if(v===cur||v==cur)o.selected=true; s.appendChild(o); });
-    Object.assign(s.style,{background:'transparent',border:'none',color:'var(--pauta-text-subtle)',fontSize:'11px',cursor:'pointer',outline:'none'});
+    Object.assign(s.style,{background:'transparent',border:'none',color:'var(--pauta-text-subtle)',fontSize:'var(--pauta-text-sm)',cursor:'pointer',outline:'none'});
     s.onchange = () => onChange(s.value);
     return s;
   };
@@ -230,7 +230,7 @@ function openInlineLyricEditor(mi, si, ni) {
     b.textContent=lbl;
     let act=act0;
     const upd=()=>{ b.style.background=act?'var(--accent-bg)':'transparent'; b.style.color=act?'var(--accent)':'var(--pauta-text-subtle)'; b.style.border=act?'1px solid var(--accent-border)':'1px solid transparent'; };
-    Object.assign(b.style,{borderRadius:'4px',fontSize:'11px',fontWeight:lbl==='B'?'700':'400',fontStyle:lbl==='I'?'italic':'normal',padding:'0 5px',cursor:'pointer',lineHeight:'18px'});
+    Object.assign(b.style,{borderRadius:'var(--pauta-radius-sm)',fontSize:'var(--pauta-text-sm)',fontWeight:lbl==='B'?'700':'400',fontStyle:lbl==='I'?'italic':'normal',padding:'0 var(--pauta-space-xs)',cursor:'pointer',lineHeight:'18px'});
     upd();
     b.onmousedown=ev=>{ ev.preventDefault(); act=!act; onToggle(act); upd(); };
     return b;
@@ -343,13 +343,13 @@ function openInlineChordEditor(mi, si, ni) {
     left:         (pageX - 70) + 'px',
     top:          (pageY - 14) + 'px',
     width:        '140px',
-    padding:      '4px 8px',
-    fontSize:     '18px',
+    padding:      'var(--pauta-space-xs) var(--pauta-space-sm)',
+    fontSize:     'var(--pauta-text-3xl)',
     fontFamily:  "'Helvetica Neue',Helvetica,Arial,sans-serif",
     fontWeight:   'bold',
     background:   '#fffff0',
     border: '2px solid var(--pauta-primary)',
-    borderRadius: '5px',
+    borderRadius: 'var(--pauta-radius-sm)',
     color:        '#111',
     zIndex:       '500',
     outline:      'none',
@@ -378,15 +378,15 @@ function openInlineChordEditor(mi, si, ni) {
     position:'fixed', left:(Math.max(8,pageX-100))+'px', top:(pageY+30)+'px',
     display:'flex', gap:'3px', alignItems:'center', flexWrap:'wrap', maxWidth:'320px',
     background:'#1a202c', border:'1px solid #aeb0b3',
-    borderRadius:'8px', padding:'3px 6px', zIndex:'501', boxShadow:'0 3px 12px rgba(0,0,0,0.4)',
+    borderRadius:'var(--pauta-radius-lg)', padding:'var(--pauta-space-xs) var(--pauta-space-sm)', zIndex:'501', boxShadow:'0 3px 12px rgba(0,0,0,0.4)',
   });
 
   const mkBtn = (lbl, val) => {
     const b = document.createElement('button');
     b.textContent = lbl;
     Object.assign(b.style, {
-      background:'transparent', border:'1px solid #555b66', borderRadius:'4px',
-      color:'#cbd5e0', fontSize:'12px', padding:'1px 5px', cursor:'pointer', lineHeight:'18px',
+      background:'transparent', border:'1px solid #555b66', borderRadius:'var(--pauta-radius-sm)',
+      color:'#cbd5e0', fontSize:'var(--pauta-text-md)', padding:'var(--pauta-space-xs) var(--pauta-space-xs)', cursor:'pointer', lineHeight:'18px',
     });
     b.onmousedown = ev => { ev.preventDefault(); _appendToChordInput(val); };
     return b;
@@ -581,8 +581,8 @@ function showHelpPanel() {
         <span class="shortcut-desc">${s.desc}</span>
       </div>`).join('')}
     </div>
-    <input id="help-search" type="text" placeholder="Search tips…" style="width:100%;padding:6px 8px;border:1px solid #aeb0b3;border-radius:5px;font-size:13px;background:transparent;color:#111;margin-bottom:10px">
-    <div id="help-list" style="flex-shrink:0;max-height:280px;overflow-y:auto;font-size:12px;color:var(--pauta-text-muted);line-height:1.5">
+    <input id="help-search" type="text" placeholder="Search tips…" style="width:100%;padding:var(--pauta-space-sm) var(--pauta-space-sm);border:1px solid #aeb0b3;border-radius:var(--pauta-radius-sm);font-size:var(--pauta-text-lg);background:transparent;color:#111;margin-bottom:10px">
+    <div id="help-list" style="flex-shrink:0;max-height:280px;overflow-y:auto;font-size:var(--pauta-text-md);color:var(--pauta-text-muted);line-height:1.5">
       ${HELP_TIPS.map((t,i) => `<div class="help-tip" data-idx="${i}" style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #aeb0b3">
         <div style="font-weight:600;color:var(--pauta-text);margin-bottom:2px">${t.q}</div>
         <div>${t.a}</div>
@@ -626,19 +626,19 @@ function addStaffText() {
     <input id="st-input" value="${cur.replace(/"/g,'&quot;')}"
       placeholder="e.g. Solo, Watch conductor, p dolce"
       spellcheck="true" autocorrect="on">
-    <label style="color:rgba(74,85,104,0.55);font-size:10px;text-transform:uppercase;
+    <label style="color:rgba(74,85,104,0.55);font-size:var(--pauta-text-xs);text-transform:uppercase;
                   letter-spacing:0.3px;margin-top:2px;display:block">Style</label>
     <div style="display:flex;gap:6px">
-      <select id="st-style" style="flex:1;padding:7px;background:#e5e5e5;
-        border:1px solid #aeb0b3;border-radius:8px;color:var(--pauta-text-subtle);font-size:12px;
+      <select id="st-style" style="flex:1;padding:var(--pauta-space-sm);background:#e5e5e5;
+        border:1px solid #aeb0b3;border-radius:var(--pauta-radius-lg);color:var(--pauta-text-subtle);font-size:var(--pauta-text-md);
         -webkit-appearance:none">
         <option value="normal">Normal</option>
         <option value="italic">Italic</option>
         <option value="bold">Bold</option>
         <option value="bold-italic">Bold Italic</option>
       </select>
-      <select id="st-size" style="flex:0 0 70px;padding:7px;background:#e5e5e5;
-        border:1px solid #aeb0b3;border-radius:8px;color:var(--pauta-text-subtle);font-size:12px;
+      <select id="st-size" style="flex:0 0 70px;padding:var(--pauta-space-sm);background:#e5e5e5;
+        border:1px solid #aeb0b3;border-radius:var(--pauta-radius-lg);color:var(--pauta-text-subtle);font-size:var(--pauta-text-md);
         -webkit-appearance:none">
         <option value="12" selected>12</option>
         <option value="13">13</option>
@@ -1157,9 +1157,9 @@ function showScaleGeneratorDialog() {
       <div class="pauta-dlg-section" style="margin:0 0 4px">Starting octave</div>
       <div class="pauta-dlg-input-group">
         <button class="pauta-dlg-btn-sm" id="sg-oct-down">−</button>
-        <span id="sg-oct-display" style="font-size:16px;font-weight:600;min-width:30px;text-align:center;color:var(--pauta-primary)">4</span>
+        <span id="sg-oct-display" style="font-size:var(--pauta-text-2xl);font-weight:600;min-width:30px;text-align:center;color:var(--pauta-primary)">4</span>
         <button class="pauta-dlg-btn-sm" id="sg-oct-up">+</button>
-        <span style="font-size:11px;color:var(--pauta-text-muted)">(C<span id="sg-oct-sub">4</span> = middle C)</span>
+        <span style="font-size:var(--pauta-text-sm);color:var(--pauta-text-muted)">(C<span id="sg-oct-sub">4</span> = middle C)</span>
       </div>
     </div>
     <button class="modal-btn primary" data-action="confirmGenerateScale">Generate</button>
@@ -1445,7 +1445,7 @@ function showKeySigDialog() {
       ? `<span class="pauta-text-tiny" style="opacity:0.7">${k.ks}♯</span>`
       : `<span class="pauta-text-tiny" style="opacity:0.5">♮</span>`;
     return `<button class="picker-btn ${cls}${sel}" data-action="applyKeySig" data-ks="${k.ks}">
-      <div style="font-size:14px;font-weight:700">${k.label}</div>
+      <div style="font-size:var(--pauta-text-xl);font-weight:700">${k.label}</div>
       <div class="pauta-text-tiny" style="opacity:0.6">${k.sub}</div>
       ${acc}
     </button>`;
@@ -1769,8 +1769,12 @@ function _renderNewScoreDialog(restoreScroll) {
       </div>
 
       <div class="new-score-identity">
-        ${input({id:'nd-title', label:'Score title', placeholder:'Untitled Score', value:prevTitle.replace(/"/g,'&quot;')})}
-        ${input({id:'nd-composer', label:'Composer / arranger', placeholder:'Composer', value:prevComposer.replace(/"/g,'&quot;')})}
+        <div class="nd-identity-field">
+          ${input({id:'nd-title', label:'Score title', placeholder:'Untitled Score', value:prevTitle.replace(/"/g,'&quot;')})}
+        </div>
+        <div class="nd-identity-field">
+          ${input({id:'nd-composer', label:'Composer / arranger', placeholder:'Composer', value:prevComposer.replace(/"/g,'&quot;')})}
+        </div>
       </div>
 
       <div class="new-score-setup">
@@ -2044,14 +2048,14 @@ function showTitleDialog() {
     <h2>Title & Composer</h2>
     <input id="td-title" value="${curTitle.replace(/"/g,'&quot;')}" placeholder="Title">
     <input id="td-composer" value="${curComp.replace(/"/g,'&quot;')}" placeholder="Composer">
-    <label style="color:rgba(74,85,104,0.70);font-size:11px;text-transform:uppercase;letter-spacing:0.3px;font-weight:600">
+    <label style="color:rgba(74,85,104,0.70);font-size:var(--pauta-text-sm);text-transform:uppercase;letter-spacing:0.3px;font-weight:600">
       Title Font</label>
-    <select id="td-font" style="width:100%;padding:8px;background:#e5e5e5;border:1px solid #aeb0b3;border-radius:8px;color:var(--pauta-text-subtle);font-size:13px;-webkit-appearance:none">
+    <select id="td-font" style="width:100%;padding:var(--pauta-space-sm);background:#e5e5e5;border:1px solid #aeb0b3;border-radius:var(--pauta-radius-lg);color:var(--pauta-text-subtle);font-size:var(--pauta-text-lg);-webkit-appearance:none">
       ${fontOpts}
     </select>
-    <label style="color:rgba(74,85,104,0.70);font-size:11px;text-transform:uppercase;letter-spacing:0.3px;font-weight:600">
+    <label style="color:rgba(74,85,104,0.70);font-size:var(--pauta-text-sm);text-transform:uppercase;letter-spacing:0.3px;font-weight:600">
       Title Size</label>
-    <select id="td-size" style="width:100%;padding:8px;background:#e5e5e5;border:1px solid #aeb0b3;border-radius:8px;color:var(--pauta-text-subtle);font-size:13px;-webkit-appearance:none">
+    <select id="td-size" style="width:100%;padding:var(--pauta-space-sm);background:#e5e5e5;border:1px solid #aeb0b3;border-radius:var(--pauta-radius-lg);color:var(--pauta-text-subtle);font-size:var(--pauta-text-lg);-webkit-appearance:none">
       ${sizeOpts}
     </select>
     <button class="modal-btn primary" data-action="applyTitleDialog">Apply</button>
@@ -2337,10 +2341,10 @@ function _checkAndOfferRestore(onDecline) {
   const scoreTitle = saved?.title || 'Untitled Score';
   makeModal(`
     <h2 style="margin-bottom:10px">Restore autosaved score?</h2>
-    <p style="font-size:13px;color:var(--text-panel);line-height:1.5;margin-bottom:6px">
+    <p style="font-size:var(--pauta-text-lg);color:var(--text-panel);line-height:1.5;margin-bottom:6px">
       Pauta saved a copy of <b>${escHtml(scoreTitle)}</b> before you last closed it.
     </p>
-    <p style="font-size:12px;color:var(--text-status);margin-bottom:18px">
+    <p style="font-size:var(--pauta-text-md);color:var(--text-status);margin-bottom:18px">
       Tap <b>Restore</b> to continue editing, or <b>New score</b> to start fresh.
     </p>
     <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -2431,7 +2435,7 @@ function toggleDebugOverlay() {
 function bootApp() {
   if (typeof Vex === 'undefined' || typeof JSZip === 'undefined') {
     document.getElementById('loading').innerHTML =
-      '<p style="color:var(--pauta-error);padding:24px;text-align:center;font-size:14px">Could not load required libraries.<br><br>Please check your internet connection and reload the page.</p>';
+      '<p style="color:var(--pauta-error);padding:var(--pauta-space-2xl);text-align:center;font-size:var(--pauta-text-xl)">Could not load required libraries.<br><br>Please check your internet connection and reload the page.</p>';
     return;
   }
   VF = Vex.Flow;
@@ -2572,9 +2576,9 @@ function setLoadingMsg(msg) {
 
 function showLibError(msg) {
   document.getElementById('loading').innerHTML =
-    `<div style="padding:28px;text-align:center;max-width:300px">
-       <div style="font-size:22px;margin-bottom:12px;color:var(--pauta-error)">⚠</div>
-       <p style="color:var(--pauta-error);font-size:14px;line-height:1.6">${msg}</p>
+    `<div style="padding:var(--pauta-space-2xl);text-align:center;max-width:300px">
+       <div style="font-size:var(--pauta-text-3xl);margin-bottom:12px;color:var(--pauta-error)">⚠</div>
+       <p style="color:var(--pauta-error);font-size:var(--pauta-text-xl);line-height:1.6">${msg}</p>
        <button data-action="reload" class="modal-btn primary" style="margin-top:18px">Retry</button>
      </div>`;
 }
@@ -2813,7 +2817,7 @@ _registerAction('selectNDInstr', (e) => {
     if (!countSpan) {
       countSpan = document.createElement('span');
       countSpan.className = 'nd-count';
-      countSpan.style.cssText = 'background:var(--pauta-primary);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:4px';
+      countSpan.style.cssText = 'background:var(--pauta-primary);color:#fff;border-radius:var(--pauta-radius-lg);padding:var(--pauta-space-xs) var(--pauta-space-sm);font-size:var(--pauta-text-xs);font-weight:700;margin-left:4px';
       btn.appendChild(countSpan);
     }
     countSpan.textContent = newCount;
@@ -2868,7 +2872,7 @@ function checkbox({id, label = '', checked = false, action = '', className = ''}
 }
 
 function sectionLabel(text) {
-  return `<label class="pauta-section-label" style="color:rgba(74,85,104,0.70);font-size:10px;text-transform:uppercase;letter-spacing:0.3px;margin-top:4px;display:block;font-weight:600">${text}</label>`;
+  return `<label class="pauta-section-label" style="color:rgba(74,85,104,0.70);font-size:var(--pauta-text-xs);text-transform:uppercase;letter-spacing:0.3px;margin-top:4px;display:block;font-weight:600">${text}</label>`;
 }
 
 // Simple icon button for compact controls
@@ -2895,7 +2899,7 @@ function instrGridBtn(name, count = 0, {action = 'selectNDInstr'} = {}) {
   const sel = count > 0;
   const actionAttr = action ? ` data-action="${action}"` : '';
   const selClass = sel ? ' nd-sel' : '';
-  const countHtml = count ? `<span class="nd-count" style="background:var(--pauta-primary);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:4px">${count}</span>` : '';
+  const countHtml = count ? `<span class="nd-count" style="background:var(--pauta-primary);color:#fff;border-radius:var(--pauta-radius-lg);padding:var(--pauta-space-xs) var(--pauta-space-sm);font-size:var(--pauta-text-xs);font-weight:700;margin-left:4px">${count}</span>` : '';
   return `<button${actionAttr} data-name="${name}" class="nd-instr-btn${selClass}">${name}${countHtml}</button>`;
 }
 

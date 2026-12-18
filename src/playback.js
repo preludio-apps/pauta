@@ -198,7 +198,7 @@ function showExportDialog() {
     <h2>Export Audio</h2>
     <div class="pauta-mb-md">
       <div class="pauta-text-muted-sm pauta-mb0">Format</div>
-      <select id="export-format" class="pauta-dlg-select" style="padding:6px 8px">
+      <select id="export-format" class="pauta-dlg-select" style="padding:var(--pauta-space-sm) var(--pauta-space-sm)">
         <option value="wav">WAV (lossless, large)</option>
         <option value="mp3">MP3 (compressed, smaller)</option>
       </select>
@@ -206,7 +206,7 @@ function showExportDialog() {
     <div class="pauta-mb-md">
       <div class="pauta-text-muted-sm pauta-mb0">Tempo (BPM) — override</div>
       <input id="export-bpm" type="number" value="${APP.tempo}" min="20" max="400"
-        class="pauta-dlg-input" style="padding:6px 8px">
+        class="pauta-dlg-input" style="padding:var(--pauta-space-sm) var(--pauta-space-sm)">
     </div>
     <div class="pauta-text-muted-sm pauta-mb-md">
       Renders the current score using the internal synth and saves as ${APP.score?.parts?.length > 1 ? 'a stereo mix' : 'a mono/stereo'} file.
@@ -443,13 +443,13 @@ function showExportPDFDialog() {
   UI.makeModal(`
     <h2>Export Engraved PDF</h2>
     <div style="margin-bottom:12px">
-      <div style="font-size:11px;color:var(--pauta-text-muted);margin-bottom:4px">Page size</div>
-      <select id="pdf-page-size" style="width:100%;padding:6px 8px;border:1px solid rgba(192,86,33,0.2);border-radius:5px;font-size:13px;background:transparent;color:#111">
+      <div style="font-size:var(--pauta-text-sm);color:var(--pauta-text-muted);margin-bottom:4px">Page size</div>
+      <select id="pdf-page-size" style="width:100%;padding:var(--pauta-space-sm) var(--pauta-space-sm);border:1px solid rgba(192,86,33,0.2);border-radius:var(--pauta-radius-sm);font-size:var(--pauta-text-lg);background:transparent;color:#111">
         <option value="a4">A4</option>
         <option value="letter">US Letter</option>
       </select>
     </div>
-    <div style="margin-bottom:12px;font-size:11px;color:rgba(74,85,104,0.7)">
+    <div style="margin-bottom:12px;font-size:var(--pauta-text-sm);color:rgba(74,85,104,0.7)">
       Renders the current score view as a high-resolution PDF image.
     </div>
     <button class="modal-btn primary" data-action="confirmExportPDF">Export</button>
@@ -545,11 +545,11 @@ function showWelcomeModal() {
   if (document.querySelector('.modal-overlay')) return;
   const existing = LS.getItem('pauta_student_name') || '';
   UI.makeModal(`
-    <div class="pauta-text-center" style="padding:4px 0">
+    <div class="pauta-text-center" style="padding:var(--pauta-space-xs) 0">
       <img src="pauta_logo_hires.png" alt="Pauta" class="pauta-dialog-logo" style="margin-bottom:10px" />
-      <div class="pauta-text-muted-sm" style="font-size:14px;margin-bottom:16px">What should we call you?</div>
-      <input id="pauta-welcome-name" type="text" class="pauta-modal-input" maxlength="40" value="${UI.escHtml(existing)}" placeholder="Your name…" style="width:80%;padding:8px 12px;border-radius:8px;border:1px solid var(--pauta-border, #d0d5dd);font-size:16px" />
-      <button id="pauta-welcome-go" class="modal-btn primary pauta-mt-sm" style="width:100%;padding:14px 20px;font-size:16px;border-radius:var(--pauta-radius-lg)">Start</button>
+      <div class="pauta-text-muted-sm" style="font-size:var(--pauta-text-xl);margin-bottom:16px">What should we call you?</div>
+      <input id="pauta-welcome-name" type="text" class="pauta-modal-input" maxlength="40" value="${UI.escHtml(existing)}" placeholder="Your name…" style="width:80%;padding:var(--pauta-space-sm) var(--pauta-space-md);border-radius:var(--pauta-radius-lg);border:1px solid var(--pauta-border);font-size:var(--pauta-text-2xl)" />
+      <button id="pauta-welcome-go" class="modal-btn primary pauta-mt-sm" style="width:100%;padding:var(--pauta-space-lg) var(--pauta-space-xl);font-size:var(--pauta-text-2xl);border-radius:var(--pauta-radius-lg)">Start</button>
     </div>
   `);
   const inp = document.getElementById('pauta-welcome-name');

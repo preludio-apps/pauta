@@ -161,7 +161,7 @@
   right: var(--pauta-space-sm);
   font-size: var(--pauta-text-xs);
   font-weight: 700;
-  padding: 2px 6px;
+  padding: var(--pauta-space-xs) var(--pauta-space-sm);
   border-radius: var(--pauta-radius-sm);
 }
 
@@ -176,7 +176,7 @@
   border: 1px solid var(--pauta-border);
   background: transparent;
   border-radius: var(--pauta-radius-pill);
-  padding: 5px 12px;
+  padding: var(--pauta-space-xs) var(--pauta-space-md);
   font-size: var(--pauta-text-sm);
   font-weight: 600;
   color: var(--pauta-text-muted);
@@ -198,7 +198,7 @@
   border: 1px solid var(--pauta-border);
   background: transparent;
   border-radius: var(--pauta-radius-pill);
-  padding: 5px 8px;
+  padding: var(--pauta-space-xs) var(--pauta-space-sm);
   font-size: var(--pauta-text-sm);
   font-weight: 500;
   color: var(--pauta-text-muted);
@@ -528,7 +528,7 @@
 /* Bigger pill buttons for small fingers */
 .pauta-pill {
   min-height: 40px;
-  padding: 8px 16px;
+  padding: var(--pauta-space-sm) var(--pauta-space-lg);
   font-size: var(--pauta-text-md);
   transition: var(--pauta-transition-bounce);
 }
@@ -537,7 +537,7 @@
 .pauta-star {
   display: inline-block;
   color: var(--pauta-kid-yellow);
-  font-size: 16px;
+  font-size: var(--pauta-text-2xl);
   letter-spacing: 2px;
 }
 .pauta-star.empty {
@@ -560,11 +560,11 @@
   transition: var(--pauta-transition-bounce);
 }
 .pauta-score-circle .score-pct {
-  font-size: 36px;
+  font-size: var(--pauta-text-3xl);
   line-height: 1;
 }
 .pauta-score-circle .score-label {
-  font-size: 11px;
+  font-size: var(--pauta-text-sm);
   opacity: 0.85;
   margin-top: 2px;
 }
@@ -620,7 +620,7 @@
   margin: 8px 0;
 }
 .pauta-star-rating .star {
-  font-size: 28px;
+  font-size: var(--pauta-text-3xl);
   color: var(--pauta-kid-yellow);
   opacity: 0.2;
   transition: var(--pauta-transition-bounce);
@@ -650,7 +650,7 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  padding: 16px;
+  padding: var(--pauta-space-lg);
   font-size: var(--pauta-text-2xl);
   font-weight: 700;
   border: none;
@@ -697,11 +697,11 @@
 .pauta-bar-btn {
   flex-shrink: 0;
   min-width: 60px;
-  padding: 6px 14px;
+  padding: var(--pauta-space-sm) var(--pauta-space-lg);
   font-size: var(--pauta-text-sm);
 }
 .pauta-bar-choice-btn {
-  padding: 8px 16px;
+  padding: var(--pauta-space-sm) var(--pauta-space-lg);
   font-size: var(--pauta-text-lg);
   min-width: 44px;
   min-height: 44px;
@@ -734,10 +734,10 @@
 /* ═══════════════════════════════════════════════════════════════════
    Text Utilities
    ═══════════════════════════════════════════════════════════════════ */
-.pauta-text-muted-sm { font-size:11px; color:var(--pauta-text-muted); }
-.pauta-text-tiny     { font-size:9px; color:var(--pauta-text-subtle); }
-.pauta-text-subtle   { font-size:10px; color:var(--pauta-text-subtle); }
-.pauta-text-uc       { font-size:9px; color:var(--pauta-text-subtle); text-transform:uppercase; letter-spacing:0.3px; font-weight:600; }
+.pauta-text-muted-sm { font-size:var(--pauta-text-sm); color:var(--pauta-text-muted); }
+.pauta-text-tiny     { font-size:var(--pauta-text-xs); color:var(--pauta-text-subtle); }
+.pauta-text-subtle   { font-size:var(--pauta-text-xs); color:var(--pauta-text-subtle); }
+.pauta-text-uc       { font-size:var(--pauta-text-xs); color:var(--pauta-text-subtle); text-transform:uppercase; letter-spacing:0.3px; font-weight:600; }
 .pauta-text-center   { text-align:center; }
 .pauta-text-primary  { color:var(--pauta-primary); }
 .pauta-text-success  { color:var(--pauta-success); }
@@ -757,8 +757,8 @@
 /* ═══════════════════════════════════════════════════════════════════
    Visual Utilities
    ═══════════════════════════════════════════════════════════════════ */
-.pauta-subtle-box  { background:#e5e5e5; border:1px solid #aeb0b3; border-radius:8px; padding:4px; text-align:center; }
-.pauta-subtle-card { background:#e5e5e5; border-radius:6px; padding:8px; }
+.pauta-subtle-box  { background:#e5e5e5; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-lg); padding:var(--pauta-space-xs); text-align:center; }
+.pauta-subtle-card { background:#e5e5e5; border-radius:var(--pauta-radius-md); padding:var(--pauta-space-sm); }
 .pauta-scroll-y    { flex-shrink:0; overflow-y:auto; }
 .pauta-inline-flex { display:inline-flex; align-items:center; gap:4px; }
 .pauta-block { display:block; }
@@ -777,27 +777,27 @@
 /* ═══════════════════════════════════════════════════════════════════
    Dialog / Modal Utility Classes — replaces inline styles
    ═══════════════════════════════════════════════════════════════════ */
-.pauta-dlg-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #aeb0b3 }
-.pauta-dlg-label { font-size:13px; color:var(--pauta-text) }
-.pauta-dlg-value { font-size:14px; font-weight:600; min-width:60px; text-align:center; color:var(--pauta-primary) }
-.pauta-dlg-section { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--pauta-text-muted); margin:12px 0 4px }
+.pauta-dlg-row { display:flex; align-items:center; justify-content:space-between; padding:var(--pauta-space-sm) 0; border-bottom:1px solid #aeb0b3 }
+.pauta-dlg-label { font-size:var(--pauta-text-lg); color:var(--pauta-text) }
+.pauta-dlg-value { font-size:var(--pauta-text-xl); font-weight:600; min-width:60px; text-align:center; color:var(--pauta-primary) }
+.pauta-dlg-section { font-size:var(--pauta-text-xs); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--pauta-text-muted); margin:12px 0 4px }
 .pauta-dlg-grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:8px }
 .pauta-dlg-grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
 .pauta-dlg-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
 .pauta-dlg-input-group { display:flex; align-items:center; gap:8px }
-.pauta-dlg-input, .pauta-dlg-select { width:100%; padding:10px 13px; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); font-size:var(--pauta-text-lg); font-family:var(--pauta-font-sans); background:var(--pauta-bg-card); color:var(--pauta-text); -webkit-appearance:none; appearance:none }
+.pauta-dlg-input, .pauta-dlg-select { width:100%; padding:var(--pauta-space-md) var(--pauta-space-md); border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); font-size:var(--pauta-text-lg); font-family:var(--pauta-font-sans); background:var(--pauta-bg-card); color:var(--pauta-text); -webkit-appearance:none; appearance:none }
 .pauta-dlg-select { background-image:url("data:image/svg+xml,%3Csvg width=12 height=8 viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23B84F57' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:32px }
-.pauta-dlg-btn-sm { width:32px; height:32px; font-size:18px; padding:0; display:flex; align-items:center; justify-content:center; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-primary); cursor:pointer; -webkit-tap-highlight-color:transparent }
+.pauta-dlg-btn-sm { width:32px; height:32px; font-size:var(--pauta-text-3xl); padding:0; display:flex; align-items:center; justify-content:center; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-primary); cursor:pointer; -webkit-tap-highlight-color:transparent }
 .pauta-dlg-btn-sm:active { background:#e5e5e5 }
-.pauta-dlg-toggle { min-width:60px; height:32px; font-size:12px; display:flex; align-items:center; justify-content:center; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-text); cursor:pointer; font-family:var(--pauta-font-sans); -webkit-tap-highlight-color:transparent }
+.pauta-dlg-toggle { min-width:60px; height:32px; font-size:var(--pauta-text-md); display:flex; align-items:center; justify-content:center; border:1px solid #aeb0b3; border-radius:var(--pauta-radius-sm); background:var(--pauta-bg-card); color:var(--pauta-text); cursor:pointer; font-family:var(--pauta-font-sans); -webkit-tap-highlight-color:transparent }
 .pauta-dlg-toggle:active { background:#e5e5e5 }
 .pauta-dlg-toggle.on { background:var(--pauta-primary); color:#fff; border-color:var(--pauta-primary) }
-.pauta-dlg-card { border:1px solid #aeb0b3; border-radius:var(--pauta-radius-lg); padding:12px; background:var(--pauta-bg-card); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:border-color 0.12s, transform 0.12s }
+.pauta-dlg-card { border:1px solid #aeb0b3; border-radius:var(--pauta-radius-lg); padding:var(--pauta-space-md); background:var(--pauta-bg-card); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:border-color 0.12s, transform 0.12s }
 .pauta-dlg-card:active { border-color:var(--pauta-primary); transform:scale(0.97) }
 .pauta-dlg-card.selected { border-color:var(--pauta-primary); border-width:2px; background:#f5e5e6 }
-.pauta-dlg-feedback-correct { display:inline-block; background:#dcfce7; color:#16a34a; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600 }
-.pauta-dlg-feedback-wrong { display:inline-block; background:#fef2f2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600 }
-.pauta-dlg-feedback-hint { display:inline-block; background:#fffbeb; color:#b45309; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600 }
+.pauta-dlg-feedback-correct { display:inline-block; background:#dcfce7; color:#16a34a; padding:var(--pauta-space-xs) var(--pauta-space-sm); border-radius:var(--pauta-radius-sm); font-size:var(--pauta-text-md); font-weight:600 }
+.pauta-dlg-feedback-wrong { display:inline-block; background:#fef2f2; color:#dc2626; padding:var(--pauta-space-xs) var(--pauta-space-sm); border-radius:var(--pauta-radius-sm); font-size:var(--pauta-text-md); font-weight:600 }
+.pauta-dlg-feedback-hint { display:inline-block; background:#fffbeb; color:#b45309; padding:var(--pauta-space-xs) var(--pauta-space-sm); border-radius:var(--pauta-radius-sm); font-size:var(--pauta-text-md); font-weight:600 }
 
 /* ── Keyboard Shortcut Table ─────────────────────────────────────
    Used by the Help panel. Two columns so a long key combo ("⌘/Ctrl + Z")
@@ -830,7 +830,7 @@
 .shortcut-keys kbd {
   display: inline-block;
   min-width: 17px;
-  padding: 1px 4px;
+  padding: var(--pauta-space-xs) var(--pauta-space-xs);
   font-family: var(--pauta-font-sans);
   font-size: var(--pauta-text-sm);
   font-weight: 700;

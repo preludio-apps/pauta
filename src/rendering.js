@@ -433,9 +433,9 @@ function _showRenderFailure(err) {
   const msg = err?.message || String(err);
   if (container) {
     container.innerHTML =
-       `<div style="padding:32px;text-align:center;color:var(--pauta-text-muted);max-width:360px;margin:0 auto">
-         <p style="font-size:15px;font-weight:600;margin-bottom:8px">Could not draw the score</p>
-         <p style="font-size:13px;color:rgba(74,85,104,0.75);margin-bottom:16px;line-height:1.5">${UI.escHtml(msg)}</p>
+       `<div style="padding:var(--pauta-space-2xl);text-align:center;color:var(--pauta-text-muted);max-width:360px;margin:0 auto">
+         <p style="font-size:var(--pauta-text-2xl);font-weight:600;margin-bottom:8px">Could not draw the score</p>
+         <p style="font-size:var(--pauta-text-lg);color:rgba(74,85,104,0.75);margin-bottom:16px;line-height:1.5">${UI.escHtml(msg)}</p>
          <button data-action="reload" class="modal-btn primary">Reload Pauta</button>
        </div>`;
   }
@@ -549,7 +549,7 @@ function _renderSystems(rc) {
       const gap = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
       gap.setAttribute('x', 0); gap.setAttribute('y', gapY);
       gap.setAttribute('width', cW); gap.setAttribute('height', 36);
-      gap.setAttribute('fill', 'var(--bg-score-area, #e8e8e8)');
+      gap.setAttribute('fill', 'var(--bg-score-area)');
       container.querySelector('svg')?.appendChild(gap);
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       line.setAttribute('x1', LAYOUT.MARGIN_X); line.setAttribute('y1', sysY - 14);
@@ -2136,7 +2136,7 @@ function renderLargeRecorder(fingArr, type = 'soprano', altIndex = 0, noteName =
   const titleEl = document.createElementNS(ns, 'text');
   titleEl.setAttribute('x', '11'); titleEl.setAttribute('y', '-60');
   titleEl.setAttribute('text-anchor', 'middle');
-  titleEl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:12px;font-weight:600;fill:#888;pointer-events:none');
+  titleEl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-md);font-weight:600;fill:#888;pointer-events:none');
   titleEl.setAttribute('transform', 'translate(11,-60) scale(1,-1) translate(-11,60)');
   titleEl.textContent = 'Fingering';
   inner.appendChild(titleEl);
@@ -2174,7 +2174,7 @@ function renderLargeRecorder(fingArr, type = 'soprano', altIndex = 0, noteName =
     return covered.has(parseInt(id));
   }
 
-  const lblSt = 'font-family:var(--pauta-font-sans);font-size:13px;font-weight:700;fill:#222;text-anchor:middle;dominant-baseline:central;pointer-events:none';
+  const lblSt = 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-lg);font-weight:700;fill:#222;text-anchor:middle;dominant-baseline:central;pointer-events:none';
   for (const [id, hx, hy] of SVG_HOLES) {
     const cov = isCov(id);
     const dr = cov ? R * 1.2 : R;
@@ -2384,7 +2384,7 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.setAttribute('pointer-events', 'none');
     const R = 7;
-    const lblStyle = 'font-family:var(--pauta-font-sans);font-size:7px;font-weight:600;fill:#555;text-anchor:start;pointer-events:none';
+    const lblStyle = 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:600;fill:#555;text-anchor:start;pointer-events:none';
     const CX = 88;
     const body = document.createElementNS(ns, 'rect');
     body.setAttribute('x', String(CX)); body.setAttribute('y', '16');
@@ -2436,12 +2436,12 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     });
     const lhLbl = document.createElementNS(ns, 'text');
     lhLbl.setAttribute('x', String(CX + 12)); lhLbl.setAttribute('y', '56');
-    lhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:6px;font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
+    lhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
     lhLbl.textContent = 'LH';
     svg.appendChild(lhLbl);
     const rhLbl = document.createElementNS(ns, 'text');
     rhLbl.setAttribute('x', String(CX + 12)); rhLbl.setAttribute('y', String(sepY + 14));
-    rhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:6px;font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
+    rhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
     rhLbl.textContent = 'RH';
     svg.appendChild(rhLbl);
     diagNoteName(svg, noteName, w / 2, 12);
@@ -2459,7 +2459,7 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.setAttribute('pointer-events', 'none');
     const CY = 65, R = 5.5;
-    const lblStyle = 'font-family:var(--pauta-font-sans);font-size:7px;font-weight:600;fill:#555;text-anchor:start;pointer-events:none';
+    const lblStyle = 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:600;fill:#555;text-anchor:start;pointer-events:none';
     const tube = document.createElementNS(ns, 'line');
     tube.setAttribute('x1', '35'); tube.setAttribute('y1', String(CY));
     tube.setAttribute('x2', '268'); tube.setAttribute('y2', String(CY));
@@ -2519,7 +2519,7 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.setAttribute('pointer-events', 'none');
     const R = 7;
-    const lblStyle = 'font-family:var(--pauta-font-sans);font-size:7px;font-weight:600;fill:#555;text-anchor:start;pointer-events:none';
+    const lblStyle = 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:600;fill:#555;text-anchor:start;pointer-events:none';
     const body = document.createElementNS(ns, 'rect');
     body.setAttribute('x', '78'); body.setAttribute('y', '16');
     body.setAttribute('width', '18'); body.setAttribute('height', '145');
@@ -2541,7 +2541,7 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     if (regActive) diagHighlight(svg, 128, 22, 4, APP.playing);
     const regLbl = document.createElementNS(ns, 'text');
     regLbl.setAttribute('x', '128'); regLbl.setAttribute('y', '18');
-    regLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:6px;font-weight:700;fill:#8a7a60;text-anchor:middle;pointer-events:none');
+    regLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#8a7a60;text-anchor:middle;pointer-events:none');
     regLbl.textContent = 'Oct';
     svg.appendChild(regLbl);
     function drawHole(cx, cy, r, isCovered, shape) {
@@ -2594,12 +2594,12 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     putLabel(99 + 6, 194 + 3, 'B');
     const lhLbl = document.createElementNS(ns, 'text');
     lhLbl.setAttribute('x', '92'); lhLbl.setAttribute('y', '52');
-    lhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:6px;font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
+    lhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
     lhLbl.textContent = 'LH';
     svg.appendChild(lhLbl);
     const rhLbl = document.createElementNS(ns, 'text');
     rhLbl.setAttribute('x', '92'); rhLbl.setAttribute('y', String(sepY + 14));
-    rhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:6px;font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
+    rhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
     rhLbl.textContent = 'RH';
     svg.appendChild(rhLbl);
     diagNoteName(svg, noteName, w / 2, 14);
@@ -2617,7 +2617,7 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.setAttribute('pointer-events', 'none');
     const CX = 85, R = 7;
-    const lblStyle = 'font-family:var(--pauta-font-sans);font-size:7px;font-weight:600;fill:#555;text-anchor:start;pointer-events:none';
+    const lblStyle = 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:600;fill:#555;text-anchor:start;pointer-events:none';
     const body = document.createElementNS(ns, 'rect');
     body.setAttribute('x', String(CX)); body.setAttribute('y', '16');
     body.setAttribute('width', '18'); body.setAttribute('height', '170');
@@ -2670,12 +2670,12 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     });
     const lhLbl = document.createElementNS(ns, 'text');
     lhLbl.setAttribute('x', String(CX + 9)); lhLbl.setAttribute('y', '50');
-    lhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:6px;font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
+    lhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
     lhLbl.textContent = 'LH';
     svg.appendChild(lhLbl);
     const rhLbl = document.createElementNS(ns, 'text');
     rhLbl.setAttribute('x', String(CX + 9)); rhLbl.setAttribute('y', String(sepY + 14));
-    rhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:6px;font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
+    rhLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
     rhLbl.textContent = 'RH';
     svg.appendChild(rhLbl);
     diagNoteName(svg, noteName, w / 2, 12);
@@ -2693,7 +2693,7 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.setAttribute('pointer-events', 'none');
     const R = 7;
-    const lblStyle = 'font-family:var(--pauta-font-sans);font-size:7px;font-weight:600;fill:#555;text-anchor:start;pointer-events:none';
+    const lblStyle = 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:600;fill:#555;text-anchor:start;pointer-events:none';
     const wing = document.createElementNS(ns, 'rect');
     wing.setAttribute('x', '58'); wing.setAttribute('y', '22');
     wing.setAttribute('width', '14'); wing.setAttribute('height', '125');
@@ -2744,12 +2744,12 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     });
     const j1 = document.createElementNS(ns, 'text');
     j1.setAttribute('x', '65'); j1.setAttribute('y', '16');
-    j1.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:5.5px;font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
+    j1.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
     j1.textContent = 'Wing';
     svg.appendChild(j1);
     const j2 = document.createElementNS(ns, 'text');
     j2.setAttribute('x', '125'); j2.setAttribute('y', '16');
-    j2.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:5.5px;font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
+    j2.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#999;text-anchor:middle;pointer-events:none');
     j2.textContent = 'Long';
     svg.appendChild(j2);
     diagNoteName(svg, noteName, w / 2, 14);
@@ -2805,7 +2805,7 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
     }
     const regLbl = document.createElementNS(ns, 'text');
     regLbl.setAttribute('x', rx); regLbl.setAttribute('y', ry + rR + 7);
-    regLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:7px;font-weight:700;fill:#8a7a60;text-anchor:middle;pointer-events:none');
+    regLbl.setAttribute('style', 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#8a7a60;text-anchor:middle;pointer-events:none');
     regLbl.textContent = type === 'clarinet' ? 'Reg' : 'Oct';
     svg.appendChild(regLbl);
   }
@@ -2814,7 +2814,7 @@ function renderWoodwindDiagram(fingArr, type, altIndex = 0, noteName = '', regAc
   const halfHole = pf.halfHole;
 
   const regionBounds = {};
-  const keyLabelStyle = 'font-family:var(--pauta-font-sans);font-size:7px;font-weight:700;fill:#8a7a60;text-anchor:middle;pointer-events:none';
+  const keyLabelStyle = 'font-family:var(--pauta-font-sans);font-size:var(--pauta-text-xs);font-weight:700;fill:#8a7a60;text-anchor:middle;pointer-events:none';
 
   keys.forEach(([kx, ky, label, hand, isAux], i) => {
     const isP = pressed.has(i);

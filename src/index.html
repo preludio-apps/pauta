@@ -109,7 +109,7 @@
   <span id="play-pos" title="Playback position">0:00</span>
   <button id="btn-metronome" class="btn-util" data-action="toggleMetronome" aria-label="Toggle metronome" title="Toggle metronome">Metronome</button>
   <button id="btn-countin" class="btn-util" data-action="toggleCountIn" aria-label="Toggle count-in" title="Count-in (1 measure before playback)">Count-in</button>
-  <select id="met-subdivision" data-action="setMetronomeSubdivision" title="Metronome subdivision" style="background:transparent;border:1px solid var(--border-subtle);border-radius:var(--pauta-radius-sm,6px);color:var(--text-status);font-size:11px;padding:6px 4px;min-height:44px;cursor:pointer">
+  <select id="met-subdivision" data-action="setMetronomeSubdivision" title="Metronome subdivision" style="background:transparent;border:1px solid var(--border-subtle);border-radius:var(--pauta-radius-sm);color:var(--text-status);font-size:var(--pauta-text-sm);padding:var(--pauta-space-sm) var(--pauta-space-xs);min-height:44px;cursor:pointer">
     <option value="quarter">♩</option>
     <option value="eighth">♪</option>
     <option value="triplet">♩³</option>
@@ -233,7 +233,7 @@
     </button>
     <button class="pal-btn" id="btn-rest" data-action="insertRest" title="Rest (0)" style="min-width:48px"><span class="pal-kbd" aria-hidden="true">0</span><span class="pal-sym pal-music-glyph rest-glyph" aria-hidden="true">&#xE4E5;</span><span class="pal-lbl">Rest</span></button>
   </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px 3px">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--pauta-space-xs) var(--pauta-space-xs) var(--pauta-space-xs)">
     <span id="oct-display" class="oct-display">Octave 4</span>
     <span style="display:flex;gap:6px;align-items:center">
       <button id="btn-note-labels" class="note-labels-btn" data-action="toggleNoteLabels"><span id="note-labels-dot" class="note-labels-dot"></span><span id="note-labels-text">Note Names</span></button>
@@ -300,11 +300,11 @@
     <span class="tab-label">Search</span>
   </button>
   <button class="side-tab" id="tab-marks"  aria-label="Dynamics" data-action="togglePanel" data-panel="marks">
-    <span class="tab-icon pal-sym-italic" style="font-weight:700;font-size:15px">mf</span>
+    <span class="tab-icon pal-sym-italic" style="font-weight:700;font-size:var(--pauta-text-2xl)">mf</span>
     <span class="tab-label">Marks</span>
   </button>
   <button class="side-tab" id="tab-artic"  aria-label="Articulations" data-action="togglePanel" data-panel="artic">
-    <span class="tab-icon" style="font-weight:700;font-size:18px">></span>
+    <span class="tab-icon" style="font-weight:700;font-size:var(--pauta-text-3xl)">></span>
     <span class="tab-label">Artic</span>
   </button>
   <button class="side-tab" id="tab-lines"  aria-label="Lines" data-action="togglePanel" data-panel="lines">
@@ -316,7 +316,7 @@
     <span class="tab-label">Text</span>
   </button>
   <button class="side-tab" id="tab-clef"   aria-label="Clef" data-action="togglePanel" data-panel="clef">
-    <span class="tab-icon" style="font-size:20px;font-family:serif;line-height:1">𝄞</span>
+    <span class="tab-icon" style="font-size:var(--pauta-text-3xl);font-family:serif;line-height:1">𝄞</span>
     <span class="tab-label">Clef</span>
   </button>
   <button class="side-tab" id="tab-bars"   aria-label="Barlines" data-action="togglePanel" data-panel="bars">
@@ -324,7 +324,7 @@
     <span class="tab-label">Bars</span>
   </button>
   <button class="side-tab" id="tab-tempo"  aria-label="Tempo" data-action="togglePanel" data-panel="tempo">
-    <span class="tab-icon" style="font-size:13px;white-space:nowrap">♩=</span>
+    <span class="tab-icon" style="font-size:var(--pauta-text-lg);white-space:nowrap">♩=</span>
     <span class="tab-label">Tempo</span>
   </button>
 </div>
@@ -335,7 +335,7 @@
   <div class="panel-page" id="panel-search">
     <div class="panel-title">Search Palette</div>
     <div style="margin:6px 0 8px">
-      <input id="search-input" type="text" aria-label="Search notation elements" placeholder="Search notation elements…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:var(--pauta-radius-sm,6px);border:1px solid var(--border-subtle);color:var(--text-btn);font-size:13px;outline:none">
+      <input id="search-input" type="text" aria-label="Search notation elements" placeholder="Search notation elements…" style="width:100%;box-sizing:border-box;padding:var(--pauta-space-sm) var(--pauta-space-md);border-radius:var(--pauta-radius-sm);border:1px solid var(--border-subtle);color:var(--text-btn);font-size:var(--pauta-text-lg);outline:none">
     </div>
     <div id="search-results" style="display:flex;flex-direction:column;gap:4px;max-height:400px;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
   </div>
@@ -376,35 +376,35 @@
     <div class="panel-section-label">Common</div>
     <div class="panel-grid">
       <button class="panel-btn" aria-label="Staccato" data-action="applyArticulation" data-type="staccato"><span class="panel-sym">·</span><span class="panel-lbl">Staccato</span></button>
-      <button class="panel-btn" aria-label="Accent" data-action="applyArticulation" data-type="accent"><span class="panel-sym" style="font-size:13px">&gt;</span><span class="panel-lbl">Accent</span></button>
-      <button class="panel-btn" aria-label="Tenuto" data-action="applyArticulation" data-type="tenuto"><span class="panel-sym" style="font-size:13px">—</span><span class="panel-lbl">Tenuto</span></button>
-      <button class="panel-btn" aria-label="Marcato" data-action="applyArticulation" data-type="marcato"><span class="panel-sym" style="font-size:13px">^</span><span class="panel-lbl">Marcato</span></button>
+      <button class="panel-btn" aria-label="Accent" data-action="applyArticulation" data-type="accent"><span class="panel-sym" style="font-size:var(--pauta-text-lg)">&gt;</span><span class="panel-lbl">Accent</span></button>
+      <button class="panel-btn" aria-label="Tenuto" data-action="applyArticulation" data-type="tenuto"><span class="panel-sym" style="font-size:var(--pauta-text-lg)">—</span><span class="panel-lbl">Tenuto</span></button>
+      <button class="panel-btn" aria-label="Marcato" data-action="applyArticulation" data-type="marcato"><span class="panel-sym" style="font-size:var(--pauta-text-lg)">^</span><span class="panel-lbl">Marcato</span></button>
     </div>
     <div class="panel-section-label">Combinations</div>
     <div class="panel-grid">
-      <button class="panel-btn" aria-label="Portato" data-action="applyArticulation" data-type="staccato+tenuto"><span class="panel-sym" style="font-size:11px">·—</span><span class="panel-lbl">Portato</span></button>
-      <button class="panel-btn" aria-label="Tenuto accent" data-action="applyArticulation" data-type="tenuto+accent"><span class="panel-sym" style="font-size:11px">—&gt;</span><span class="panel-lbl">Ten.+Acc.</span></button>
-      <button class="panel-btn" aria-label="Staccato accent" data-action="applyArticulation" data-type="staccato+accent"><span class="panel-sym" style="font-size:11px">·&gt;</span><span class="panel-lbl">Stacc.+Acc.</span></button>
-      <button class="panel-btn" aria-label="Martellato" data-action="applyArticulation" data-type="marcato+staccato"><span class="panel-sym" style="font-size:11px">^·</span><span class="panel-lbl">Martellato</span></button>
+      <button class="panel-btn" aria-label="Portato" data-action="applyArticulation" data-type="staccato+tenuto"><span class="panel-sym" style="font-size:var(--pauta-text-sm)">·—</span><span class="panel-lbl">Portato</span></button>
+      <button class="panel-btn" aria-label="Tenuto accent" data-action="applyArticulation" data-type="tenuto+accent"><span class="panel-sym" style="font-size:var(--pauta-text-sm)">—&gt;</span><span class="panel-lbl">Ten.+Acc.</span></button>
+      <button class="panel-btn" aria-label="Staccato accent" data-action="applyArticulation" data-type="staccato+accent"><span class="panel-sym" style="font-size:var(--pauta-text-sm)">·&gt;</span><span class="panel-lbl">Stacc.+Acc.</span></button>
+      <button class="panel-btn" aria-label="Martellato" data-action="applyArticulation" data-type="marcato+staccato"><span class="panel-sym" style="font-size:var(--pauta-text-sm)">^·</span><span class="panel-lbl">Martellato</span></button>
     </div>
     <div class="panel-section-label">Other</div>
     <div class="panel-grid">
       <button class="panel-btn" aria-label="Fermata" data-action="applyArticulation" data-type="fermata"><span class="panel-sym">𝄐</span><span class="panel-lbl">Fermata</span></button>
-      <button class="panel-btn" aria-label="Staccatissimo" data-action="applyArticulation" data-type="staccatissimo"><span class="panel-sym" style="font-size:18px">▾</span><span class="panel-lbl">Staccatiss.</span></button>
-      <button class="panel-btn" aria-label="Trill" data-action="applyArticulation" data-type="trill"><span class="panel-sym" style="font-size:12px">tr~</span><span class="panel-lbl">Trill</span></button>
-      <button class="panel-btn" aria-label="Remove articulation" data-action="applyArticulation" data-type=""><span class="panel-sym" style="font-size:12px">✕</span><span class="panel-lbl">Remove</span></button>
+      <button class="panel-btn" aria-label="Staccatissimo" data-action="applyArticulation" data-type="staccatissimo"><span class="panel-sym" style="font-size:var(--pauta-text-3xl)">▾</span><span class="panel-lbl">Staccatiss.</span></button>
+      <button class="panel-btn" aria-label="Trill" data-action="applyArticulation" data-type="trill"><span class="panel-sym" style="font-size:var(--pauta-text-md)">tr~</span><span class="panel-lbl">Trill</span></button>
+      <button class="panel-btn" aria-label="Remove articulation" data-action="applyArticulation" data-type=""><span class="panel-sym" style="font-size:var(--pauta-text-md)">✕</span><span class="panel-lbl">Remove</span></button>
     </div>
     <div class="panel-section-label">Fingering</div>
-    <p style="color:var(--pal-label);font-size:10px;line-height:1.4;margin-bottom:5px">
+    <p style="color:var(--pal-label);font-size:var(--pauta-text-xs);line-height:1.4;margin-bottom:5px">
       Select a note, then tap a number to add or remove fingering.</p>
     <div class="panel-grid">
-      <button class="panel-btn" aria-label="Fingering thumb" data-action="applyFingering" data-f="1"><span class="panel-sym" style="font-size:14px;font-weight:700">1</span><span class="panel-lbl">Thumb</span></button>
-      <button class="panel-btn" aria-label="Fingering index" data-action="applyFingering" data-f="2"><span class="panel-sym" style="font-size:14px;font-weight:700">2</span><span class="panel-lbl">Index</span></button>
-      <button class="panel-btn" aria-label="Fingering middle" data-action="applyFingering" data-f="3"><span class="panel-sym" style="font-size:14px;font-weight:700">3</span><span class="panel-lbl">Middle</span></button>
-      <button class="panel-btn" aria-label="Fingering ring" data-action="applyFingering" data-f="4"><span class="panel-sym" style="font-size:14px;font-weight:700">4</span><span class="panel-lbl">Ring</span></button>
-      <button class="panel-btn" aria-label="Fingering pinky" data-action="applyFingering" data-f="5"><span class="panel-sym" style="font-size:14px;font-weight:700">5</span><span class="panel-lbl">Pinky</span></button>
+      <button class="panel-btn" aria-label="Fingering thumb" data-action="applyFingering" data-f="1"><span class="panel-sym" style="font-size:var(--pauta-text-xl);font-weight:700">1</span><span class="panel-lbl">Thumb</span></button>
+      <button class="panel-btn" aria-label="Fingering index" data-action="applyFingering" data-f="2"><span class="panel-sym" style="font-size:var(--pauta-text-xl);font-weight:700">2</span><span class="panel-lbl">Index</span></button>
+      <button class="panel-btn" aria-label="Fingering middle" data-action="applyFingering" data-f="3"><span class="panel-sym" style="font-size:var(--pauta-text-xl);font-weight:700">3</span><span class="panel-lbl">Middle</span></button>
+      <button class="panel-btn" aria-label="Fingering ring" data-action="applyFingering" data-f="4"><span class="panel-sym" style="font-size:var(--pauta-text-xl);font-weight:700">4</span><span class="panel-lbl">Ring</span></button>
+      <button class="panel-btn" aria-label="Fingering pinky" data-action="applyFingering" data-f="5"><span class="panel-sym" style="font-size:var(--pauta-text-xl);font-weight:700">5</span><span class="panel-lbl">Pinky</span></button>
       <button class="panel-btn" aria-label="Remove fingering" data-action="applyFingering" data-f="">
-        <span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Remove</span>
+        <span class="panel-sym" style="font-size:var(--pauta-text-sm)">✕</span><span class="panel-lbl">Remove</span>
       </button>
     </div>
   </div>
@@ -425,7 +425,7 @@
     </div>
     <div class="panel-section-label">Tools</div>
     <div class="panel-grid">
-      <button class="panel-btn" id="btn-eraser" aria-label="Eraser" data-action="toggleEraser"><span class="panel-sym" style="font-size:16px">🧹</span><span class="panel-lbl">Eraser</span></button>
+      <button class="panel-btn" id="btn-eraser" aria-label="Eraser" data-action="toggleEraser"><span class="panel-sym" style="font-size:var(--pauta-text-2xl)">🧹</span><span class="panel-lbl">Eraser</span></button>
     </div>
   </div>
 
@@ -434,19 +434,19 @@
     <div class="panel-title">Clef</div>
     <div class="panel-grid">
       <button class="panel-btn" aria-label="Treble clef" data-action="applyClefChange" data-type="treble">
-        <span class="panel-sym" style="font-size:22px;font-family:serif;line-height:1">𝄞</span>
+        <span class="panel-sym" style="font-size:var(--pauta-text-3xl);font-family:serif;line-height:1">𝄞</span>
         <span class="panel-lbl">Treble</span>
       </button>
       <button class="panel-btn" aria-label="Bass clef" data-action="applyClefChange" data-type="bass">
-        <span class="panel-sym" style="font-size:22px;font-family:serif;line-height:1">𝄢</span>
+        <span class="panel-sym" style="font-size:var(--pauta-text-3xl);font-family:serif;line-height:1">𝄢</span>
         <span class="panel-lbl">Bass</span>
       </button>
       <button class="panel-btn" aria-label="Alto C clef" data-action="applyClefChange" data-type="alto">
-        <span class="panel-sym" style="font-size:22px;font-family:serif;line-height:1">𝄡</span>
+        <span class="panel-sym" style="font-size:var(--pauta-text-3xl);font-family:serif;line-height:1">𝄡</span>
         <span class="panel-lbl">Alto</span>
       </button>
       <button class="panel-btn" aria-label="Tenor C clef" data-action="applyClefChange" data-type="tenor">
-        <span class="panel-sym" style="font-size:22px;font-family:serif;line-height:1">𝄡</span>
+        <span class="panel-sym" style="font-size:var(--pauta-text-3xl);font-family:serif;line-height:1">𝄡</span>
         <span class="panel-lbl">Tenor</span>
       </button>
       <button class="panel-btn" aria-label="Percussion clef" data-action="applyClefChange" data-type="percussion">
@@ -459,23 +459,23 @@
         <span class="panel-lbl">Percussion</span>
       </button>
       <button class="panel-btn" aria-label="Remove clef" data-action="applyClefChange" data-type="">
-        <span class="panel-sym" style="font-size:11px">✕</span>
+        <span class="panel-sym" style="font-size:var(--pauta-text-sm)">✕</span>
         <span class="panel-lbl">Remove</span>
       </button>
     </div>
     <div class="panel-section-label">Key Signature</div>
     <div class="panel-grid" style="grid-template-columns:repeat(5,1fr)">
-      <button class="panel-btn" aria-label="Key of F major 1 flat" data-action="applyKeySig" data-ks="-1"><span class="panel-sym" style="font-size:13px;font-weight:700">F</span><span class="panel-lbl">1♭</span></button>
-      <button class="panel-btn" aria-label="Key of B flat major 2 flats" data-action="applyKeySig" data-ks="-2"><span class="panel-sym" style="font-size:13px;font-weight:700">B♭</span><span class="panel-lbl">2♭</span></button>
-      <button class="panel-btn" aria-label="Key of E flat major 3 flats" data-action="applyKeySig" data-ks="-3"><span class="panel-sym" style="font-size:13px;font-weight:700">E♭</span><span class="panel-lbl">3♭</span></button>
-      <button class="panel-btn" aria-label="Key of A flat major 4 flats" data-action="applyKeySig" data-ks="-4"><span class="panel-sym" style="font-size:13px;font-weight:700">A♭</span><span class="panel-lbl">4♭</span></button>
-      <button class="panel-btn" aria-label="Key of C major no sharps or flats" data-action="applyKeySig" data-ks="0"><span class="panel-sym" style="font-size:13px;font-weight:700">C</span><span class="panel-lbl">♮</span></button>
-      <button class="panel-btn" aria-label="Key of G major 1 sharp" data-action="applyKeySig" data-ks="1"><span class="panel-sym" style="font-size:13px;font-weight:700">G</span><span class="panel-lbl">1♯</span></button>
-      <button class="panel-btn" aria-label="Key of D major 2 sharps" data-action="applyKeySig" data-ks="2"><span class="panel-sym" style="font-size:13px;font-weight:700">D</span><span class="panel-lbl">2♯</span></button>
-      <button class="panel-btn" aria-label="Key of A major 3 sharps" data-action="applyKeySig" data-ks="3"><span class="panel-sym" style="font-size:13px;font-weight:700">A</span><span class="panel-lbl">3♯</span></button>
-      <button class="panel-btn" aria-label="Key of E major 4 sharps" data-action="applyKeySig" data-ks="4"><span class="panel-sym" style="font-size:13px;font-weight:700">E</span><span class="panel-lbl">4♯</span></button>
+      <button class="panel-btn" aria-label="Key of F major 1 flat" data-action="applyKeySig" data-ks="-1"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">F</span><span class="panel-lbl">1♭</span></button>
+      <button class="panel-btn" aria-label="Key of B flat major 2 flats" data-action="applyKeySig" data-ks="-2"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">B♭</span><span class="panel-lbl">2♭</span></button>
+      <button class="panel-btn" aria-label="Key of E flat major 3 flats" data-action="applyKeySig" data-ks="-3"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">E♭</span><span class="panel-lbl">3♭</span></button>
+      <button class="panel-btn" aria-label="Key of A flat major 4 flats" data-action="applyKeySig" data-ks="-4"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">A♭</span><span class="panel-lbl">4♭</span></button>
+      <button class="panel-btn" aria-label="Key of C major no sharps or flats" data-action="applyKeySig" data-ks="0"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">C</span><span class="panel-lbl">♮</span></button>
+      <button class="panel-btn" aria-label="Key of G major 1 sharp" data-action="applyKeySig" data-ks="1"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">G</span><span class="panel-lbl">1♯</span></button>
+      <button class="panel-btn" aria-label="Key of D major 2 sharps" data-action="applyKeySig" data-ks="2"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">D</span><span class="panel-lbl">2♯</span></button>
+      <button class="panel-btn" aria-label="Key of A major 3 sharps" data-action="applyKeySig" data-ks="3"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">A</span><span class="panel-lbl">3♯</span></button>
+      <button class="panel-btn" aria-label="Key of E major 4 sharps" data-action="applyKeySig" data-ks="4"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">E</span><span class="panel-lbl">4♯</span></button>
       <button class="panel-btn" aria-label="More key signatures" data-action="showKeySigDialog">
-        <span class="panel-sym" style="font-size:11px">⋯</span><span class="panel-lbl">More</span>
+        <span class="panel-sym" style="font-size:var(--pauta-text-sm)">⋯</span><span class="panel-lbl">More</span>
       </button>
     </div>
     <div class="panel-section-label">Time Signature</div>
@@ -523,7 +523,7 @@
         </svg>
       </span><span class="panel-lbl">6/8</span></button>
       <button class="panel-btn" aria-label="More time signatures" data-action="showTimeSigDialog">
-        <span class="panel-sym" style="font-size:11px">⋯</span><span class="panel-lbl">More</span>
+        <span class="panel-sym" style="font-size:var(--pauta-text-sm)">⋯</span><span class="panel-lbl">More</span>
       </button>
     </div>
   </div>
@@ -533,17 +533,17 @@
     <div class="panel-title">Barlines</div>
     <div class="panel-section-label">Barline Type</div>
     <div class="panel-grid">
-      <button class="panel-btn" aria-label="Normal barline" data-action="applyBarline" data-type="single"><span class="panel-sym" style="font-size:18px">|</span><span class="panel-lbl">Normal</span></button>
-      <button class="panel-btn" aria-label="Double barline" data-action="applyBarline" data-type="double"><span class="panel-sym" style="font-size:18px">‖</span><span class="panel-lbl">Double</span></button>
+      <button class="panel-btn" aria-label="Normal barline" data-action="applyBarline" data-type="single"><span class="panel-sym" style="font-size:var(--pauta-text-3xl)">|</span><span class="panel-lbl">Normal</span></button>
+      <button class="panel-btn" aria-label="Double barline" data-action="applyBarline" data-type="double"><span class="panel-sym" style="font-size:var(--pauta-text-3xl)">‖</span><span class="panel-lbl">Double</span></button>
       <button class="panel-btn" aria-label="Final barline" data-action="applyBarline" data-type="end"><span class="panel-sym" style="font-size:0">
         <svg width="18" height="18" viewBox="0 0 10 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
           <line x1="2" y1="0" x2="2" y2="28"/>
           <rect x="5" y="0" width="4" height="28" rx="0.8"/>
         </svg>
       </span><span class="panel-lbl">Final</span></button>
-      <button class="panel-btn" aria-label="Repeat start barline" data-action="applyBarline" data-type="repeat_begin"><span class="panel-sym" style="font-size:14px">|:</span><span class="panel-lbl">Rep. Start</span></button>
-      <button class="panel-btn" aria-label="Repeat end barline" data-action="applyBarline" data-type="repeat_end"><span class="panel-sym" style="font-size:14px">:|</span><span class="panel-lbl">Rep. End</span></button>
-      <button class="panel-btn" aria-label="Repeat both barline" data-action="applyBarline" data-type="repeat_both"><span class="panel-sym" style="font-size:14px">:|:</span><span class="panel-lbl">Rep. Both</span></button>
+      <button class="panel-btn" aria-label="Repeat start barline" data-action="applyBarline" data-type="repeat_begin"><span class="panel-sym" style="font-size:var(--pauta-text-xl)">|:</span><span class="panel-lbl">Rep. Start</span></button>
+      <button class="panel-btn" aria-label="Repeat end barline" data-action="applyBarline" data-type="repeat_end"><span class="panel-sym" style="font-size:var(--pauta-text-xl)">:|</span><span class="panel-lbl">Rep. End</span></button>
+      <button class="panel-btn" aria-label="Repeat both barline" data-action="applyBarline" data-type="repeat_both"><span class="panel-sym" style="font-size:var(--pauta-text-xl)">:|:</span><span class="panel-lbl">Rep. Both</span></button>
     </div>
   </div>
 
@@ -555,23 +555,23 @@
       ✓ Show on score
     </button>
     <div class="panel-section-label">Slow</div>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Larghissimo" data-bpm="24">Larghissimo <span style="opacity:0.5;font-size:9px">♩=24</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Grave" data-bpm="40">Grave <span style="opacity:0.5;font-size:9px">♩=40</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Largo" data-bpm="50">Largo <span style="opacity:0.5;font-size:9px">♩=50</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Lento" data-bpm="52">Lento <span style="opacity:0.5;font-size:9px">♩=52</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Larghetto" data-bpm="60">Larghetto <span style="opacity:0.5;font-size:9px">♩=60</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Adagio" data-bpm="66">Adagio <span style="opacity:0.5;font-size:9px">♩=66</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Adagietto" data-bpm="72">Adagietto <span style="opacity:0.5;font-size:9px">♩=72</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Larghissimo" data-bpm="24">Larghissimo <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=24</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Grave" data-bpm="40">Grave <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=40</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Largo" data-bpm="50">Largo <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=50</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Lento" data-bpm="52">Lento <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=52</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Larghetto" data-bpm="60">Larghetto <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=60</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Adagio" data-bpm="66">Adagio <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=66</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Adagietto" data-bpm="72">Adagietto <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=72</span></button>
     <div class="panel-section-label">Medium</div>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Andante" data-bpm="76">Andante <span style="opacity:0.5;font-size:9px">♩=76</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Andantino" data-bpm="88">Andantino <span style="opacity:0.5;font-size:9px">♩=88</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Moderato" data-bpm="96">Moderato <span style="opacity:0.5;font-size:9px">♩=96</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Allegretto" data-bpm="112">Allegretto <span style="opacity:0.5;font-size:9px">♩=112</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Andante" data-bpm="76">Andante <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=76</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Andantino" data-bpm="88">Andantino <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=88</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Moderato" data-bpm="96">Moderato <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=96</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Allegretto" data-bpm="112">Allegretto <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=112</span></button>
     <div class="panel-section-label">Fast</div>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Allegro" data-bpm="132">Allegro <span style="opacity:0.5;font-size:9px">♩=132</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Vivace" data-bpm="160">Vivace <span style="opacity:0.5;font-size:9px">♩=160</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Presto" data-bpm="184">Presto <span style="opacity:0.5;font-size:9px">♩=184</span></button>
-    <button class="panel-btn-wide" data-action="applyTempo" data-name="Prestissimo" data-bpm="208">Prestissimo <span style="opacity:0.5;font-size:9px">♩=208</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Allegro" data-bpm="132">Allegro <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=132</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Vivace" data-bpm="160">Vivace <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=160</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Presto" data-bpm="184">Presto <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=184</span></button>
+    <button class="panel-btn-wide" data-action="applyTempo" data-name="Prestissimo" data-bpm="208">Prestissimo <span style="opacity:0.5;font-size:var(--pauta-text-xs)">♩=208</span></button>
   </div>
 
   <!-- Text panel -->
@@ -585,25 +585,25 @@
     <button class="panel-btn-wide danger-btn" aria-label="Remove chord symbol" data-action="clearChordSymbol">✕ Remove Chord</button>
     <div class="panel-section-label">Rehearsal Mark</div>
     <div class="panel-grid">
-      <button class="panel-btn" aria-label="Rehearsal mark letter" data-action="addRehearsalMark" data-type="letter"><span class="panel-sym" style="font-size:13px;font-weight:700">A</span><span class="panel-lbl">Letter</span></button>
-      <button class="panel-btn" aria-label="Rehearsal mark number" data-action="addRehearsalMark" data-type="number"><span class="panel-sym" style="font-size:13px;font-weight:700">1</span><span class="panel-lbl">Number</span></button>
-      <button class="panel-btn" aria-label="Custom rehearsal mark" data-action="editRehearsalMark"><span class="panel-sym" style="font-size:11px">✎</span><span class="panel-lbl">Custom</span></button>
-      <button class="panel-btn" aria-label="Remove rehearsal mark" data-action="clearRehearsalMark"><span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Remove</span></button>
+      <button class="panel-btn" aria-label="Rehearsal mark letter" data-action="addRehearsalMark" data-type="letter"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">A</span><span class="panel-lbl">Letter</span></button>
+      <button class="panel-btn" aria-label="Rehearsal mark number" data-action="addRehearsalMark" data-type="number"><span class="panel-sym" style="font-size:var(--pauta-text-lg);font-weight:700">1</span><span class="panel-lbl">Number</span></button>
+      <button class="panel-btn" aria-label="Custom rehearsal mark" data-action="editRehearsalMark"><span class="panel-sym" style="font-size:var(--pauta-text-sm)">✎</span><span class="panel-lbl">Custom</span></button>
+      <button class="panel-btn" aria-label="Remove rehearsal mark" data-action="clearRehearsalMark"><span class="panel-sym" style="font-size:var(--pauta-text-sm)">✕</span><span class="panel-lbl">Remove</span></button>
     </div>
     <div class="panel-section-label">Navigation Markers</div>
     <div class="panel-grid">
-      <button class="panel-btn" aria-label="Segno marker" data-action="applyMarker" data-type="segno"><span class="panel-sym" style="font-size:18px;font-family:'Bravura',serif">&#xE047;</span><span class="panel-lbl">Segno</span></button>
-      <button class="panel-btn" aria-label="Coda marker" data-action="applyMarker" data-type="coda"><span class="panel-sym" style="font-size:18px;position:relative">
+      <button class="panel-btn" aria-label="Segno marker" data-action="applyMarker" data-type="segno"><span class="panel-sym" style="font-size:var(--pauta-text-3xl);font-family:'Bravura',serif">&#xE047;</span><span class="panel-lbl">Segno</span></button>
+      <button class="panel-btn" aria-label="Coda marker" data-action="applyMarker" data-type="coda"><span class="panel-sym" style="font-size:var(--pauta-text-3xl);position:relative">
         <svg width="18" height="18" viewBox="0 0 18 18" style="display:block;position:absolute;top:0;left:50%;transform:translateX(-50%)">
           <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
           <line x1="9" y1="0" x2="9" y2="18" stroke="currentColor" stroke-width="1.6"/>
           <line x1="3" y1="9" x2="15" y2="9" stroke="currentColor" stroke-width="1.6"/>
         </svg>
         &#x200B;</span><span class="panel-lbl">Coda</span></button>
-      <button class="panel-btn" aria-label="Fine marker" data-action="applyMarker" data-type="fine"><span class="panel-sym" style="font-size:11px;font-style:italic;font-weight:bold">Fine</span><span class="panel-lbl">Fine</span></button>
-      <button class="panel-btn" aria-label="Da Capo" data-action="applyMarker" data-type="dc"><span class="panel-sym" style="font-size:12px;font-style:italic;font-weight:bold">D.C.</span><span class="panel-lbl">Da Capo</span></button>
-      <button class="panel-btn" aria-label="Dal Segno" data-action="applyMarker" data-type="ds"><span class="panel-sym" style="font-size:12px;font-style:italic;font-weight:bold">D.S.</span><span class="panel-lbl">Dal Segno</span></button>
-      <button class="panel-btn" aria-label="Clear navigation markers" data-action="clearMarker"><span class="panel-sym" style="font-size:11px">✕</span><span class="panel-lbl">Clear</span></button>
+      <button class="panel-btn" aria-label="Fine marker" data-action="applyMarker" data-type="fine"><span class="panel-sym" style="font-size:var(--pauta-text-sm);font-style:italic;font-weight:bold">Fine</span><span class="panel-lbl">Fine</span></button>
+      <button class="panel-btn" aria-label="Da Capo" data-action="applyMarker" data-type="dc"><span class="panel-sym" style="font-size:var(--pauta-text-md);font-style:italic;font-weight:bold">D.C.</span><span class="panel-lbl">Da Capo</span></button>
+      <button class="panel-btn" aria-label="Dal Segno" data-action="applyMarker" data-type="ds"><span class="panel-sym" style="font-size:var(--pauta-text-md);font-style:italic;font-weight:bold">D.S.</span><span class="panel-lbl">Dal Segno</span></button>
+      <button class="panel-btn" aria-label="Clear navigation markers" data-action="clearMarker"><span class="panel-sym" style="font-size:var(--pauta-text-sm)">✕</span><span class="panel-lbl">Clear</span></button>
     </div>
     <div class="panel-section-label" style="margin-top:8px">Lyrics</div>
     <button class="panel-btn-wide" aria-label="Edit lyrics" data-action="editLyric">✎ Edit Lyric</button>
@@ -628,7 +628,7 @@
       <button class="panel-btn" id="btn-lyric-bold"   data-action="toggleLyricStyle" data-style="bold"   style="flex:1;font-weight:700">B</button>
       <button class="panel-btn" id="btn-lyric-italic" data-action="toggleLyricStyle" data-style="italic" style="flex:1;font-style:italic">I</button>
     </div>
-    <p style="color:var(--pal-label);font-size:10px;margin-top:8px;line-height:1.4;text-align:center">
+    <p style="color:var(--pal-label);font-size:var(--pauta-text-xs);margin-top:8px;line-height:1.4;text-align:center">
       Select a note, tap Edit Lyric.<br>
       Dash (–) → next syllable<br>
       Space → next word
