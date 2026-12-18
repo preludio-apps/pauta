@@ -1127,13 +1127,16 @@ body{
 
 @media (max-width: 820px) {
   .toolbar-parts { display:none; }
-  .toolbar-notation .btn-top:not(#btn-input-mode) { display:none; }
   .toolbar-history .btn-top span { display:none; }
   #score-title { max-width:140px; }
   #transport-bar #btn-mixer,
   #transport-bar #met-subdivision { display:none; }
   #transport-bar .tempo-wrap { max-width:120px; }
   #play-pos { margin-left:4px; }
+}
+
+@media (max-width: 760px) {
+  .toolbar-notation .btn-top:not(#btn-input-mode) { display:none; }
 }
 
 /* ── Portrait / narrow-screen ── */
