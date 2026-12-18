@@ -230,7 +230,7 @@
       </span>
       <span class="pal-lbl">Oct ↑</span>
     </button>
-    <button class="pal-btn" data-action="insertRest" title="Rest (0)" style="min-width:48px"><span class="pal-kbd" aria-hidden="true">0</span><span class="pal-sym pal-music-glyph rest-glyph" aria-hidden="true">&#xE4E5;</span><span class="pal-lbl">Rest</span></button>
+    <button class="pal-btn" id="btn-rest" data-action="insertRest" title="Rest (0)" style="min-width:48px"><span class="pal-kbd" aria-hidden="true">0</span><span class="pal-sym pal-music-glyph rest-glyph" aria-hidden="true">&#xE4E5;</span><span class="pal-lbl">Rest</span></button>
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px 3px">
     <span id="oct-display" class="oct-display">Octave 4</span>
@@ -984,7 +984,6 @@ body{
   background:#e5e5e5;
   color:var(--text-status);
 }
-#palette-body > div:last-child{display:none!important}
 .shortcut-hint{
   margin-left:auto;
   color:var(--text-status);
@@ -12258,6 +12257,8 @@ async function _exportPDF(pageSize) {
 function showWelcomeModal() {
   const seen = LS.getItem('pauta_welcome_seen');
   if (seen) return;
+  // Don't clobber an existing modal (restore prompt / new-score dialog).
+  if (document.querySelector('.modal-overlay')) return;
   const existing = LS.getItem('pauta_student_name') || '';
   UI.makeModal(`
     <div class="pauta-text-center" style="padding:4px 0">
@@ -12271,7 +12272,8 @@ function showWelcomeModal() {
   const go = document.getElementById('pauta-welcome-go');
   const submit = () => {
     const name = (inp.value || '').trim();
-    if (name) { LS.setItem('pauta_student_name', name); LS.setItem('pauta_welcome_seen', '1'); AUDIO._updateDocTitle(); }
+    if (name) { LS.setItem('pauta_student_name', name); AUDIO._updateDocTitle(); }
+    LS.setItem('pauta_welcome_seen', '1');
     UI.closeModal();
   };
   go.addEventListener('click', submit);
@@ -15167,7 +15169,15 @@ function makeModal(inner) {
   document.body.appendChild(ov);
   ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
 }
-function closeModal() { document.querySelectorAll('.modal-overlay').forEach(e=>e.remove()); }
+function closeModal() {
+  const hadModal = !!document.querySelector('.modal-overlay');
+  document.querySelectorAll('.modal-overlay').forEach(e=>e.remove());
+  // Boot creates a default score but defers rendering until New Score completes.
+  // If the user dismisses that dialog, render the default score instead of leaving a blank canvas.
+  if (hadModal && APP.score && !document.getElementById('score-svg')?.querySelector('svg')) {
+    try { RENDER.renderScore(); } catch(e) { /* non-fatal */ }
+  }
+}
 
 let _activeDropdown = null;
 function showDropdown(btnEl, items) {
@@ -15467,8 +15477,15 @@ function bootApp() {
   // Offer to restore any autosaved score; opens New Score dialog if none found
   _checkAndOfferRestore(showNewScoreDialog);
 
-  // Show welcome modal on first launch
-  setTimeout(() => AUDIO.showWelcomeModal(), 600);
+  // Show welcome modal on first launch, but don't clobber restore/new-score.
+  setTimeout(function tryWelcome(attempts = 0) {
+    if (LS.getItem('pauta_welcome_seen')) return;
+    if (document.querySelector('.modal-overlay')) {
+      if (attempts < 40) setTimeout(() => tryWelcome(attempts + 1), 500);
+      return;
+    }
+    AUDIO.showWelcomeModal();
+  }, 600);
 
   // Double-tap on title for touch devices (set up once)
   let _titleTapT = 0;

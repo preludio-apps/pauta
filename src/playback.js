@@ -541,6 +541,8 @@ async function _exportPDF(pageSize) {
 function showWelcomeModal() {
   const seen = LS.getItem('pauta_welcome_seen');
   if (seen) return;
+  // Don't clobber an existing modal (restore prompt / new-score dialog).
+  if (document.querySelector('.modal-overlay')) return;
   const existing = LS.getItem('pauta_student_name') || '';
   UI.makeModal(`
     <div class="pauta-text-center" style="padding:4px 0">
@@ -554,7 +556,8 @@ function showWelcomeModal() {
   const go = document.getElementById('pauta-welcome-go');
   const submit = () => {
     const name = (inp.value || '').trim();
-    if (name) { LS.setItem('pauta_student_name', name); LS.setItem('pauta_welcome_seen', '1'); AUDIO._updateDocTitle(); }
+    if (name) { LS.setItem('pauta_student_name', name); AUDIO._updateDocTitle(); }
+    LS.setItem('pauta_welcome_seen', '1');
     UI.closeModal();
   };
   go.addEventListener('click', submit);

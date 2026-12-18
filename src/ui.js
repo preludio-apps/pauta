@@ -2174,7 +2174,15 @@ function makeModal(inner) {
   document.body.appendChild(ov);
   ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
 }
-function closeModal() { document.querySelectorAll('.modal-overlay').forEach(e=>e.remove()); }
+function closeModal() {
+  const hadModal = !!document.querySelector('.modal-overlay');
+  document.querySelectorAll('.modal-overlay').forEach(e=>e.remove());
+  // Boot creates a default score but defers rendering until New Score completes.
+  // If the user dismisses that dialog, render the default score instead of leaving a blank canvas.
+  if (hadModal && APP.score && !document.getElementById('score-svg')?.querySelector('svg')) {
+    try { RENDER.renderScore(); } catch(e) { /* non-fatal */ }
+  }
+}
 
 let _activeDropdown = null;
 function showDropdown(btnEl, items) {
@@ -2474,8 +2482,15 @@ function bootApp() {
   // Offer to restore any autosaved score; opens New Score dialog if none found
   _checkAndOfferRestore(showNewScoreDialog);
 
-  // Show welcome modal on first launch
-  setTimeout(() => AUDIO.showWelcomeModal(), 600);
+  // Show welcome modal on first launch, but don't clobber restore/new-score.
+  setTimeout(function tryWelcome(attempts = 0) {
+    if (LS.getItem('pauta_welcome_seen')) return;
+    if (document.querySelector('.modal-overlay')) {
+      if (attempts < 40) setTimeout(() => tryWelcome(attempts + 1), 500);
+      return;
+    }
+    AUDIO.showWelcomeModal();
+  }, 600);
 
   // Double-tap on title for touch devices (set up once)
   let _titleTapT = 0;

@@ -347,7 +347,6 @@ body{
   background:#e5e5e5;
   color:var(--text-status);
 }
-#palette-body > div:last-child{display:none!important}
 .shortcut-hint{
   margin-left:auto;
   color:var(--text-status);
