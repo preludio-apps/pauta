@@ -7234,6 +7234,12 @@ function renderScore() {
     _renderScoreBody();
     updatePaletteForPercussion();
   } catch (err) {
+    // Headless tests load app modules without VexFlow; rendering is not
+    // expected there, so skip noisy fallback/error UI.
+    if (typeof VF === 'undefined') {
+      if (DEBUG) console.warn('[Pauta] renderScore skipped (no VexFlow):', err.message);
+      return;
+    }
     console.error('[Pauta] renderScore failed:', err);
     // Never leave the user with a dead canvas: if page view failed, fall
     // back to continuous view once (which is known to render) instead of
