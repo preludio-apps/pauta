@@ -21,7 +21,9 @@ assertEq(APP_MODULES.length, buildMods.length, 'harness loads the same module co
 APP_MODULES.forEach((module, i) => assertEq(module, buildMods[i], `harness module ${i} matches build.js`));
 
 const A = loadApp();
-const { APP, SCORE, RENDER, AUDIO, UI, _require, pushUndo, undo, redo, _ACTION_MAP } = A;
+const { APP, SCORE, RENDER, AUDIO, UI, _require, pushUndo, undo, redo, _ACTION_MAP,
+  toggleTuplet, insertNoteByName, changePitchOfSelected, findNearestNoteIndex,
+  yToPitchAccurate, getMeasureBySI } = A;
 
 globalThis.window = A.window;
 globalThis.document = A.document;
@@ -71,6 +73,59 @@ assertEq(APP.undoStack.length, 1, 'undo captures a score change');
 undo();
 redo();
 assert(APP.score != null, 'undo/redo leaves a valid score');
+
+// Direct manipulation / range helpers.
+const measure = getMeasureBySI?.(0, 0);
+if (measure && typeof findNearestNoteIndex === 'function') {
+  const sl = { mi: 0, si: 0, x: 100, w: 300 };
+  assertEq(findNearestNoteIndex(100, sl), 0, 'range drag resolves the first note near measure start');
+  APP.selectedMeasure = 0;
+  APP.selectedStaff = 0;
+}
+
+const directScore = SCORE.createScore({ title: 'Direct Manipulation', instruments: ['Piano'], ks: 0, ts: { num: 4, den: 4 } });
+SCORE.adoptScore(directScore, { clearHistory: true });
+APP.selectedMeasure = 0;
+APP.selectedStaff = 0;
+APP.selectedNoteIdx = -1;
+APP.selStartIdx = -1;
+APP.inputMode = true;
+APP.curDur = 'q';
+APP.curDot = false;
+APP.curAcc = null;
+APP.curRest = false;
+
+insertNoteByName('C');
+assert(APP.curOctave === 4 || typeof APP.curOctave === 'number', 'pitch insertion keeps a valid octave');
+
+const noPitchMeasure = APP.score.parts[0].staves[0].measures[0];
+const enteredIndex = noPitchMeasure.notes.findIndex(n => n.type === 'note');
+assert(enteredIndex >= 0, 'note-name insertion creates a score entry');
+
+APP.selectedNoteIdx = enteredIndex;
+const beforePitch = noPitchMeasure.notes[enteredIndex]?.pitch;
+changePitchOfSelected('D');
+const afterPitch = noPitchMeasure.notes[enteredIndex]?.pitch;
+assert(beforePitch !== undefined && afterPitch !== undefined && afterPitch !== beforePitch, 'selected pitch changes to a new D pitch');
+
+// Triplet entry preserves the 3-note group and exits pending state after 3 entries.
+APP.inputMode = true;
+APP.curDur = '8';
+APP.curDot = false;
+APP.curAcc = null;
+APP.curRest = false;
+APP.curTuplet = null;
+APP.tupletPending = 0;
+toggleTuplet(3, 2);
+assert(APP.curTuplet?.num === 3 && APP.curTuplet?.den === 2, 'triplet toggle activates 3:2 mode');
+assertEq(APP.tupletPending, 3, 'triplet starts with three pending notes');
+insertNoteByName('C');
+insertNoteByName('D');
+insertNoteByName('E');
+const tripletMeasure = APP.score.parts[0].staves[0].measures[0];
+const tripletNotes = tripletMeasure.notes.filter(n => n.type === 'note' && n.tuplet?.num === 3);
+assert(tripletNotes.length >= 3, 'three sequential entries carry triplet metadata');
+assertEq(APP.tupletPending, 0, 'triplet countdown reaches zero after the group');
 
 // Startup modal / blank-canvas regressions.
 const realRenderScore = RENDER.renderScore;

@@ -129,7 +129,9 @@ const APP_EXPORT_NAMES = [
   'extractScoreXML', 'buildMSCZBlob', 'NO_ARCHIVE_SCORE',
   'noteNaturalWidth', 'measureContentWidth', 'findMultiRestGroups', '_layoutScales',
   'stemDir', 'calcStemDirections', '_percussionLinePos', 'noteLetter',
-  '_getSubdivisionInfo', '_findNoteAtPlaybackTime', 'audioBufferToWav', '_ACTION_MAP'
+  '_getSubdivisionInfo', '_findNoteAtPlaybackTime', 'audioBufferToWav', '_ACTION_MAP',
+  'toggleTuplet', 'insertNoteByName', 'changePitchOfSelected', 'findNearestNoteIndex',
+  'getEventXY', 'yToPitchAccurate', 'getMeasureBySI'
 ];
 
 /**
