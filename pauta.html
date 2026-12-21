@@ -1221,11 +1221,10 @@ body{
 .nd-identity-field{
   display:flex;
   flex-direction:column;
-  gap:var(--pauta-space-xs);
   flex:1;
   min-width:0;
 }
-.nd-identity-field label{margin:0;font-size:var(--pauta-text-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.3px;color:var(--text-subtle)}
+
 .new-score-setup{
   display:grid;
   grid-template-columns:130px minmax(220px,1fr) 190px;
@@ -1479,7 +1478,7 @@ body{
 .command-palette-search>span{font-size:var(--pauta-text-2xl);color:var(--accent);font-weight:700}
 .command-palette-search input{flex:1;height:38px;border:0;outline:none;background:transparent;font:inherit;font-size:var(--pauta-text-2xl);color:var(--text-title)}
 .command-palette-search kbd{font-family:inherit;font-size:var(--pauta-text-xs);color:var(--text-status);border:1px solid var(--border-subtle);border-radius:var(--pauta-radius-sm);padding:var(--pauta-space-xs) var(--pauta-space-xs);background:var(--btn-bg)}
-.command-palette-results{max-height:min(420px,60vh);overflow-y:auto;padding:var(--pauta-space-sm)}
+.command-palette-results{max-height:min(420px,calc(80vh - 64px));overflow-y:auto;padding:var(--pauta-space-sm)}
 .command-palette-row{width:100%;min-height:52px;border:0;border-radius:var(--pauta-radius-md);background:transparent;color:var(--text-title);display:flex;align-items:center;justify-content:space-between;text-align:left;padding:var(--pauta-space-sm) var(--pauta-space-md);cursor:pointer;font:inherit}
 .command-palette-row:hover,.command-palette-row.active{background:var(--accent-bg);color:var(--accent)}
 .command-palette-copy{display:flex;flex-direction:column;gap:2px}
@@ -1886,12 +1885,26 @@ body{
   }
 }
 
+/* Hide the long keyboard-shortcut hint on narrower laptops. */
+@media (max-width:900px){
+  #shortcut-hint{display:none;}
+}
+
 /* ── Touch (iPad / coarse pointer) adjustments ── */
 @media (pointer: coarse) {
   #status-bar{height:40px;}
   .zoom-btn{width:36px;height:36px;}
   .lang-select-wrap{min-height:40px;}
   .lang-select{min-height:36px;}
+}
+
+/* ── New Score wizard: larger touch targets on coarse pointers ── */
+@media (pointer: coarse) {
+  .new-score-add,.new-score-remove{width:36px;height:36px;}
+  .new-score-stepper{width:36px;height:36px;}
+  .new-score-den-controls button{height:28px;min-width:32px;}
+  .new-score-search{height:36px;}
+  .new-score-pickup select{height:36px;}
 }
 
 /* ── Print ── */
