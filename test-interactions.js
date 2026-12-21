@@ -223,6 +223,19 @@ assert(/@media \(max-width: 600px\)[\s\S]*\.palette-scroll \{[\s\S]*width:32px/.
 assert(/@media \(max-width: 600px\)[\s\S]*\.new-score-setup \{[\s\S]*grid-template-columns:0 minmax\(0,1fr\) 0/.test(mainCss), 'narrow New Score wizard uses a single instrument column');
 assert(/@media \(max-width: 600px\)[\s\S]*\.new-score-categories,[\s\S]*display:none/.test(mainCss), 'narrow New Score hides secondary category rail');
 
+// New Score wizard layout: identity fields are side-by-side and scroll containers clip correctly.
+assert(/\.new-score-identity\s*\{[^}]*display:flex/.test(mainCss), 'New Score identity uses a flex row');
+assert(mainCss.includes('.nd-identity-field'), 'New Score identity fields use shared field wrappers');
+assert(/\.new-score-selected\s*\{[^}]*display:flex;[^}]*flex-direction:column/.test(mainCss), 'selected column is a flex column');
+assert(!/new-score-selected-list\{height:220px/.test(mainCss), 'selected list has no fixed 220px height');
+assert(/\.new-score-selected-list\{flex:1;min-height:0/.test(mainCss), 'selected list flexes to fit its column');
+// Command palette modal is widened to fit its 680px content.
+assert(/\.pauta-modal:has\(\.command-palette\)\{width:min\(680px,92vw\)/.test(mainCss), 'command palette modal is widened to fit its content');
+// Menu buttons hide only below 760px (not 820px) so they stay available on compact laptops.
+const m820 = mainCss.match(/@media \(max-width: 820px\) \{[\s\S]*?\n\}/);
+assert(!m820 || !m820[0].includes('.toolbar-notation .btn-top:not(#btn-input-mode)'), '820px block does not hide notation menu buttons');
+assert(/@media \(max-width: 760px\) \{[\s\S]*\.toolbar-notation \.btn-top:not\(#btn-input-mode\)/.test(mainCss), 'menu buttons hide below 760px');
+
 const indexSource = _rf(new URL('./src/index.html', import.meta.url), 'utf8');
 assert(!indexSource.includes('border-radius:7px'), 'editor markup has no inline 7px radius');
 assert((indexSource.match(/border-radius:var\(--pauta-radius-sm\)/g) || []).length >= 2, 'visible editor controls use the radius token');

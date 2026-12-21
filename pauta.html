@@ -1242,7 +1242,7 @@ body{
 }
 .new-score-categories{padding:var(--pauta-space-sm) var(--pauta-space-sm);background:#fafafa;overflow-y:auto}
 .new-score-instrument-list{display:flex;flex-direction:column}
-.new-score-selected{border-right:0;padding:var(--pauta-space-sm)}
+.new-score-selected{border-right:0;padding:var(--pauta-space-sm);display:flex;flex-direction:column;min-height:0;}
 .new-score-column-title{
   height:28px;display:flex;align-items:center;justify-content:space-between;
   padding:0 var(--pauta-space-sm);color:var(--text-status);font-size:var(--pauta-text-xs);font-weight:700;
@@ -1280,7 +1280,7 @@ body{
 }
 .new-score-add:hover,.new-score-remove:hover{border-color:var(--accent);color:var(--accent)}
 .new-score-add.selected{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
-.new-score-selected-list{height:220px;padding:var(--pauta-space-xs)}
+.new-score-selected-list{flex:1;min-height:0;padding:var(--pauta-space-xs)}
 .new-score-selected-row{
   height:38px;display:grid;grid-template-columns:minmax(0,1fr) 24px 26px;align-items:center;gap:4px;
   padding:0 var(--pauta-space-xs) 0 var(--pauta-space-sm);border:1px solid var(--border-subtle);border-radius:var(--pauta-radius-sm);margin-bottom:4px;
@@ -1317,7 +1317,6 @@ body{
 @media (max-width:760px){
   .pauta-modal:has(.new-score-wizard){width:96vw}
   .new-score-setup{grid-template-columns:112px minmax(180px,1fr) 170px}
-  .new-score-identity{grid-template-columns:1fr 1fr}
 }
 
 /* ── Grid Picker (time sig / key sig) ── */
@@ -1474,7 +1473,7 @@ body{
 .pauta-range{accent-color:var(--accent)}
 
 /* ── Command palette ── */
-.pauta-modal:has(.command-palette){width:min(680px,92vw)!important;max-width:680px!important;padding:0!important}
+.pauta-modal:has(.command-palette){width:min(680px,92vw)!important;max-width:680px!important}
 .command-palette{width:100%;display:flex;flex-direction:column}
 .command-palette-search{height:48px;display:flex;align-items:center;gap:10px;padding:0 var(--pauta-space-md);border-bottom:1px solid var(--border-subtle)}
 .command-palette-search>span{font-size:var(--pauta-text-2xl);color:var(--accent);font-weight:700}
@@ -1885,6 +1884,14 @@ body{
   .new-score-create {
     min-width:112px;
   }
+}
+
+/* ── Touch (iPad / coarse pointer) adjustments ── */
+@media (pointer: coarse) {
+  #status-bar{height:40px;}
+  .zoom-btn{width:36px;height:36px;}
+  .lang-select-wrap{min-height:40px;}
+  .lang-select{min-height:36px;}
 }
 
 /* ── Print ── */
