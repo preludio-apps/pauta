@@ -211,6 +211,7 @@ assert(!renderingSource.includes('border-radius:8px'), 'render failure has no 8p
 
 const uiSource = _rf(new URL('./src/ui.js', import.meta.url), 'utf8');
 assert(uiSource.includes('class="modal-btn primary" style="margin-top:18px">Retry'), 'library retry uses a standard primary button');
+assert(uiSource.includes('id="nd-more-hint"'), 'New Score Selected parts has a scroll-more hint');
 
 // Overflowing palette controls stay discoverable via explicit scroll affordances.
 assert(document.getElementById('palette-scroll-left')?.dataset.action === 'scrollPaletteLeft', 'palette has left scroll control');
@@ -229,6 +230,7 @@ assert(mainCss.includes('.nd-identity-field'), 'New Score identity fields use sh
 assert(/\.new-score-selected\s*\{[^}]*display:flex;[^}]*flex-direction:column/.test(mainCss), 'selected column is a flex column');
 assert(!/new-score-selected-list\{height:220px/.test(mainCss), 'selected list has no fixed 220px height');
 assert(/\.new-score-selected-list\{flex:1;min-height:0/.test(mainCss), 'selected list flexes to fit its column');
+assert(mainCss.includes('.new-score-selected-more.visible{display:flex}'), 'Selected parts scroll hint has a visible state');
 // Command palette modal is widened to fit its 680px content.
 assert(/\.pauta-modal:has\(\.command-palette\)\{width:min\(680px,92vw\)/.test(mainCss), 'command palette modal is widened to fit its content');
 // Menu buttons hide only below 760px (not 820px) so they stay available on compact laptops.

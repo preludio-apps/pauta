@@ -1795,6 +1795,7 @@ function _renderNewScoreDialog(restoreScroll) {
         <aside class="new-score-selected">
           <div class="new-score-column-title">Selected parts <span id="nd-instr-count">${totalSelected}</span></div>
           <div class="new-score-selected-list">${selectedRows}</div>
+          <button type="button" class="new-score-selected-more" id="nd-more-hint" aria-label="Scroll to see more selected parts">↓ <span id="nd-more-count">0</span> more</button>
         </aside>
       </div>
 
@@ -1854,6 +1855,24 @@ function _renderNewScoreDialog(restoreScroll) {
         row.style.display = !query || row.dataset.instrumentName.toLowerCase().includes(query) ? '' : 'none';
       });
     });
+    const moreBtn = document.getElementById('nd-more-hint');
+    const moreCount = document.getElementById('nd-more-count');
+    const selList = document.querySelector('.new-score-selected-list');
+    if (moreBtn && moreCount && selList) {
+      const updateMore = () => {
+        if (!selList.isConnected) return;
+        const listBottom = selList.getBoundingClientRect().bottom;
+        const hidden = Array.from(selList.querySelectorAll('.new-score-selected-row'))
+          .filter(r => r.getBoundingClientRect().bottom > listBottom + 1).length;
+        moreBtn.classList.toggle('visible', hidden > 0);
+        if (hidden > 0) moreCount.textContent = String(hidden);
+      };
+      selList.addEventListener('scroll', updateMore);
+      moreBtn.addEventListener('click', () => {
+        selList.scrollBy({top:Math.max(120, selList.clientHeight * 0.8), behavior:'smooth'});
+      });
+      updateMore();
+    }
   }, 0);
 
   if (restoreScroll) {

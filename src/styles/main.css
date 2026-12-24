@@ -641,6 +641,14 @@ body{
 .new-score-add:hover,.new-score-remove:hover{border-color:var(--accent);color:var(--accent)}
 .new-score-add.selected{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
 .new-score-selected-list{flex:1;min-height:0;padding:var(--pauta-space-xs)}
+.new-score-selected-more{
+  display:none;align-items:center;justify-content:center;gap:var(--pauta-space-xs);
+  padding:var(--pauta-space-xs);border:0;border-top:1px solid var(--border-subtle);
+  background:#fafafa;color:var(--text-subtle);font:inherit;
+  font-size:var(--pauta-text-xs);font-weight:600;flex-shrink:0;cursor:pointer;
+}
+.new-score-selected-more.visible{display:flex}
+.new-score-selected-more:hover{color:var(--accent);background:var(--accent-bg)}
 .new-score-selected-row{
   height:38px;display:grid;grid-template-columns:minmax(0,1fr) 24px 26px;align-items:center;gap:4px;
   padding:0 var(--pauta-space-xs) 0 var(--pauta-space-sm);border:1px solid var(--border-subtle);border-radius:var(--pauta-radius-sm);margin-bottom:4px;
