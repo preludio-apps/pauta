@@ -184,6 +184,7 @@ fakeSvg.remove();
 const mainCss = _rf(new URL('./src/styles/main.css', import.meta.url), 'utf8');
 const designSystemCssSource = _rf(new URL('./src/design-system.css', import.meta.url), 'utf8');
 assert(!/#palette-body\s*>\s*div:last-child/.test(mainCss), 'palette action row is not hidden by CSS');
+assert(/#toast\s*\{[^}]*bottom:56px/.test(mainCss), 'note-input toast sits near the bottom of the screen');
 
 const unguardedWarnings = buildMods.flatMap(name => {
   const source = _rf(new URL(`./src/${name}`, import.meta.url), 'utf8');
